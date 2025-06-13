@@ -3,49 +3,26 @@ require_once "../includes/auth.php";
 require_once "../includes/db.php";
 
 header("Content-Type: application/json");
-header("Access-Control-Allow-Origin: *");
-
-
-
-header("Content-Type: application/json");
-
-
-
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
-
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    header("Access-Control-Allow-Origin: http://localhost:3000");
-    header("Access-Control-Allow-Credentials: true");
-    header("Access-Control-Allow-Headers: Content-Type");
-    header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
-    http_response_code(200);
-    exit();
-}
-
 header("Access-Control-Allow-Origin: http://localhost:3000");
 header("Access-Control-Allow-Credentials: true");
-header("Access-Control-Allow-Headers: Content-Type");
-header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
-header("Content-Type: application/json");
-
-
-
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
+header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 
-// استجابة طلب preflight إذا كان نوعه OPTIONS
+// استجابة لطلبات preflight
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
     exit();
 }
-
 
 // التحقق من تسجيل الدخول
 requireLogin();
 
+// استلام البيانات من الرابط
 $section = $_GET['section'] ?? '';
+$search = $_GET['search'] ?? '';
+$time_filter = $_GET['time_filter'] ?? 'all';
+$status = $_GET['status'] ?? '';
+
 $cleanSection = str_replace('_admin', '', $section);
 
 if (!checkPermission($section)) {
@@ -56,9 +33,6 @@ if (!checkPermission($section)) {
 
 $role = $_SESSION['user']['role'];
 $userId = $_SESSION['user']['id'];
-
-$search = $_GET['search'] ?? '';
-$time_filter = $_GET['time_filter'] ?? 'all';
 
 // فلترة التاريخ
 $dateCondition = "";
@@ -74,7 +48,7 @@ switch ($time_filter) {
         break;
 }
 
-// بناء الاستعلام
+// إعداد الشروط والمعاملات
 $params = [':section' => $cleanSection];
 $whereClause = "(r.section = :section OR r.target_section = :section)";
 
@@ -83,6 +57,12 @@ if ($search) {
     $params[':search'] = "%$search%";
 }
 
+if ($status !== '') {
+    $whereClause .= " AND r.status = :status";
+    $params[':status'] = $status;
+}
+
+// الاستعلام
 $query = "
     SELECT r.*, 
            u_create.username AS created_by_username, 
@@ -99,7 +79,7 @@ $stmt = $pdo->prepare($query);
 $stmt->execute($params);
 $records = $stmt->fetchAll();
 
-// دوال التحقق من الصلاحيات
+// صلاحيات التعديل والحذف
 function canEditRecord($record, $role, $section, $userId) {
     $cleanSection = str_replace('_admin', '', $section);
 
@@ -117,9 +97,8 @@ function canEditRecord($record, $role, $section, $userId) {
 function canDeleteRecord($role, $section) {
     return $role === 'admin' || $role === $section . '_admin';
 }
-$baseURL = "http://localhost/delemar2/backend/pages/";
 
-// تجهيز النتائج بصيغة JSON
+// معالجة روابط الملفات
 $imageDir = "uploads/images/";
 $excelDir = "uploads/excel/";
 $pdfDir   = "uploads/pdf/";
@@ -147,6 +126,7 @@ foreach ($records as $rec) {
     ];
 }
 
+// الإخراج النهائي
 echo json_encode([
     "status" => "success",
     "count" => count($data),

@@ -12,6 +12,7 @@
     </div>
 
     <div v-else>
+      <!-- 🔍 الفلاتر -->
       <div class="flex gap-4 mb-4">
         <input v-model="search" placeholder="بحث..." class="border p-2 rounded" />
         <select v-model="timeFilter" class="border p-2 rounded">
@@ -20,20 +21,48 @@
           <option value="week">الأسبوع</option>
           <option value="month">الشهر</option>
         </select>
+        <select v-model="status" class="border p-2 rounded">
+          <option value="">كل الحالات</option>
+          <option value="تحت الدراسة">تحت الدراسة</option>
+          <option value="مكتمل">مكتمل</option>
+          <option value="مرفوض">مرفوض</option>
+        </select>
       </div>
 
+      <!-- 🧨 أدوات التحكم الجماعي -->
+      <div class="flex gap-4 my-4">
+        <button
+          @click="deleteSelected"
+          class="bg-red-600 text-white px-4 py-2 rounded"
+          :disabled="selectedIds.length === 0"
+        >
+          🗑️ حذف المحدد
+        </button>
+        <button
+          @click="deleteAll"
+          class="bg-gray-700 text-white px-4 py-2 rounded"
+          :disabled="records.length === 0"
+        >
+          🧨 حذف الكل
+        </button>
+      </div>
+
+      <!-- 🌀 تحميل أو خطأ -->
       <div v-if="loading">جاري التحميل...</div>
       <div v-if="error" class="text-red-600">{{ error }}</div>
 
+      <!-- 📋 الجدول -->
       <table v-if="!loading && !error && records.length" class="w-full border">
         <thead>
           <tr class="bg-gray-200">
+            <th><input type="checkbox" v-model="selectAll" @change="toggleSelectAll" /></th>
             <th v-for="key in Object.keys(records[0])" :key="key">{{ key }}</th>
             <th>تحكم</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="(rec, index) in records" :key="rec.id" class="border-b">
+            <td><input type="checkbox" v-model="selectedIds" :value="rec.id" /></td>
             <td v-for="(value, key) in rec" :key="key">
               <template v-if="key === 'image_url' && value">
                 <a :href="`http://localhost/delemar2/backend/pages/${value}`" target="_blank">صورة</a>
@@ -89,37 +118,52 @@ const router = useRouter();
 const section = computed(() => route.params.section || "");
 const search = ref("");
 const timeFilter = ref("all");
+const status = ref("");
 const response = ref(null);
 const loading = ref(false);
 const error = ref(null);
 
+const selectedIds = ref([]);
+const selectAll = ref(false);
+
 onMounted(async () => {
   await checkSession();
-
-  // إذا لم يكن المستخدم مسجلاً الدخول، لا يتم جلب السجلات
   if (!isLoggedIn.value) return;
-
   fetchRecords();
 });
 
-watch([search, timeFilter], () => {
-  if (isLoggedIn.value) {
-    fetchRecords();
+watch([search, timeFilter, status], () => {
+  if (isLoggedIn.value) fetchRecords();
+});
+
+watch(selectAll, (val) => {
+  if (val) {
+    selectedIds.value = records.value.map((r) => r.id);
+  } else {
+    selectedIds.value = [];
   }
 });
+
+function toggleSelectAll() {
+  selectAll.value = !selectAll.value;
+}
 
 async function fetchRecords() {
   loading.value = true;
   error.value = null;
 
   try {
-    const res = await fetch(
-      `http://localhost/delemar2/backend/pages/list.php?section=${section.value}&search=${search.value}&time_filter=${timeFilter.value}`,
-      {
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+    const query = new URLSearchParams({
+      section: section.value,
+      search: search.value,
+      time_filter: timeFilter.value,
+      status: status.value,
+    });
+
+    const res = await fetch(`http://localhost/delemar2/backend/pages/list.php?${query.toString()}`, {
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+    });
 
     const data = await res.json();
 
@@ -155,10 +199,54 @@ async function handleDelete(section, id) {
     const result = await deleteRecord(section, id);
     if (result.success) {
       alert("تم الحذف بنجاح");
-      fetchRecords(); // إعادة تحميل البيانات فقط بدلًا من reload الصفحة
+      fetchRecords();
     } else {
       alert(result.message);
     }
+  }
+}
+
+async function deleteSelected() {
+  if (!confirm("هل تريد حذف السجلات المحددة؟")) return;
+  const res = await fetch("http://localhost/delemar2/backend/pages/delete.php", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      section: section.value,
+      ids: selectedIds.value,
+    }),
+  });
+
+  const result = await res.json();
+  if (res.ok && result.success) {
+    alert("تم حذف السجلات المحددة");
+    selectedIds.value = [];
+    selectAll.value = false;
+    fetchRecords();
+  } else {
+    alert(result.message || "حدث خطأ أثناء الحذف");
+  }
+}
+
+async function deleteAll() {
+  if (!confirm("⚠️ هل أنت متأكد أنك تريد حذف جميع السجلات؟")) return;
+  const res = await fetch("http://localhost/delemar2/backend/pages/delete.php", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      section: section.value,
+      delete_all: true,
+    }),
+  });
+
+  const result = await res.json();
+  if (res.ok && result.success) {
+    alert("تم حذف جميع السجلات");
+    fetchRecords();
+  } else {
+    alert(result.message || "فشل في حذف الكل");
   }
 }
 </script>

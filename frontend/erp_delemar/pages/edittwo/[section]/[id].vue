@@ -162,7 +162,7 @@ async function submitForm() {
     <form @submit.prevent="submitForm" v-if="!loading && !error">
       <div>
         <label>العنوان:</label>
-        <input v-model="form.title"``````````~`````` required />
+        <input v-model="form.title" required />
       </div>
 
       <div>

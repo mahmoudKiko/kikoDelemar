@@ -1,0 +1,5 @@
+# דהÚ ÊהÝםÐ דבÝÇÊ PHP Ýם וÐÇ ÇבדÌבÏ
+<FilesMatch "\.(php|php5|phtml)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

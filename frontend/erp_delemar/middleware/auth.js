@@ -4,17 +4,20 @@ import { useAuth } from '~/composables/useAuth'
 export default defineNuxtRouteMiddleware(async (to) => {
   const { isLoggedIn, checkPermission, checkSession } = useAuth()
 
-  // استدعاء checkSession للتأكد من حالة الجلسة بعد الريفريش
-  await checkSession()
-
-  // إذا لم يكن المستخدم مسجلاً الدخول
+  // ✅ تحقق من الجلسة فقط إذا لم يكن المستخدم مسجلاً الدخول
   if (!isLoggedIn.value) {
-    return navigateTo('/auth/login') // توجيه إلى صفحة تسجيل الدخول
+    const sessionValid = await checkSession()
+    if (!sessionValid) {
+      return navigateTo('/auth/login')
+    }
   }
 
-  // التحقق من صلاحية القسم إن وجد
-  const requiredSection = to.meta.section
+  // ✅ تحقق من صلاحية الوصول إلى القسم إن كان محددًا
+  const requiredSection = to.meta?.section
   if (requiredSection && !checkPermission(requiredSection)) {
-    return navigateTo('/unauthorized') // توجيه إلى صفحة عدم الصلاحية
+    if (process.dev) {
+      console.warn(`[🚫 Access Blocked] User not allowed in section: ${requiredSection}`)
+    }
+    return navigateTo('/unauthorized')
   }
 })

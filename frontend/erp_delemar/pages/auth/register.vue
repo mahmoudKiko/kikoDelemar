@@ -1,3 +1,41 @@
+
+<template>
+  <div class="create-user-form">
+    <h1>إنشاء مستخدم جديد</h1>
+
+    <div v-if="error" class="error-message">{{ error }}</div>
+    <div v-if="successMessage" class="success-message">{{ successMessage }}</div>
+
+    <form @submit.prevent="createUser">
+      <label>
+        اسم المستخدم:
+        <input v-model.trim="username" type="text" required />
+      </label>
+
+      <label>
+        كلمة المرور:
+        <input v-model.trim="password" type="password" required />
+      </label>
+
+      <label>
+        الدور:
+        <select v-model="role" required>
+          <option value="" disabled>اختر الدور</option>
+          <option v-for="r in filteredRoles" :key="r" :value="r">{{ r }}</option>
+        </select>
+      </label>
+
+      <label v-if="section">
+        القسم:
+        <input type="text" :value="section" disabled />
+      </label>
+
+      <button type="submit" :disabled="loading">
+        {{ loading ? "جاري الإرسال..." : "إنشاء المستخدم" }}
+      </button>
+    </form>
+  </div>
+</template>
 <script setup>
 import { ref, watch, computed } from "vue";
 import { useRouter } from "vue-router";
@@ -12,7 +50,9 @@ const role = ref("");
 const section = ref("");
 const error = ref(null);
 const successMessage = ref(null);
+const loading = ref(false);
 
+// ✅ قائمة الأدوار
 const allRoles = [
   "admin",
   "production_admin",
@@ -30,87 +70,68 @@ const allRoles = [
   "employee",
 ];
 
-const sections = [
-  "production",
-  "inventory",
-  "purchases",
-  "sales",
-  "accounting",
-  "hr",
-];
+const sections = ["production", "inventory", "purchases", "sales", "accounting", "hr"];
 
-// ✅ السماح فقط لـ admin أو *_admin
-watch(
-  user,
-  (newUser) => {
-    if (!newUser) return;
-    const allowedRoles = [
-      "admin",
-      "production_admin",
-      "inventory_admin",
-      "purchases_admin",
-      "sales_admin",
-      "accounting_admin",
-      "hr_admin",
-    ];
+// ✅ السماح فقط لـ admin أو section_admin
+watch(user, (newUser) => {
+  if (!newUser) return;
 
-    if (!allowedRoles.includes(newUser.role)) {
-      router.push("/not-authorized");
-    }
-  },
-  { immediate: true }
-);
+  const allowedRoles = allRoles.filter(r => r.endsWith("_admin") || r === "admin");
 
-// ✅ تحديد الأدوار المسموحة حسب صلاحية المستخدم الحالي
+  if (!allowedRoles.includes(newUser.role)) {
+    router.push("/not-authorized");
+  }
+}, { immediate: true });
+
+// ✅ الأدوار المتاحة حسب الصلاحية
 const filteredRoles = computed(() => {
   if (!user.value) return [];
 
-  if (user.value.role === "admin") {
-    return allRoles;
-  }
+  if (user.value.role === "admin") return allRoles;
 
   const sectionOnly = user.value.role.replace("_admin", "");
-  return [sectionOnly];
+  return [sectionOnly]; // فقط قسمه
 });
 
-// ✅ تعبئة القسم تلقائيًا بناءً على الدور
+// ✅ تعبئة القسم تلقائيًا
 watch(role, (newRole) => {
   if (!newRole || newRole === "admin") {
     section.value = "";
     return;
   }
 
-  if (newRole.endsWith("_admin")) {
-    section.value = newRole.replace("_admin", "");
-  } else if (sections.includes(newRole)) {
-    section.value = newRole;
-  } else {
-    section.value = "";
-  }
+  section.value = newRole.endsWith("_admin")
+    ? newRole.replace("_admin", "")
+    : sections.includes(newRole) ? newRole : "";
 });
 
-// ✅ تحديد ما إذا كان يجب عرض أو تفعيل اختيار القسم يدويًا
-const sectionNeedsSelection = computed(() => {
-  return false; // يتم تعيينه تلقائيًا أو غير مطلوب
-});
-
+// ✅ إرسال البيانات مع الحماية
 async function createUser() {
   error.value = null;
   successMessage.value = null;
 
-  if (!username.value || !password.value || !role.value) {
+  const trimmedUsername = username.value.trim();
+  const trimmedPassword = password.value.trim();
+
+  if (!trimmedUsername || !trimmedPassword || !role.value) {
     error.value = "يرجى تعبئة جميع الحقول المطلوبة.";
     return;
   }
 
+  if (!filteredRoles.value.includes(role.value)) {
+    error.value = "دور غير مصرح به.";
+    return;
+  }
+
+  loading.value = true;
   try {
     const res = await fetch("http://localhost/delemar2/backend/auth/register.php", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       body: JSON.stringify({
-        username: username.value,
-        password: password.value,
+        username: trimmedUsername,
+        password: trimmedPassword,
         role: role.value,
         section: section.value || null,
       }),
@@ -129,45 +150,12 @@ async function createUser() {
     }
   } catch (e) {
     error.value = "فشل الاتصال بالخادم.";
+  } finally {
+    loading.value = false;
   }
 }
 </script>
 
-<template>
-  <div class="create-user-form">
-    <h1>إنشاء مستخدم جديد</h1>
-
-    <div v-if="error" class="error-message">{{ error }}</div>
-    <div v-if="successMessage" class="success-message">{{ successMessage }}</div>
-
-    <form @submit.prevent="createUser">
-      <label>
-        اسم المستخدم:
-        <input v-model="username" type="text" required />
-      </label>
-
-      <label>
-        كلمة المرور:
-        <input v-model="password" type="password" required />
-      </label>
-
-      <label>
-        الدور:
-        <select v-model="role" required>
-          <option value="" disabled>اختر الدور</option>
-          <option v-for="r in filteredRoles" :key="r" :value="r">{{ r }}</option>
-        </select>
-      </label>
-
-      <label v-if="section">
-        القسم:
-        <input type="text" :value="section" disabled />
-      </label>
-
-      <button type="submit">إنشاء المستخدم</button>
-    </form>
-  </div>
-</template>
 
 <style scoped>
 .create-user-form {
@@ -205,6 +193,10 @@ button {
 }
 button:hover {
   background-color: #0056b3;
+}
+button[disabled] {
+  background-color: #999;
+  cursor: not-allowed;
 }
 .error-message {
   color: red;

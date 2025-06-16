@@ -1,5 +1,12 @@
-# „‰⁄  ‰›Ì– „·›«  PHP ›Ì Â–« «·„Ã·œ
+# „‰⁄  ‰›Ì– √Ì „·›«  PHP ›Ì „Ã·œ uploads
 <FilesMatch "\.(php|php5|phtml)$">
-    Order allow,deny
     Deny from all
 </FilesMatch>
+
+# „‰⁄ «· ’›Õ «·„»«‘— ··„Ã·œ
+Options -Indexes
+
+# «·”„«Õ ›ﬁÿ »ﬁ—«¡… «·„·›«  Ê·Ì”  ‰›Ì–Â«
+<Directory "*">
+    SetHandler default-handler
+</Directory>

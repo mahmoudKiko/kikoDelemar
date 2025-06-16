@@ -1,28 +1,136 @@
 <template>
-  <form @submit.prevent="submitLogin" style="max-width: 400px; margin: auto; padding: 1rem;">
+  <form @submit.prevent="submitLogin" class="login-form">
     <h2>تسجيل الدخول</h2>
-    <div>
-      <label>اسم المستخدم</label>
-      <input v-model="username" required />
+
+    <div class="form-group">
+      <label for="username">اسم المستخدم</label>
+      <input
+        id="username"
+        v-model.trim="username"
+        type="text"
+        required
+        autocomplete="username"
+      />
     </div>
-    <div>
-      <label>كلمة المرور</label>
-      <input type="password" v-model="password" required />
+
+    <div class="form-group">
+      <label for="password">كلمة المرور</label>
+      <div class="password-wrapper">
+        <input
+          id="password"
+          :type="showPassword ? 'text' : 'password'"
+          v-model.trim="password"
+          required
+          autocomplete="current-password"
+        />
+        <button type="button" class="toggle-btn" @click="togglePassword">
+          {{ showPassword ? 'إخفاء' : 'عرض' }}
+        </button>
+      </div>
     </div>
-    <button type="submit">تسجيل الدخول</button>
-    <p v-if="error" style="color:red;">{{ error }}</p>
+
+    <button type="submit" :disabled="loading">
+      {{ loading ? "جاري التحقق..." : "تسجيل الدخول" }}
+    </button>
+
+    <p v-if="error" class="error-message">{{ error }}</p>
   </form>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuth } from '~/composables/useAuth'
 
 const username = ref('')
 const password = ref('')
-const { login, error } = useAuth()
+const showPassword = ref(false)
+const loading = ref(false)
 
-const submitLogin = () => {
-  login(username.value, password.value)
+const router = useRouter()
+const { login, error, isLoggedIn, checkSession } = useAuth()
+
+// 🔁 إعادة التوجيه إذا كان المستخدم مسجل دخول مسبقًا
+onMounted(async () => {
+  const valid = await checkSession()
+  if (valid) router.push('/dashboard')
+})
+
+// ✅ تبديل عرض كلمة المرور
+const togglePassword = () => {
+  showPassword.value = !showPassword.value
+}
+
+// 🔐 تنفيذ تسجيل الدخول
+const submitLogin = async () => {
+  loading.value = true
+  const result = await login(username.value, password.value)
+  loading.value = false
 }
 </script>
+
+<style scoped>
+.login-form {
+  max-width: 400px;
+  margin: auto;
+  padding: 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background: #f9f9f9;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.form-group {
+  margin-bottom: 1.2rem;
+}
+
+input {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  margin-top: 0.3rem;
+  box-sizing: border-box;
+}
+
+.password-wrapper {
+  position: relative;
+}
+
+.toggle-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: transparent;
+  border: none;
+  color: #0077cc;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+button[type="submit"] {
+  width: 100%;
+  padding: 0.7rem;
+  background-color: #0077cc;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button[disabled] {
+  background-color: #999;
+  cursor: not-allowed;
+}
+
+.error-message {
+  margin-top: 1rem;
+  color: red;
+  text-align: center;
+}
+</style>

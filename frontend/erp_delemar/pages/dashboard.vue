@@ -19,7 +19,7 @@
     </nav>
 
     <button
-      @click="logout"
+      @click="handleLogout"
       class="mt-4 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
     >
       تسجيل خروج
@@ -31,7 +31,7 @@
   </div>
 
   <div v-else class="p-6 text-red-500 text-center">
-    <p>حدث خطأ أثناء تحميل الصفحة.</p>
+    <p>حدث خطأ أثناء تحميل الصفحة. الرجاء إعادة المحاولة لاحقاً.</p>
   </div>
 </template>
 
@@ -46,33 +46,43 @@ const loading = ref(true);
 
 const router = useRouter();
 
-async function fetchSidebar() {
+const fetchSidebar = async () => {
   try {
-    const res = await fetch(
-      "http://localhost/delemar2/backend/pages/dashboard.php",
-      {
-        credentials: "include",
-      }
-    );
+    const response = await fetch("http://localhost/delemar2/backend/pages/dashboard.php", {
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+    });
 
-    const data = await res.json();
+    if (!response.ok) {
+      throw new Error("فشل في الاتصال بالخادم");
+    }
 
-    if (!res.ok) {
-      console.error("رسالة الخطأ من السيرفر:", data.error);
-      throw new Error(data.error || "فشل في جلب البيانات");
+    const data = await response.json();
+
+    if (!data || !data.user || !data.links) {
+      throw new Error("البيانات غير مكتملة");
     }
 
     setUser(data.user);
     links.value = data.links;
+
   } catch (error) {
-    console.error("خطأ في جلب البيانات:", error.message || error);
+    // 🔐 لا تعرض رسالة خطأ مفصلة للمستخدم
+    console.warn("خطأ في تحميل البيانات"); 
     router.push("/auth/login");
   } finally {
     loading.value = false;
   }
-}
+};
 
-onMounted(() => {
-  fetchSidebar();
-});
+const handleLogout = async () => {
+  try {
+    await logout();
+    router.push("/auth/login");
+  } catch {
+    alert("حدث خطأ أثناء تسجيل الخروج");
+  }
+};
+
+onMounted(fetchSidebar);
 </script>

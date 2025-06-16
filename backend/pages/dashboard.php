@@ -1,33 +1,9 @@
 <?php
-// ✅ حماية الجلسة
-ini_set('session.cookie_httponly', 1);
-ini_set('session.cookie_secure', isset($_SERVER['HTTPS']));
-ini_set('session.use_strict_mode', 1);
-ini_set('session.cookie_samesite', 'Strict');
-session_start();
-
-// ✅ إخفاء الأخطاء من الواجهة وتسجيلها في ملف
-ini_set('display_errors', 0);
-ini_set('log_errors', 1);
-ini_set('error_log', __DIR__ . '/../logs/php_error.log');
-error_reporting(E_ALL);
-
-// ✅ رؤوس الحماية العامة و CORS
-header("Content-Type: application/json; charset=utf-8");
-header("Access-Control-Allow-Origin: http://localhost:3000");
-header("Access-Control-Allow-Credentials: true");
-header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
-header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
-
-// ✅ الرد على طلب OPTIONS مباشرة
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit();
-}
+// ✅ استدعاء الصفحة الرئيسية (auth_api.php) لتوريث الإعدادات والدوال
+require_once "../includes/auth.php";
 
 // ✅ التحقق من تسجيل الدخول
-require_once "../includes/auth.php";
-requireLogin(); // يجب أن تُرجع 401 و JSON عند عدم تسجيل الدخول
+requireLogin();
 
 // ✅ التحقق من صحة بيانات الجلسة
 if (

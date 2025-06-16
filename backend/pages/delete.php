@@ -1,34 +1,10 @@
 <?php
-// ✅ إعداد الجلسة بأمان
-ini_set('session.cookie_httponly', 1);
-ini_set('session.cookie_secure', isset($_SERVER['HTTPS']));
-ini_set('session.use_strict_mode', 1);
-ini_set('session.cookie_samesite', 'Strict');
-session_start();
-
-// ✅ تسجيل الأخطاء في ملف (لا تعرضها)
-ini_set('display_errors', 0);
-ini_set('log_errors', 1);
-ini_set('error_log', __DIR__ . '/../logs/php_errors.log');
-error_reporting(E_ALL);
-
-// ✅ إعداد CORS
-$allowedOrigin = 'http://localhost:3000';
-header("Access-Control-Allow-Origin: $allowedOrigin");
-header("Access-Control-Allow-Credentials: true");
-header("Access-Control-Allow-Headers: Content-Type, Authorization");
-header("Access-Control-Allow-Methods: GET, POST, OPTIONS, DELETE");
-header("Content-Type: application/json; charset=utf-8");
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit();
-}
-
-// ✅ التحقق من الجلسة
+// ✅ استدعاء الصفحة الرئيسية لترث الإعدادات والجلسة والأمان
 require_once "../includes/auth.php";
 require_once "../includes/db.php";
-requireLogin(); // يجب أن تُرجع 401 و JSON عند الفشل
+
+// ✅ التحقق من تسجيل الدخول
+requireLogin();
 
 // ✅ السماح فقط بـ POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

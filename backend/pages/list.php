@@ -1,19 +1,5 @@
 <?php
 require_once "../includes/auth.php";
-require_once "../includes/db.php";
-
-header("Content-Type: application/json");
-header("Access-Control-Allow-Origin: http://localhost:3000");
-header("Access-Control-Allow-Credentials: true");
-header("Access-Control-Allow-Headers: Content-Type, Authorization");
-header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
-
-// استجابة لطلبات preflight
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit();
-}
-
 // التحقق من تسجيل الدخول
 requireLogin();
 
@@ -41,7 +27,9 @@ switch ($time_filter) {
         $dateCondition = "AND DATE(r.created_at) = CURDATE()";
         break;
     case 'week':
-        $dateCondition = "AND YEARWEEK(r.created_at, 1) = YEARWEEK(CURDATE(), 1)";
+        //$dateCondition = "AND YEARWEEK(r.created_at, 1) = YEARWEEK(CURDATE(), 1)"; start from monday
+        $dateCondition = "AND r.created_at >= DATE_SUB(CURDATE(), INTERVAL (WEEKDAY(CURDATE()) + 2) % 7 DAY)"; //start from sat
+
         break;
     case 'month':
         $dateCondition = "AND MONTH(r.created_at) = MONTH(CURDATE()) AND YEAR(r.created_at) = YEAR(CURDATE())";

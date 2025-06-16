@@ -1,5 +1,10 @@
 <template>
   <form @submit.prevent="submitLogin" class="login-form">
+    
+    <h1>{{ $t('test', { name: 'vue-i18n' }) }}</h1>
+    <h1>{{ $t('hello') }}</h1>
+
+    
     <h2>تسجيل الدخول</h2>
 
     <div class="form-group">
@@ -41,6 +46,9 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '~/composables/useAuth'
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 const username = ref('')
 const password = ref('')

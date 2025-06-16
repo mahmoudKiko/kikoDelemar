@@ -41,11 +41,54 @@ if (!in_array($role, ['admin', $section . '_admin'], true)) {
 // ✅ تنفيذ عملية الحذف
 try {
     if (!empty($data['delete_all'])) {
-        // حذف الكل
-        $stmt = $pdo->prepare("DELETE FROM records WHERE section = :section OR target_section = :section");
-        $stmt->execute([':section' => $cleanSection]);
+        // قراءة الفلاتر إن وجدت
+        $filters = $data['filters'] ?? [];
+        $statusFilter = isset($filters['status']) ? trim($filters['status']) : '';
+        $timeFilter = isset($filters['time_filter']) ? trim($filters['time_filter']) : 'all';
+        $searchFilter = isset($filters['search']) ? trim($filters['search']) : '';
 
-        echo json_encode(["success" => true, "message" => "تم حذف جميع السجلات"]);
+        // بناء شروط where ديناميكية
+        $whereClauses = [];
+        $params = [];
+
+        // شرط القسم الأساسي
+        $whereClauses[] = "(section = ? OR target_section = ?)";
+        $params[] = $cleanSection;
+        $params[] = $cleanSection;
+
+        // فلتر الحالة status
+        if ($statusFilter !== '') {
+            $whereClauses[] = "status = ?";
+            $params[] = $statusFilter;
+        }
+
+        // فلتر الوقت time_filter
+        if ($timeFilter !== 'all') {
+            if ($timeFilter === 'day') {
+                $whereClauses[] = "DATE(created_at) = CURDATE()";
+            } elseif ($timeFilter === 'week') {
+                $whereClauses[] = "YEARWEEK(created_at, 1) = YEARWEEK(CURDATE(), 1)";
+            } elseif ($timeFilter === 'month') {
+                $whereClauses[] = "MONTH(created_at) = MONTH(CURDATE()) AND YEAR(created_at) = YEAR(CURDATE())";
+            }
+        }
+
+        // فلتر البحث search (على name و description كمثال، عدل حسب الحقول الحقيقية)
+        if ($searchFilter !== '') {
+            $whereClauses[] = "(name LIKE ? OR description LIKE ?)";
+            $likeSearch = '%' . $searchFilter . '%';
+            $params[] = $likeSearch;
+            $params[] = $likeSearch;
+        }
+
+        $where = implode(' AND ', $whereClauses);
+
+        $sql = "DELETE FROM records WHERE $where";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+
+        echo json_encode(["success" => true, "message" => "تم حذف السجلات حسب الفلاتر"]);
+        exit();
     } elseif (!empty($data['ids']) && is_array($data['ids'])) {
         // حذف مجموعة
         $ids = array_filter(array_map('intval', $data['ids']));

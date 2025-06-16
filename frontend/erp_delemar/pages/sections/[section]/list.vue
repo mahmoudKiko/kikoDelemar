@@ -137,7 +137,7 @@ import { ref, computed, onMounted, watch } from "vue";
 import { useAuth } from "@/composables/useAuth";
 import { useDeleteRecord } from "~/composables/useDeleteRecord";
 
-const { deleteRecord } = useDeleteRecord();
+const { deleteRecord, deleteRecords, deleteAllRecords } = useDeleteRecord();
 const { user, isLoggedIn, checkSession } = useAuth();
 
 const route = useRoute();
@@ -229,9 +229,9 @@ function editRecord(id) {
   router.push(`/edittwo/${section.value}/${id}`);
 }
 
-async function handleDelete(section, id) {
+async function handleDelete(sectionParam, id) {
   if (confirm("هل أنت متأكد من حذف هذا السجل؟")) {
-    const result = await deleteRecord(section, id);
+    const result = await deleteRecord(sectionParam, id);
     if (result.success) {
       alert("تم الحذف بنجاح");
       fetchRecords();
@@ -243,41 +243,25 @@ async function handleDelete(section, id) {
 
 async function deleteSelected() {
   if (!confirm("هل تريد حذف السجلات المحددة؟")) return;
-  const res = await fetch("http://localhost/delemar2/backend/pages/delete.php", {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      section: section.value,
-      ids: selectedIds.value,
-    }),
-  });
-
-  const result = await res.json();
-  if (res.ok && result.success) {
+  const result = await deleteRecords(section.value, selectedIds.value);
+  if (result.success) {
     alert("تم حذف السجلات المحددة");
     selectedIds.value = [];
     selectAll.value = false;
     fetchRecords();
   } else {
-    alert(result.message || "حدث خطأ أثناء الحذف");
+    alert(result.message);
   }
 }
 
 async function deleteAll() {
   if (!confirm("⚠️ هل أنت متأكد أنك تريد حذف جميع السجلات؟")) return;
-  const res = await fetch("http://localhost/delemar2/backend/pages/delete.php", {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      section: section.value,
-      delete_all: true,
-    }),
+  const result = await deleteAllRecords(section.value, {
+    search: search.value,
+    time_filter: timeFilter.value,
+    status: status.value,
   });
-
-  const result = await res.json();
-  if (res.ok && result.success) {
+  if (result.success) {
     alert("تم حذف جميع السجلات");
     fetchRecords();
   } else {

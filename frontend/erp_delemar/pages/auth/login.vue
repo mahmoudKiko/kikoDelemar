@@ -1,44 +1,47 @@
 <template>
   <form @submit.prevent="submitLogin" class="login-form">
     
-    <h1>{{ $t('test', { name: 'vue-i18n' }) }}</h1>
-    <h1>{{ $t('hello') }}</h1>
 
-    
-    <h2>تسجيل الدخول</h2>
 
-    <div class="form-group">
-      <label for="username">اسم المستخدم</label>
-      <input
-        id="username"
-        v-model.trim="username"
-        type="text"
-        required
-        autocomplete="username"
-      />
-    </div>
+    <h2>{{ $t('login.title') }}</h2>
+<div class="form-group">
+  <label for="username">{{ $t('login.username') }}</label>
+  <input
+    id="username"
+    v-model.trim="username"
+    type="text"
+    required
+    autocomplete="username"
+    @invalid="e => e.target.setCustomValidity($t('login.error.required'))"
+    @input="e => e.target.setCustomValidity('')"
+  />
+</div>
 
-    <div class="form-group">
-      <label for="password">كلمة المرور</label>
-      <div class="password-wrapper">
-        <input
-          id="password"
-          :type="showPassword ? 'text' : 'password'"
-          v-model.trim="password"
-          required
-          autocomplete="current-password"
-        />
-        <button type="button" class="toggle-btn" @click="togglePassword">
-          {{ showPassword ? 'إخفاء' : 'عرض' }}
-        </button>
-      </div>
-    </div>
+<div class="form-group">
+  <label for="password">{{ $t('login.password') }}</label>
+  <div class="password-wrapper">
+    <input
+      id="password"
+      :type="showPassword ? 'text' : 'password'"
+      v-model.trim="password"
+      required
+      autocomplete="current-password"
+      @invalid="e => e.target.setCustomValidity($t('login.error.required'))"
+      @input="e => e.target.setCustomValidity('')"
+    />
+    <button type="button" class="toggle-btn" @click="togglePassword">
+      {{ showPassword ? $t('login.hide') : $t('login.show') }}
+    </button>
+  </div>
+</div>
+
 
     <button type="submit" :disabled="loading">
-      {{ loading ? "جاري التحقق..." : "تسجيل الدخول" }}
+      {{ loading ? $t('login.loading') : $t('login.submit') }}
     </button>
 
-    <p v-if="error" class="error-message">{{ error }}</p>
+    <p v-if="error" class="error-message">{{ $t(error) }}</p>
+
   </form>
 </template>
 
@@ -58,18 +61,18 @@ const loading = ref(false)
 const router = useRouter()
 const { login, error, isLoggedIn, checkSession } = useAuth()
 
-// 🔁 إعادة التوجيه إذا كان المستخدم مسجل دخول مسبقًا
+// إعادة التوجيه إذا كان المستخدم مسجل دخول مسبقًا
 onMounted(async () => {
   const valid = await checkSession()
   if (valid) router.push('/dashboard')
 })
 
-// ✅ تبديل عرض كلمة المرور
+// تبديل عرض كلمة المرور
 const togglePassword = () => {
   showPassword.value = !showPassword.value
 }
 
-// 🔐 تنفيذ تسجيل الدخول
+// تنفيذ تسجيل الدخول
 const submitLogin = async () => {
   loading.value = true
   const result = await login(username.value, password.value)
@@ -78,6 +81,7 @@ const submitLogin = async () => {
 </script>
 
 <style scoped>
+/* التنسيقات تبقى كما هي */
 .login-form {
   max-width: 400px;
   margin: auto;

@@ -7,7 +7,7 @@ ini_set('error_log', __DIR__ . '/../logs/create_user_error.txt');
 // 🔐 السماح فقط بطريقة POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['error' => 'الطريقة غير مسموحة.']);
+    echo json_encode(['error_key' => 'method_not_allowed']);
     exit;
 }
 
@@ -24,7 +24,7 @@ $allowedRoles = [
 
 if (!isset($_SESSION['user']) || !in_array($_SESSION['user']['role'], $allowedRoles)) {
     http_response_code(403);
-    echo json_encode(['error' => 'ليس لديك صلاحية لإنشاء مستخدم.']);
+    echo json_encode(['error_key' => 'unauthorized_create_user']);
     exit;
 }
 
@@ -41,21 +41,21 @@ $section = $data['section'] ?? null;
 // ✅ التحقق من الحقول المطلوبة
 if (empty($username) || empty($password) || empty($role)) {
     http_response_code(400);
-    echo json_encode(['error' => 'يرجى تعبئة جميع الحقول المطلوبة.']);
+    echo json_encode(['error_key' => 'missing_fields']);
     exit;
 }
 
 // ✅ التحقق من اسم المستخدم
 if (!preg_match('/^[a-zA-Z0-9_]{3,20}$/', $username)) {
     http_response_code(400);
-    echo json_encode(['error' => 'اسم المستخدم يجب أن يحتوي على حروف وأرقام فقط وطوله من 3 إلى 20 حرف.']);
+    echo json_encode(['error_key' => 'invalid_username']);
     exit;
 }
 
 // ✅ التحقق من قوة كلمة المرور
 if (strlen($password) < 6) {
     http_response_code(400);
-    echo json_encode(['error' => 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.']);
+    echo json_encode(['error_key' => 'weak_password']);
     exit;
 }
 
@@ -64,7 +64,7 @@ $stmt = $pdo->prepare("SELECT id FROM users WHERE username = ?");
 $stmt->execute([$username]);
 if ($stmt->fetch()) {
     http_response_code(409);
-    echo json_encode(['error' => 'اسم المستخدم موجود مسبقاً.']);
+    echo json_encode(['error_key' => 'username_exists']);
     exit;
 }
 
@@ -73,7 +73,7 @@ if ($currentRole !== 'admin') {
     $expectedRole = str_replace('_admin', '', $currentRole);
     if ($role !== $expectedRole) {
         http_response_code(403);
-        echo json_encode(['error' => 'لا يمكنك إنشاء مستخدم بهذا الدور.']);
+        echo json_encode(['error_key' => 'unauthorized_role']);
         exit;
     }
     $section = $expectedRole;
@@ -84,4 +84,4 @@ $hash = password_hash($password, PASSWORD_DEFAULT);
 $stmt = $pdo->prepare("INSERT INTO users (username, password, role, section) VALUES (?, ?, ?, ?)");
 $stmt->execute([$username, $hash, $role, $section]);
 
-echo json_encode(['message' => 'تم إنشاء الحساب بنجاح.']);
+echo json_encode(['message_key' => 'user_created']);

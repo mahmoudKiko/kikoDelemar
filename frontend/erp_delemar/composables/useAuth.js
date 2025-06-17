@@ -1,5 +1,6 @@
 import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 
 const user = ref(null);
 const error = ref(null);
@@ -7,20 +8,22 @@ const BASE_URL = "http://localhost/delemar2/backend";
 
 export function useAuth() {
   const router = useRouter();
+  const { t } = useI18n(); // استدعاء الترجمة
   const isLoggedIn = computed(() => !!user.value);
 
-  // 🛡️ دالة تنظيف المدخلات لحماية من XSS
   function sanitizeInput(str) {
     return String(str).replace(/[<>"'`]/g, "");
   }
 
-  // 🧠 إدارة الأخطاء بشكل مركزي
-  function handleError(data, defaultMessage) {
-    error.value = data?.error || defaultMessage;
+  // دالة إدارة الأخطاء مع الترجمة
+  function handleError(data, defaultKey) {
+    // data.error يفترض أنها مفتاح مثل 'login_failed' أو 'server_error'
+    // defaultKey هو مفتاح الترجمة الافتراضي لو data.error غير موجود
+    const errorKey = data?.error || defaultKey;
+    error.value = t(errorKey);
     return { success: false, message: error.value };
   }
 
-  // 🔐 تسجيل الدخول
   async function login(username, password) {
     error.value = null;
 
@@ -41,7 +44,9 @@ export function useAuth() {
       const data = await res.json();
       if (!res.ok) {
         user.value = null;
-        return handleError(data, "حدث خطأ في تسجيل الدخول");
+        // هنا نمرر مفتاح الترجمة الافتراضي بدل النص الثابت
+        return handleError({ error: data.error_key }, "login.error.default");
+
       }
 
       user.value = data.user;
@@ -49,12 +54,11 @@ export function useAuth() {
       return { success: true };
     } catch (err) {
       console.error("Login error:", err);
-      error.value = "فشل الاتصال بالخادم.";
+      error.value = t("server_connection_failed");
       return { success: false, message: error.value };
     }
   }
 
-  // 🔐 تسجيل الخروج
   async function logout() {
     if (!user.value) return;
 
@@ -71,7 +75,6 @@ export function useAuth() {
     }
   }
 
-  // 🔐 تسجيل مستخدم جديد
   async function register({ username, password, role, section }) {
     error.value = null;
 
@@ -92,17 +95,16 @@ export function useAuth() {
       });
 
       const data = await res.json();
-      if (!res.ok) return handleError(data, "حدث خطأ أثناء إنشاء المستخدم.");
+      if (!res.ok) return handleError(data, "register_failed");
 
-      return { success: true, message: data.message || "تم إنشاء المستخدم بنجاح." };
+      return { success: true, message: data.message || t("register_success") };
     } catch (err) {
       console.error("Register error:", err);
-      error.value = "فشل الاتصال بالخادم.";
+      error.value = t("server_connection_failed");
       return { success: false, message: error.value };
     }
   }
 
-  // ✅ التحقق من صلاحية الجلسة
   async function checkSession() {
     try {
       const res = await fetch(`${BASE_URL}/auth/check_session.php`, {
@@ -124,12 +126,10 @@ export function useAuth() {
     }
   }
 
-  // ✍️ تعيين المستخدم يدويًا
   function setUser(userData) {
     user.value = userData;
   }
 
-  // 🔐 التحقق من الصلاحيات
   function checkPermission(section) {
     if (!user.value) return false;
     const { role, section: userSection } = user.value;

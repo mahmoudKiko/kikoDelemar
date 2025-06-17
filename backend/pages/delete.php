@@ -74,7 +74,6 @@ try {
         }
 
 
-        // فلتر البحث search (على name و description كمثال، عدل حسب الحقول الحقيقية)
         if ($searchFilter !== '') {
             $whereClauses[] = "(title LIKE ? OR description LIKE ?)";
             $likeSearch = '%' . $searchFilter . '%';

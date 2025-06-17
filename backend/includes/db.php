@@ -7,8 +7,7 @@ ini_set('log_errors', 1);
 ini_set('error_log', __DIR__ . '/db_errors.log');
 
 // تحميل متغيرات البيئة من ملف .env الموجود في D:\
-/* $envPath = "D:/.env";
-$envPath = realpath("D:/.env"); */
+
 $envPath = "D:\\.env"; // استخدم مسار مزدوج لبيئة ويندوز
 
 
@@ -26,13 +25,9 @@ if (file_exists($envPath)) {
 $host = getenv("DB_HOST");
 $dbname = getenv("DB_NAME");
 $user = getenv("DB_USER");
-$pass = getenv("DB_PASS"); 
+$pass = getenv("DB_PASS");
 
-/* 
-$host = "localhost";
-$dbname = "aluminum_erp";
-$user = "erp_user";
-$pass = "kikoahly74"; */
+
 
 // الاتصال بقاعدة البيانات
 try {
@@ -42,4 +37,3 @@ try {
     error_log("DB Error: " . $e->getMessage());
     die("فشل الاتصال بقاعدة البيانات.");
 }
- 

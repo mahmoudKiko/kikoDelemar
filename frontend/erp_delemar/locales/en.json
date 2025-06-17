@@ -1,4 +1,72 @@
 {
-  "test": "test",
-  "hello": "hello"
+  "login": {
+    "title": "Login",
+    "username": "Username",
+    "password": "Password",
+    "show": "Show",
+    "hide": "Hide",
+    "submit": "Login",
+    "loading": "Logging in...",
+    "error": {
+      "required": "Username and password are required.",
+      "invalid": "Invalid username or password.",
+      "method": "Request method not allowed.",
+      "attempts": "Too many login attempts. Please try again later.",
+      "default": "An error occurred during login."
+    },
+    "success": "Login successful"
+  },
+  "register": {
+    "title": "Register New Account",
+    "success": "Account created successfully.",
+    "error": {
+      "failed": "Failed to create account. Please try again."
+    }
+  },
+  "server_connection_failed": "Failed to connect to the server. Please check your connection and try again.",
+  "dashboard": {
+    "welcome": "Welcome to the Dashboard"
+  },
+
+  "create_user": {
+    "title": "Create New User",
+    "username": "Username",
+    "password": "Password",
+    "role": "Role",
+    "section": "Section",
+    "submit": "Create User",
+    "submitting": "Submitting...",
+    "select_role": "Select a role"
+  },
+  "roles": {
+    "admin": "System Administrator",
+    "production_admin": "Production Manager",
+    "inventory_admin": "Inventory Manager",
+    "purchases_admin": "Purchasing Manager",
+    "sales_admin": "Sales Manager",
+    "accounting_admin": "Accounting Manager",
+    "hr_admin": "HR Manager",
+    "production": "Production",
+    "inventory": "Inventory",
+    "purchases": "Purchases",
+    "sales": "Sales",
+    "accounting": "Accounting",
+    "hr": "Human Resources",
+    "employee": "Employee"
+  },
+  "errors": {
+    "missing_fields": "Please fill in all required fields.",
+    "unauthorized_role": "Unauthorized role.",
+    "method_not_allowed": "Method not allowed.",
+    "unauthorized_create_user": "You do not have permission to create a user.",
+    "invalid_username": "Invalid username format.",
+    "weak_password": "Password is too weak.",
+    "username_exists": "Username already exists.",
+    "generic_error": "An error occurred while creating the user.",
+    "network_error": "Failed to connect to the server."
+  },
+  "messages": {
+    "user_created": "Account created successfully.",
+    "success": "Operation completed successfully."
+  }
 }

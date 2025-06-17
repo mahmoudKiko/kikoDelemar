@@ -7,7 +7,7 @@ ini_set('error_log', __DIR__ . '/../logs/error_login.txt');
 // ✅ التأكد من أن الطلب POST فقط
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['error' => 'الطريقة غير مسموحة.']);
+    echo json_encode(['error_key' => 'login.error.method']);
     exit;
 }
 
@@ -19,7 +19,7 @@ $password = $data['password'] ?? '';
 // ✅ التحقق من المدخلات
 if (empty($username) || empty($password)) {
     http_response_code(400);
-    echo json_encode(['error' => 'يرجى إدخال اسم المستخدم وكلمة المرور.']);
+    echo json_encode(['error_key' => 'login.error.required']);
     exit;
 }
 
@@ -41,7 +41,7 @@ foreach ($attempts as $key => $attempt) {
 $attemptKey = md5($ip . $username);
 if (isset($attempts[$attemptKey]) && $attempts[$attemptKey]['count'] >= 5) {
     http_response_code(429);
-    echo json_encode(['error' => 'عدد المحاولات تجاوز الحد. الرجاء الانتظار 5 دقائق.']);
+    echo json_encode(['error_key' => 'login.error.attempts']);
     exit;
 }
 
@@ -63,7 +63,7 @@ if ($user && password_verify($password, $user['password'])) {
     file_put_contents($login_log, json_encode($attempts));
 
     echo json_encode([
-        'message' => 'تم تسجيل الدخول بنجاح.',
+        'message_key' => 'login.success',
         'user' => $user
     ]);
 } else {
@@ -75,5 +75,5 @@ if ($user && password_verify($password, $user['password'])) {
     file_put_contents($login_log, json_encode($attempts));
 
     http_response_code(401);
-    echo json_encode(['error' => 'اسم المستخدم أو كلمة المرور غير صحيحة.']);
+    echo json_encode(['error_key' => 'login.error.invalid']);
 }

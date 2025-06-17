@@ -1,46 +1,54 @@
-
 <template>
   <div class="create-user-form">
-    <h1>إنشاء مستخدم جديد</h1>
+    <h1>{{ $t('create_user.title') }}</h1>
 
     <div v-if="error" class="error-message">{{ error }}</div>
     <div v-if="successMessage" class="success-message">{{ successMessage }}</div>
 
     <form @submit.prevent="createUser">
       <label>
-        اسم المستخدم:
-        <input v-model.trim="username" type="text" required />
+        {{ $t('create_user.username') }}:
+        <input v-model.trim="username" type="text" />
       </label>
 
       <label>
-        كلمة المرور:
-        <input v-model.trim="password" type="password" required />
+        {{ $t('create_user.password') }}:
+        <input v-model.trim="password" type="password" />
       </label>
 
       <label>
-        الدور:
-        <select v-model="role" required>
-          <option value="" disabled>اختر الدور</option>
-          <option v-for="r in filteredRoles" :key="r" :value="r">{{ r }}</option>
+        {{ $t('create_user.role') }}:
+        <select v-model="role">
+          <option value="" disabled>{{ $t('create_user.select_role') }}</option>
+          <!--  <option v-for="r in filteredRoles" :key="r" :value="r">{{ r }}</option>
+-->
+
+          <option v-for="r in filteredRoles" :key="r" :value="r">
+  {{ $t(`roles.${r}`) }}
+</option>
         </select>
       </label>
 
       <label v-if="section">
-        القسم:
+        {{ $t('create_user.section') }}:
         <input type="text" :value="section" disabled />
       </label>
 
       <button type="submit" :disabled="loading">
-        {{ loading ? "جاري الإرسال..." : "إنشاء المستخدم" }}
+        {{ loading ? $t('create_user.submitting') : $t('create_user.submit') }}
       </button>
     </form>
   </div>
+
 </template>
+
 <script setup>
 import { ref, watch, computed } from "vue";
 import { useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { useAuth } from "@/composables/useAuth";
 
+const { t } = useI18n(); // ✅ الترجمة
 const router = useRouter();
 const { user } = useAuth();
 
@@ -52,7 +60,7 @@ const error = ref(null);
 const successMessage = ref(null);
 const loading = ref(false);
 
-// ✅ قائمة الأدوار
+// ✅ جميع الأدوار
 const allRoles = [
   "admin",
   "production_admin",
@@ -72,28 +80,26 @@ const allRoles = [
 
 const sections = ["production", "inventory", "purchases", "sales", "accounting", "hr"];
 
-// ✅ السماح فقط لـ admin أو section_admin
 watch(user, (newUser) => {
   if (!newUser) return;
 
   const allowedRoles = allRoles.filter(r => r.endsWith("_admin") || r === "admin");
-
   if (!allowedRoles.includes(newUser.role)) {
     router.push("/not-authorized");
   }
 }, { immediate: true });
 
-// ✅ الأدوار المتاحة حسب الصلاحية
+// ✅ الأدوار حسب صلاحية المستخدم
 const filteredRoles = computed(() => {
   if (!user.value) return [];
 
   if (user.value.role === "admin") return allRoles;
 
   const sectionOnly = user.value.role.replace("_admin", "");
-  return [sectionOnly]; // فقط قسمه
+  return [sectionOnly];
 });
 
-// ✅ تعبئة القسم تلقائيًا
+// ✅ تعبئة القسم تلقائياً حسب الدور
 watch(role, (newRole) => {
   if (!newRole || newRole === "admin") {
     section.value = "";
@@ -105,7 +111,7 @@ watch(role, (newRole) => {
     : sections.includes(newRole) ? newRole : "";
 });
 
-// ✅ إرسال البيانات مع الحماية
+// ✅ دالة إنشاء المستخدم
 async function createUser() {
   error.value = null;
   successMessage.value = null;
@@ -114,12 +120,12 @@ async function createUser() {
   const trimmedPassword = password.value.trim();
 
   if (!trimmedUsername || !trimmedPassword || !role.value) {
-    error.value = "يرجى تعبئة جميع الحقول المطلوبة.";
+    error.value = t("errors.missing_fields");
     return;
   }
 
   if (!filteredRoles.value.includes(role.value)) {
-    error.value = "دور غير مصرح به.";
+    error.value = t("errors.unauthorized_role");
     return;
   }
 
@@ -140,24 +146,32 @@ async function createUser() {
     const data = await res.json();
 
     if (!res.ok) {
-      error.value = data.error || "حدث خطأ أثناء إنشاء المستخدم.";
+      if (data.error_key) {
+        error.value = t(`errors.${data.error_key}`);
+      } else {
+        error.value = t("errors.generic_error");
+      }
     } else {
-      successMessage.value = data.message || "تم إنشاء المستخدم بنجاح.";
+      if (data.message_key) {
+        successMessage.value = t(`messages.${data.message_key}`);
+      } else {
+        successMessage.value = t("messages.success");
+      }
       username.value = "";
       password.value = "";
       role.value = "";
       section.value = "";
     }
   } catch (e) {
-    error.value = "فشل الاتصال بالخادم.";
+    error.value = t("errors.network_error");
   } finally {
     loading.value = false;
   }
 }
 </script>
 
-
 <style scoped>
+/* نفس التنسيق */
 .create-user-form {
   max-width: 400px;
   margin: auto;

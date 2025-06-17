@@ -1,43 +1,37 @@
 <?php
-// ✅ استدعاء الصفحة الرئيسية (auth_api.php) لتوريث الإعدادات والدوال
 require_once "../includes/auth.php";
-
-// ✅ التحقق من تسجيل الدخول
 requireLogin();
 
-// ✅ التحقق من صحة بيانات الجلسة
 if (
     !isset($_SESSION['user']['username']) ||
     !isset($_SESSION['user']['role'])
 ) {
     http_response_code(401);
-    echo json_encode(['error' => 'جلسة غير صالحة']);
+    echo json_encode(['error' => 'session.invalid']);
     exit;
 }
 
-// ✅ بيانات المستخدم من الجلسة
 $user = $_SESSION['user'];
 $username = htmlspecialchars($user['username'], ENT_QUOTES, 'UTF-8');
 $role = htmlspecialchars($user['role'], ENT_QUOTES, 'UTF-8');
 $section = isset($user['section']) ? htmlspecialchars($user['section'], ENT_QUOTES, 'UTF-8') : null;
 
-// ✅ تعريف الأقسام
+// المفاتيح بدلاً من النصوص
 $sections = [
-    'production' => 'قسم الإنتاج',
-    'inventory' => 'قسم المخزون',
-    'purchases' => 'قسم المشتريات',
-    'sales' => 'قسم المبيعات',
-    'accounting' => 'قسم المحاسبة',
-    'hr' => 'قسم الموارد البشرية'
+    'production' => 'section.production',
+    'inventory' => 'section.inventory',
+    'purchases' => 'section.purchases',
+    'sales' => 'section.sales',
+    'accounting' => 'section.accounting',
+    'hr' => 'section.hr'
 ];
 
-// ✅ بناء قائمة الروابط حسب الصلاحية
 $links = [];
 
 if ($role === 'admin') {
-    foreach ($sections as $key => $name) {
+    foreach ($sections as $key => $labelKey) {
         $links[] = [
-            'label' => $name,
+            'label' => $labelKey,
             'section' => $key,
             'url' => "/sections/$key/list"
         ];
@@ -62,15 +56,13 @@ if ($role === 'admin') {
     ];
 }
 
-// ✅ صلاحية إنشاء حساب
 if ($role === 'admin' || strpos($role, '_admin') !== false) {
     $links[] = [
-        'label' => 'إنشاء حساب جديد',
+        'label' => 'link.create_account',
         'url' => '/auth/register'
     ];
 }
 
-// ✅ إخراج JSON النهائي
 echo json_encode([
     'user' => [
         'username' => $username,

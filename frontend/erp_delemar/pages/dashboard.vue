@@ -1,8 +1,9 @@
 <template>
   <div class="p-6" v-if="!loading && user">
-    <h1 class="text-xl font-bold mb-4">مرحباً {{ user?.username }}</h1>
+    <h1 class="text-xl font-bold mb-4">{{ $t('dashboard.greeting', { username: user?.username }) }}</h1>
     <p class="mb-6">
-      الدور: {{ user?.role }} | القسم: {{ user?.section || "غير محدد" }}
+      {{ $t('dashboard.role') }}: {{ user?.role }} |
+      {{ $t('dashboard.section') }}: {{ user?.section || $t('dashboard.section_undefined') }}
     </p>
 
     <nav>
@@ -12,7 +13,7 @@
             :to="link.url"
             class="block p-3 bg-blue-100 hover:bg-blue-200 rounded"
           >
-            {{ link.label }}
+            {{ $t(link.label) }}
           </NuxtLink>
         </li>
       </ul>
@@ -22,16 +23,16 @@
       @click="handleLogout"
       class="mt-4 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
     >
-      تسجيل خروج
+      {{ $t('dashboard.logout') }}
     </button>
   </div>
 
   <div v-else-if="loading" class="p-6 text-center">
-    <p>جاري التحميل...</p>
+    <p>{{ $t('dashboard.loading') }}</p>
   </div>
 
   <div v-else class="p-6 text-red-500 text-center">
-    <p>حدث خطأ أثناء تحميل الصفحة. الرجاء إعادة المحاولة لاحقاً.</p>
+    <p>{{ $t('dashboard.error_loading') }}</p>
   </div>
 </template>
 
@@ -39,11 +40,12 @@
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/composables/useAuth";
+import { useI18n } from "vue-i18n";
 
+const { t } = useI18n();
 const { user, isLoggedIn, setUser, logout } = useAuth();
 const links = ref([]);
 const loading = ref(true);
-
 const router = useRouter();
 
 const fetchSidebar = async () => {
@@ -54,21 +56,20 @@ const fetchSidebar = async () => {
     });
 
     if (!response.ok) {
-      throw new Error("فشل في الاتصال بالخادم");
+      throw new Error(t("errors.network_error"));
     }
 
     const data = await response.json();
 
     if (!data || !data.user || !data.links) {
-      throw new Error("البيانات غير مكتملة");
+      throw new Error(t("errors.incomplete_data"));
     }
 
     setUser(data.user);
     links.value = data.links;
 
   } catch (error) {
-    // 🔐 لا تعرض رسالة خطأ مفصلة للمستخدم
-    console.warn("خطأ في تحميل البيانات"); 
+    console.warn(t("console.fetch_error"));
     router.push("/auth/login");
   } finally {
     loading.value = false;
@@ -80,7 +81,7 @@ const handleLogout = async () => {
     await logout();
     router.push("/auth/login");
   } catch {
-    alert("حدث خطأ أثناء تسجيل الخروج");
+    alert(t("errors.logout_failed"));
   }
 };
 

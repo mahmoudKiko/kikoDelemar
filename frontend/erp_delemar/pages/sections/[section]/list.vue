@@ -1,34 +1,40 @@
 <template>
   <div class="p-4">
-    <p>القسم الحالي: {{ section }}</p>
+    <p>{{ t("record.current_section") }}: {{ section }}</p>
 
     <button @click="goToAddRecord" class="bg-blue-500 text-white p-2 rounded mb-4">
-      إضافة سجل لهذا القسم
+      {{ t("record.add_record") }}
     </button>
 
-    <h1 class="text-xl font-bold mb-4">السجلات - {{ section }}</h1>
+    <h1 class="text-xl font-bold mb-4">{{ t("record.records") }} - {{ section }}</h1>
 
     <div v-if="!isLoggedIn" class="text-red-600">
-      يرجى <NuxtLink to="/auth/login" class="underline text-blue-600">تسجيل الدخول</NuxtLink> لعرض السجلات.
+      {{ t("auth.please_login") }}
+      <NuxtLink to="/auth/login" class="underline text-blue-600">{{ t("auth.login") }}</NuxtLink>
     </div>
 
     <div v-else>
       <!-- 🔍 الفلاتر -->
       <div class="flex gap-4 mb-4">
-        <input v-model="search" placeholder="بحث..." class="border p-2 rounded" />
+        <input v-model="search" :placeholder="t('record.search_placeholder')" class="border p-2 rounded" />
         <select v-model="timeFilter" class="border p-2 rounded">
-          <option value="all">الكل</option>
-          <option value="day">اليوم</option>
-          <option value="week">الأسبوع</option>
-          <option value="month">الشهر</option>
+          <option value="all">{{ t("filters.all") }}</option>
+          <option value="day">{{ t("filters.today") }}</option>
+          <option value="week">{{ t("filters.week") }}</option>
+          <option value="month">{{ t("filters.month") }}</option>
         </select>
         <select v-model="status" class="border p-2 rounded">
-          <option value="">كل الحالات</option>
-          <option value="تحت الدراسة">تحت الدراسة</option>
-          <option value="مكتمل">مكتمل</option>
-          <option value="مرفوض">مرفوض</option>
+          <option value="">{{ t("filters.all_statuses") }}</option>
+          <option value="تحت الدراسة">{{ t("statuses.under_review") }}</option>
+          <option value="مكتمل">{{ t("statuses.completed") }}</option>
+          <option value="مرفوض">{{ t("statuses.rejected") }}</option>
         </select>
       </div>
+
+      <!-- ✅ عدد السجلات -->
+      <p class="text-sm text-gray-500 mb-2">
+        {{ t("record.total") }}: {{ response?.count || 0 }}
+      </p>
 
       <!-- 🧨 أدوات التحكم -->
       <div class="flex gap-4 my-4">
@@ -37,19 +43,19 @@
           class="bg-red-600 text-white px-4 py-2 rounded"
           :disabled="selectedIds.length === 0"
         >
-          🗑️ حذف المحدد
+          🗑️ {{ t("record.delete_selected") }}
         </button>
         <button
           @click="deleteAll"
           class="bg-gray-700 text-white px-4 py-2 rounded"
           :disabled="records.length === 0"
         >
-          🧨 حذف الكل
+          🧨 {{ t("record.delete_all") }}
         </button>
       </div>
 
       <!-- 🌀 تحميل أو خطأ -->
-      <div v-if="loading">جاري التحميل...</div>
+      <div v-if="loading">{{ t("common.loading") }}</div>
       <div v-if="error" class="text-red-600">{{ error }}</div>
 
       <!-- 📋 الجدول -->
@@ -59,8 +65,10 @@
             <th>
               <input type="checkbox" v-model="selectAll" @change="toggleSelectAll" />
             </th>
-            <th v-for="key in headers" :key="key">{{ key }}</th>
-            <th>تحكم</th>
+<!--             <th v-for="key in headers" :key="key">{{ key }}</th>
+ -->            <th v-for="key in headers" :key="key">{{ t(`headers.${key}`) }}</th>
+
+            <th>{{ t("common.actions") }}</th>
           </tr>
         </thead>
         <tbody>
@@ -70,25 +78,13 @@
             </td>
             <td v-for="(value, key) in rec" :key="key">
               <template v-if="key === 'image_url' && value">
-                <a
-                  :href="`http://localhost/delemar2/backend/pages/download.php?type=images&file=${encodeURIComponent(getFileName(value))}`"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >صورة</a>
+                <a :href="getDownloadUrl('images', value)" target="_blank">{{ t("file.image") }}</a>
               </template>
               <template v-else-if="key === 'excel_url' && value">
-                <a
-                  :href="`http://localhost/delemar2/backend/pages/download.php?type=excel&file=${encodeURIComponent(getFileName(value))}`"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >Excel</a>
+                <a :href="getDownloadUrl('excel', value)" target="_blank">{{ t("file.excel") }}</a>
               </template>
               <template v-else-if="key === 'pdf_url' && value">
-                <a
-                  :href="`http://localhost/delemar2/backend/pages/download.php?type=pdf&file=${encodeURIComponent(getFileName(value))}`"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >PDF</a>
+                <a :href="getDownloadUrl('pdf', value)" target="_blank">{{ t("file.pdf") }}</a>
               </template>
               <template v-else>
                 {{ sanitize(value) }}
@@ -100,22 +96,23 @@
                 class="text-blue-600 hover:underline"
                 @click="editRecord(rec.id)"
               >
-                تعديل
+                {{ t("common.edit") }}
               </button>
               <button
                 v-if="originalRecords[index]?.can_delete"
                 class="text-red-600 hover:underline ml-2"
                 @click="handleDelete(section, rec.id)"
               >
-                🗑️ حذف
+                🗑️ {{ t("common.delete") }}
               </button>
             </td>
           </tr>
         </tbody>
       </table>
 
+      <!-- 🚫 لا توجد سجلات -->
       <div v-if="records.length === 0 && !loading" class="mt-4 text-gray-500">
-        لا توجد سجلات
+        {{ t("record.no_records") }}
       </div>
 
       <!-- زر عرض الكل -->
@@ -124,7 +121,7 @@
           @click="visibleCount = response?.records?.length"
           class="bg-blue-500 text-white px-4 py-2 rounded"
         >
-          عرض الكل
+          {{ t("common.show_all") }}
         </button>
       </div>
     </div>
@@ -136,6 +133,9 @@ import { useRoute, useRouter } from "vue-router";
 import { ref, computed, onMounted, watch } from "vue";
 import { useAuth } from "@/composables/useAuth";
 import { useDeleteRecord } from "~/composables/useDeleteRecord";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n(); // 📘 الترجمة
 
 const { deleteRecord, deleteRecords, deleteAllRecords } = useDeleteRecord();
 const { user, isLoggedIn, checkSession } = useAuth();
@@ -155,6 +155,8 @@ const selectAll = ref(false);
 const visibleCount = ref(10);
 
 const getFileName = (path) => path?.split("/").pop() || "";
+const getDownloadUrl = (type, value) =>
+  `http://localhost/delemar2/backend/pages/download.php?type=${type}&file=${encodeURIComponent(getFileName(value))}`;
 
 const sanitize = (value) => {
   if (typeof value !== "string") return value;
@@ -197,13 +199,13 @@ async function fetchRecords() {
 
     const data = await res.json();
     if (!res.ok) {
-      error.value = data.message || "فشل في جلب البيانات";
+      error.value = data.message || t("errors.fetch_failed");
     } else {
       response.value = data;
       visibleCount.value = 10;
     }
   } catch (e) {
-    error.value = "خطأ في الاتصال بالخادم";
+    error.value = t("errors.connection_failed");
   } finally {
     loading.value = false;
   }
@@ -230,10 +232,10 @@ function editRecord(id) {
 }
 
 async function handleDelete(sectionParam, id) {
-  if (confirm("هل أنت متأكد من حذف هذا السجل؟")) {
+  if (confirm(t("record.confirm_delete_one"))) {
     const result = await deleteRecord(sectionParam, id);
     if (result.success) {
-      alert("تم الحذف بنجاح");
+      alert(t("record.deleted_success"));
       fetchRecords();
     } else {
       alert(result.message);
@@ -242,10 +244,10 @@ async function handleDelete(sectionParam, id) {
 }
 
 async function deleteSelected() {
-  if (!confirm("هل تريد حذف السجلات المحددة؟")) return;
+  if (!confirm(t("record.confirm_delete_selected"))) return;
   const result = await deleteRecords(section.value, selectedIds.value);
   if (result.success) {
-    alert("تم حذف السجلات المحددة");
+    alert(t("record.deleted_selected_success"));
     selectedIds.value = [];
     selectAll.value = false;
     fetchRecords();
@@ -255,17 +257,17 @@ async function deleteSelected() {
 }
 
 async function deleteAll() {
-  if (!confirm("⚠️ هل أنت متأكد أنك تريد حذف جميع السجلات؟")) return;
+  if (!confirm(t("record.confirm_delete_all"))) return;
   const result = await deleteAllRecords(section.value, {
     search: search.value,
     time_filter: timeFilter.value,
     status: status.value,
   });
   if (result.success) {
-    alert("تم حذف جميع السجلات");
+    alert(t("record.deleted_all_success"));
     fetchRecords();
   } else {
-    alert(result.message || "فشل في حذف الكل");
+    alert(result.message || t("errors.delete_all_failed"));
   }
 }
 </script>

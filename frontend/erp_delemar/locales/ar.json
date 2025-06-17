@@ -24,9 +24,6 @@
     }
   },
   "server_connection_failed": "فشل الاتصال بالخادم. تحقق من الاتصال وحاول مجددًا.",
-  "dashboard": {
-    "welcome": "مرحبًا بك في لوحة التحكم"
-  },
 
   "create_user": {
     "title": "إنشاء مستخدم جديد",
@@ -63,10 +60,114 @@
     "invalid_username": "اسم المستخدم يجب أن يحتوي على حروف وأرقام فقط وطوله من 3 إلى 20 حرف.",
     "weak_password": "كلمة المرور يجب أن تكون 6 أحرف على الأقل.",
     "username_exists": "اسم المستخدم موجود مسبقاً.",
-    "unauthorized_role": "لا يمكنك إنشاء مستخدم بهذا الدور."
+    "unauthorized_role": "لا يمكنك إنشاء مستخدم بهذا الدور.",
+    "db_connection_failed": "فشل الاتصال بقاعدة البيانات.",
+    "incomplete_data": "البيانات غير مكتملة",
+    "logout_failed": "حدث خطأ أثناء تسجيل الخروج",
+    "unauthorized": "ليس لديك صلاحية",
+    "fetch_failed": "فشل في جلب البيانات",
+    "connection_failed": "خطأ في الاتصال بالخادم",
+    "delete_all_failed": "فشل في حذف الكل"
   },
   "messages": {
     "user_created": "تم إنشاء الحساب بنجاح.",
     "success": "تم التنفيذ بنجاح."
+  },
+
+  "dashboard": {
+    "welcome": "مرحبًا بك في لوحة التحكم",
+
+    "greeting": "مرحباً {username}",
+    "role": "الدور",
+    "section": "القسم",
+    "section_undefined": "غير محدد",
+    "logout": "تسجيل خروج",
+    "loading": "جاري التحميل...",
+    "error_loading": "حدث خطأ أثناء تحميل الصفحة. الرجاء إعادة المحاولة لاحقاً."
+  },
+  "console": {
+    "fetch_error": "خطأ في تحميل البيانات"
+  },
+  "section": {
+    "production": "قسم الإنتاج",
+    "inventory": "قسم المخزون",
+    "purchases": "قسم المشتريات",
+    "sales": "قسم المبيعات",
+    "accounting": "قسم المحاسبة",
+    "hr": "قسم الموارد البشرية"
+  },
+  "link": {
+    "create_account": "إنشاء حساب جديد"
+  },
+  "session": {
+    "invalid": "جلسة غير صالحة"
+  },
+
+  "status_labels": {
+    "unknown": "غير معروف"
+  },
+
+  "record": {
+    "fetch_success": "تم جلب السجلات بنجاح",
+    "records": "السجلات",
+    "add_record": "إضافة سجل لهذا القسم",
+    "current_section": "القسم الحالي",
+    "no_records": "لا توجد سجلات",
+    "total": "عدد السجلات",
+    "delete_selected": "حذف المحدد",
+    "delete_all": "حذف الكل",
+    "deleted_success": "تم الحذف بنجاح",
+    "deleted_selected_success": "تم حذف السجلات المحددة",
+    "deleted_all_success": "تم حذف جميع السجلات",
+    "confirm_delete_one": "هل أنت متأكد من حذف هذا السجل؟",
+    "confirm_delete_selected": "هل تريد حذف السجلات المحددة؟",
+    "confirm_delete_all": "⚠️ هل أنت متأكد أنك تريد حذف جميع السجلات؟",
+    "search_placeholder": "بحث..."
+  },
+  "auth": {
+    "please_login": "يرجى تسجيل الدخول",
+    "login": "تسجيل الدخول",
+    "login_required": "يجب تسجيل الدخول أولاً."
+  },
+  "common": {
+    "loading": "جاري التحميل...",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "actions": "تحكم",
+    "show_all": "عرض الكل"
+  },
+  "filters": {
+    "all": "الكل",
+    "today": "اليوم",
+    "week": "الأسبوع",
+    "month": "الشهر",
+    "all_statuses": "كل الحالات"
+  },
+  "statuses": {
+    "under_review": "تحت الدراسة",
+    "completed": "مكتمل",
+    "rejected": "مرفوض"
+  },
+  "file": {
+    "image": "صورة",
+    "pdf": "PDF",
+    "excel": "Excel"
+  },
+
+  "headers": {
+    "id": "المعرف",
+    "title": "العنوان",
+    "description": "الوصف",
+    "comment": "ملاحظة",
+    "status": "الحالة",
+    "section": "القسم",
+    "target_section": "القسم المستهدف",
+    "created_by": "أنشأ بواسطة",
+    "updated_by": "تم التعديل بواسطة",
+    "created_at": "تاريخ الإنشاء",
+    "updated_at": "تاريخ التعديل",
+    "image_url": "الصورة",
+    "excel_url": "ملف Excel",
+    "pdf_url": "ملف PDF"
   }
 }

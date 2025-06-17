@@ -55,7 +55,8 @@ function checkPermission(string $section): bool {
 function requireLogin(): void {
     if (!isLoggedIn()) {
         http_response_code(401); // Unauthorized
-        echo json_encode(['error' => 'يجب تسجيل الدخول أولاً.']);
+        echo json_encode(['error_key' => 'auth.login_required']);
+
         exit;
     }
 }

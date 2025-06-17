@@ -1,9 +1,10 @@
 <?php
 require_once "../includes/auth.php";
-// التحقق من تسجيل الدخول
+
+// ✅ التحقق من تسجيل الدخول
 requireLogin();
 
-// استلام البيانات من الرابط
+// ✅ استقبال المعطيات من الرابط
 $section = $_GET['section'] ?? '';
 $search = $_GET['search'] ?? '';
 $time_filter = $_GET['time_filter'] ?? 'all';
@@ -11,32 +12,35 @@ $status = $_GET['status'] ?? '';
 
 $cleanSection = str_replace('_admin', '', $section);
 
+// ✅ التحقق من الصلاحية
 if (!checkPermission($section)) {
     http_response_code(403);
-    echo json_encode(["status" => "error", "message" => "ليس لديك صلاحية"]);
+    echo json_encode([
+        "status" => "error",
+        "message" => "unauthorized"
+    ]);
     exit;
 }
 
+// ✅ معلومات الجلسة
 $role = $_SESSION['user']['role'];
 $userId = $_SESSION['user']['id'];
 
-// فلترة التاريخ
+// ✅ بناء شرط التاريخ
 $dateCondition = "";
 switch ($time_filter) {
     case 'day':
         $dateCondition = "AND DATE(r.created_at) = CURDATE()";
         break;
     case 'week':
-        //$dateCondition = "AND YEARWEEK(r.created_at, 1) = YEARWEEK(CURDATE(), 1)"; start from monday
-        $dateCondition = "AND r.created_at >= DATE_SUB(CURDATE(), INTERVAL (WEEKDAY(CURDATE()) + 2) % 7 DAY)"; //start from sat
-
+        $dateCondition = "AND r.created_at >= DATE_SUB(CURDATE(), INTERVAL (WEEKDAY(CURDATE()) + 2) % 7 DAY)";
         break;
     case 'month':
         $dateCondition = "AND MONTH(r.created_at) = MONTH(CURDATE()) AND YEAR(r.created_at) = YEAR(CURDATE())";
         break;
 }
 
-// إعداد الشروط والمعاملات
+// ✅ تحضير شروط البحث
 $params = [':section' => $cleanSection];
 $whereClause = "(r.section = :section OR r.target_section = :section)";
 
@@ -50,7 +54,7 @@ if ($status !== '') {
     $params[':status'] = $status;
 }
 
-// الاستعلام
+// ✅ تنفيذ الاستعلام
 $query = "
     SELECT r.*, 
            u_create.username AS created_by_username, 
@@ -67,26 +71,24 @@ $stmt = $pdo->prepare($query);
 $stmt->execute($params);
 $records = $stmt->fetchAll();
 
-// صلاحيات التعديل والحذف
+// ✅ صلاحيات التعديل
 function canEditRecord($record, $role, $section, $userId) {
     $cleanSection = str_replace('_admin', '', $section);
-
     if ($role === 'admin' || substr($role, -6) === '_admin') {
         return true;
     }
-
     if ($role === $cleanSection) {
         return $record['section'] === $cleanSection && $record['created_by'] == $userId;
     }
-
     return false;
 }
 
+// ✅ صلاحيات الحذف
 function canDeleteRecord($role, $section) {
     return $role === 'admin' || $role === $section . '_admin';
 }
 
-// معالجة روابط الملفات
+// ✅ روابط الملفات
 $imageDir = "uploads/images/";
 $excelDir = "uploads/excel/";
 $pdfDir   = "uploads/pdf/";
@@ -102,8 +104,8 @@ foreach ($records as $rec) {
         "status" => $rec['status'],
         "section" => $rec['section'],
         "target_section" => $rec['target_section'],
-        "created_by" => $rec['created_by_username'] ?? 'غير معروف',
-        "updated_by" => $rec['updated_by_username'] ?? 'غير معروف',
+        "created_by" => $rec['created_by_username'] ?? 'unknown',
+        "updated_by" => $rec['updated_by_username'] ?? 'unknown',
         "created_at" => $rec['created_at'],
         "updated_at" => $rec['updated_at'],
         "image_url" => $rec['image'] ? $imageDir . $rec['image'] : null,
@@ -114,9 +116,9 @@ foreach ($records as $rec) {
     ];
 }
 
-// الإخراج النهائي
+// ✅ الإخراج النهائي
 echo json_encode([
     "status" => "success",
     "count" => count($data),
     "records" => $data
-]);
+], JSON_UNESCAPED_UNICODE);

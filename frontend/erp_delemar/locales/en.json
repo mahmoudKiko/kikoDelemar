@@ -10,23 +10,20 @@
     "error": {
       "required": "Username and password are required.",
       "invalid": "Invalid username or password.",
-      "method": "Request method not allowed.",
-      "attempts": "Too many login attempts. Please try again later.",
+      "method": "Request not allowed.",
+      "attempts": "Login attempts exceeded. Try again later.",
       "default": "An error occurred during login."
     },
     "success": "Login successful"
   },
   "register": {
-    "title": "Register New Account",
+    "title": "Register a new account",
     "success": "Account created successfully.",
     "error": {
       "failed": "Failed to create account. Please try again."
     }
   },
-  "server_connection_failed": "Failed to connect to the server. Please check your connection and try again.",
-  "dashboard": {
-    "welcome": "Welcome to the Dashboard"
-  },
+  "server_connection_failed": "Server connection failed. Check your connection and try again.",
 
   "create_user": {
     "title": "Create New User",
@@ -42,7 +39,7 @@
     "admin": "System Administrator",
     "production_admin": "Production Manager",
     "inventory_admin": "Inventory Manager",
-    "purchases_admin": "Purchasing Manager",
+    "purchases_admin": "Purchases Manager",
     "sales_admin": "Sales Manager",
     "accounting_admin": "Accounting Manager",
     "hr_admin": "HR Manager",
@@ -55,18 +52,117 @@
     "employee": "Employee"
   },
   "errors": {
-    "missing_fields": "Please fill in all required fields.",
-    "unauthorized_role": "Unauthorized role.",
-    "method_not_allowed": "Method not allowed.",
-    "unauthorized_create_user": "You do not have permission to create a user.",
-    "invalid_username": "Invalid username format.",
-    "weak_password": "Password is too weak.",
-    "username_exists": "Username already exists.",
     "generic_error": "An error occurred while creating the user.",
-    "network_error": "Failed to connect to the server."
+    "network_error": "Failed to connect to the server.",
+    "method_not_allowed": "Method not allowed.",
+    "unauthorized_create_user": "You are not authorized to create a user.",
+    "missing_fields": "Please fill out all required fields.",
+    "invalid_username": "Username must contain only letters and numbers and be 3 to 20 characters long.",
+    "weak_password": "Password must be at least 6 characters long.",
+    "username_exists": "Username already exists.",
+    "unauthorized_role": "You cannot create a user with this role.",
+    "db_connection_failed": "Database connection failed.",
+    "incomplete_data": "Incomplete data.",
+    "logout_failed": "An error occurred during logout.",
+    "unauthorized": "You are not authorized.",
+    "fetch_failed": "Failed to fetch data.",
+    "connection_failed": "Connection error with the server.",
+    "delete_all_failed": "Failed to delete all"
   },
   "messages": {
     "user_created": "Account created successfully.",
-    "success": "Operation completed successfully."
+    "success": "Action completed successfully."
+  },
+  "dashboard": {
+    "welcome": "Welcome to the Dashboard",
+    "greeting": "Hello {username}",
+    "role": "Role",
+    "section": "Section",
+    "section_undefined": "Not specified",
+    "logout": "Logout",
+    "loading": "Loading...",
+    "error_loading": "An error occurred while loading the page. Please try again later."
+  },
+  "console": {
+    "fetch_error": "Error loading data"
+  },
+  "section": {
+    "production": "Production Section",
+    "inventory": "Inventory Section",
+    "purchases": "Purchases Section",
+    "sales": "Sales Section",
+    "accounting": "Accounting Section",
+    "hr": "HR Section"
+  },
+  "link": {
+    "create_account": "Create a new account"
+  },
+  "session": {
+    "invalid": "Invalid session"
+  },
+  "status_labels": {
+    "unknown": "Unknown"
+  },
+  "record": {
+    "fetch_success": "Records fetched successfully",
+    "records": "Records",
+    "add_record": "Add a record for this section",
+    "current_section": "Current Section",
+    "no_records": "No records found",
+    "total": "Total records",
+    "delete_selected": "Delete selected",
+    "delete_all": "Delete all",
+    "deleted_success": "Deleted successfully",
+    "deleted_selected_success": "Selected records deleted",
+    "deleted_all_success": "All records deleted",
+    "confirm_delete_one": "Are you sure you want to delete this record?",
+    "confirm_delete_selected": "Do you want to delete the selected records?",
+    "confirm_delete_all": "⚠️ Are you sure you want to delete all records?",
+    "search_placeholder": "Search..."
+  },
+  "auth": {
+    "please_login": "Please log in",
+    "login": "Login",
+    "login_required": "You must be logged in first."
+  },
+  "common": {
+    "loading": "Loading...",
+    "edit": "Edit",
+    "delete": "Delete",
+    "actions": "Actions",
+    "show_all": "Show all"
+  },
+  "filters": {
+    "all": "All",
+    "today": "Today",
+    "week": "Week",
+    "month": "Month",
+    "all_statuses": "All statuses"
+  },
+  "statuses": {
+    "under_review": "Under Review",
+    "completed": "Completed",
+    "rejected": "Rejected"
+  },
+  "file": {
+    "image": "Image",
+    "pdf": "PDF",
+    "excel": "Excel"
+  },
+  "headers": {
+    "id": "ID",
+    "title": "Title",
+    "description": "Description",
+    "comment": "Comment",
+    "status": "Status",
+    "section": "section",
+    "target_section": "target_section",
+    "created_by": "Created By",
+    "updated_by": "Updated By",
+    "created_at": "Created At",
+    "updated_at": "Updated At",
+    "image_url": "Image",
+    "excel_url": "Excel File",
+    "pdf_url": "PDF File"
   }
 }

@@ -24,13 +24,19 @@
 
       <div>
         <label class="block mb-1">{{ t("add.fields.description") }}</label>
-        <textarea v-model="form.description" class="input" rows="4"></textarea>
+        <textarea
+          v-model="form.description"
+          class="input"
+          required
+          @invalid="(e) => e.target.setCustomValidity(t('add.fields.required'))"
+          @input="(e) => e.target.setCustomValidity('')"
+        ></textarea>
       </div>
 
       <div v-if="canSelectStatus">
         <label class="block mb-1">{{ t("add.fields.status") }}</label>
         <select v-model="form.status" class="input">
-          <option value="under_review">{{ t("Status.pending") }}</option>
+          <option value="pending">{{ t("Status.pending") }}</option>
           <option value="completed">{{ t("Status.completed") }}</option>
           <option value="rejected">{{ t("Status.rejected") }}</option>
         </select>

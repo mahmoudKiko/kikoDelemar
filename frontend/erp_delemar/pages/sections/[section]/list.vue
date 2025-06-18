@@ -36,9 +36,9 @@
         </select>
         <select v-model="status" class="border p-2 rounded">
           <option value="">{{ t("filters.all_statuses") }}</option>
-          <option value="تحت الدراسة">{{ t("statuses.under_review") }}</option>
-          <option value="مكتمل">{{ t("statuses.completed") }}</option>
-          <option value="مرفوض">{{ t("statuses.rejected") }}</option>
+          <option value="pending">{{ t("statuses.under_review") }}</option>
+          <option value="completed">{{ t("statuses.completed") }}</option>
+          <option value="rejected">{{ t("statuses.rejected") }}</option>
         </select>
       </div>
 

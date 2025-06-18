@@ -1,4 +1,3 @@
-
 <template>
   <div class="p-4 max-w-2xl mx-auto space-y-4">
     <h1 class="text-xl font-bold">تعديل سجل - {{ section }} #{{ id }}</h1>
@@ -42,30 +41,32 @@
         </select>
       </div>
 
+      <!-- صورة -->
       <div>
         <label class="block mb-1">الصورة الحالية:</label>
-        <div v-if="form.imageUrl">
-          <img
-            :src="getSecureUrl('images', form.imageUrl)"
-            alt="صورة"
-            class="max-w-[200px] mb-2"
-          />
+        <div v-if="form.imageUrl" class="mb-2">
+          <img :src="getSecureUrl('images', form.imageUrl)" alt="صورة" class="max-w-[200px]" />
+          <button type="button" @click="removeFile('image')" class="text-red-600 underline">إزالة الصورة</button>
         </div>
         <input type="file" @change="(e) => handleFileChange(e, 'image')" accept="image/*" />
       </div>
 
+      <!-- ملف Excel -->
       <div>
         <label class="block mb-1">ملف Excel:</label>
-        <div v-if="form.excelUrl">
+        <div v-if="form.excelUrl" class="mb-2">
           <a :href="getSecureUrl('excel', form.excelUrl)" target="_blank" class="text-blue-600">عرض الملف</a>
+          <button type="button" @click="removeFile('excel')" class="text-red-600 underline ml-4">إزالة الملف</button>
         </div>
         <input type="file" @change="(e) => handleFileChange(e, 'excel_file')" accept=".xls,.xlsx" />
       </div>
 
+      <!-- ملف PDF -->
       <div>
         <label class="block mb-1">ملف PDF:</label>
-        <div v-if="form.pdfUrl">
+        <div v-if="form.pdfUrl" class="mb-2">
           <a :href="getSecureUrl('pdf', form.pdfUrl)" target="_blank" class="text-blue-600">عرض الملف</a>
+          <button type="button" @click="removeFile('pdf')" class="text-red-600 underline ml-4">إزالة الملف</button>
         </div>
         <input type="file" @change="(e) => handleFileChange(e, 'pdf_file')" accept="application/pdf" />
       </div>
@@ -77,10 +78,11 @@
 
 <script setup>
 import { ref, computed, onMounted } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useAuth } from "~/composables/useAuth";
 
 const route = useRoute();
+const router = useRouter();
 const { user, checkPermission, checkSession } = useAuth();
 
 const section = route.params.section;
@@ -91,13 +93,6 @@ const error = ref("");
 const success = ref("");
 
 const targetSections = ref([]);
-
-const canSelectStatus = computed(() =>
-  ["admin", `${section}_admin`].includes(user.value?.role)
-);
-const canSelectTargetSection = computed(() =>
-  ["admin", `${section}_admin`].includes(user.value?.role)
-);
 
 const form = ref({
   title: "",
@@ -113,6 +108,19 @@ const form = ref({
   pdfUrl: "",
 });
 
+const removedFiles = ref({
+  image: false,
+  excel: false,
+  pdf: false,
+});
+
+const canSelectStatus = computed(() =>
+  ["admin", `${section}_admin`].includes(user.value?.role)
+);
+const canSelectTargetSection = computed(() =>
+  ["admin", `${section}_admin`].includes(user.value?.role)
+);
+
 function getFilename(path) {
   if (!path) return "";
   return path.split("/").pop();
@@ -120,7 +128,31 @@ function getFilename(path) {
 
 function getSecureUrl(type, path) {
   const file = getFilename(path);
-  return file ? `http://localhost/delemar2/backend/pages/download.php?type=${type}&file=${file}` : "";
+  return file
+    ? `http://localhost/delemar2/backend/pages/download.php?type=${type}&file=${file}`
+    : "";
+}
+
+function removeFile(type) {
+  if (type === "image") {
+    form.value.imageUrl = "";
+    form.value.image = null;
+    removedFiles.value.image = true;
+  } else if (type === "excel") {
+    form.value.excelUrl = "";
+    form.value.excel_file = null;
+    removedFiles.value.excel = true;
+  } else if (type === "pdf") {
+    form.value.pdfUrl = "";
+    form.value.pdf_file = null;
+    removedFiles.value.pdf = true;
+  }
+}
+
+function handleFileChange(e, field) {
+  const file = e.target.files[0];
+  if (!file) return;
+  form.value[field] = file;
 }
 
 onMounted(async () => {
@@ -150,10 +182,13 @@ onMounted(async () => {
   }
 
   try {
-    const res = await fetch(`http://localhost/delemar2/backend/pages/editt.php?section=${section}&id=${id}`, {
-      method: "GET",
-      credentials: "include",
-    });
+    const res = await fetch(
+      `http://localhost/delemar2/backend/pages/editt.php?section=${section}&id=${id}`,
+      {
+        method: "GET",
+        credentials: "include",
+      }
+    );
 
     const data = await res.json();
     if (!res.ok) {
@@ -178,12 +213,6 @@ onMounted(async () => {
   }
 });
 
-function handleFileChange(e, field) {
-  const file = e.target.files[0];
-  if (!file) return;
-  form.value[field] = file;
-}
-
 async function submitForm() {
   error.value = "";
   success.value = "";
@@ -193,12 +222,11 @@ async function submitForm() {
     const formData = new FormData();
     formData.append("title", form.value.title.trim());
     formData.append("description", form.value.description.trim());
+    formData.append("comment", form.value.comment.trim());
 
     if (canSelectStatus.value) {
       formData.append("status", form.value.status);
     }
-
-    formData.append("comment", form.value.comment.trim());
 
     if (canSelectTargetSection.value) {
       formData.append("target_section", form.value.target_section);
@@ -206,12 +234,15 @@ async function submitForm() {
 
     if (form.value.image instanceof File)
       formData.append("image", form.value.image);
-
     if (form.value.excel_file instanceof File)
       formData.append("excel_file", form.value.excel_file);
-
     if (form.value.pdf_file instanceof File)
       formData.append("pdf_file", form.value.pdf_file);
+
+    // إشارات الحذف
+    if (removedFiles.value.image) formData.append("remove_image", "1");
+    if (removedFiles.value.excel) formData.append("remove_excel", "1");
+    if (removedFiles.value.pdf) formData.append("remove_pdf", "1");
 
     const res = await fetch(
       `http://localhost/delemar2/backend/pages/editt.php?section=${section}&id=${id}`,
@@ -223,10 +254,16 @@ async function submitForm() {
     );
 
     const data = await res.json();
+
     if (!res.ok) {
       error.value = data.error || "❌ فشل في تحديث السجل.";
     } else {
-      success.value = data.message || "✅ تم التحديث بنجاح.";
+      success.value = (data.message || "✅ تم التحديث بنجاح.");
+      if (data.redirect) {
+        setTimeout(() => {
+          router.replace(data.redirect);
+        }, 1500);
+      }
     }
   } catch (e) {
     error.value = "❌ فشل الاتصال بالخادم.";

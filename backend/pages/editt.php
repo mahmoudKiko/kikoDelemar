@@ -1,10 +1,8 @@
 <?php
-// ✅ تحميل الإعدادات المشتركة والجلسة والتحقق
 require_once "../includes/auth.php";
-requireLogin(); // يتأكد من الجلسة ويمنع الوصول غير المصرح به
+requireLogin();
 require_once "../includes/db.php";
 
-// ✅ تنظيف واستقبال المتغيرات
 $section = preg_replace('/[^a-zA-Z0-9_]/', '', $_GET['section'] ?? '');
 $cleanSection = str_replace('_admin', '', $section);
 $id = intval($_GET['id'] ?? 0);
@@ -14,7 +12,6 @@ if ($id <= 0) {
     exit;
 }
 
-// ✅ التحقق من الصلاحية العامة
 if (!checkPermission($section)) {
     http_response_code(403);
     echo json_encode(['error' => 'ليس لديك صلاحية للوصول إلى هذا القسم.']);
@@ -30,7 +27,6 @@ if (!$canEdit) {
     exit;
 }
 
-// ✅ التحقق من السجل
 $stmtOld = $pdo->prepare("SELECT * FROM records WHERE id = ? AND (section = ? OR target_section = ?)");
 $stmtOld->execute([$id, $cleanSection, $cleanSection]);
 $old = $stmtOld->fetch(PDO::FETCH_ASSOC);
@@ -40,14 +36,13 @@ if (!$old) {
     exit;
 }
 
-// ✅ تجهيز مجلدات الرفع
+// تجهيز مجلدات الرفع
 $uploadBase = realpath(__DIR__ . "/uploads") ?: __DIR__ . "/uploads";
 $dirs = ['images', 'excel', 'pdf'];
 foreach ($dirs as $d) {
     if (!is_dir("$uploadBase/$d")) mkdir("$uploadBase/$d", 0755, true);
 }
 
-// ✅ دالة رفع الملفات
 function uploadFile($input, $types, $dir) {
     if (!isset($_FILES[$input]) || $_FILES[$input]['error'] !== UPLOAD_ERR_OK) return null;
     $ext = strtolower(pathinfo($_FILES[$input]['name'], PATHINFO_EXTENSION));
@@ -56,7 +51,6 @@ function uploadFile($input, $types, $dir) {
     return move_uploaded_file($_FILES[$input]['tmp_name'], "$dir/$safe") ? $safe : null;
 }
 
-// ✅ جلب السجل - GET
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     echo json_encode([
         'id' => $old['id'],
@@ -72,7 +66,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     exit;
 }
 
-// ✅ تحديث السجل - POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = htmlspecialchars(trim($_POST['title'] ?? ''));
     $description = htmlspecialchars(trim($_POST['description'] ?? ''));
@@ -80,16 +73,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $targetSection = $old['target_section'];
     $comment = $old['comment'];
 
-    // صلاحية تعديل بعض الحقول
     if ($role === 'admin' || $role === $section . '_admin') {
         $status = $_POST['status'] ?? $status;
         $targetSection = $_POST['target_section'] ?? $targetSection;
         $comment = $_POST['comment'] ?? $comment;
     }
 
-    $image = uploadFile('image', ['jpg', 'jpeg', 'png', 'gif'], "$uploadBase/images") ?? $old['image'];
-    $excel = uploadFile('excel_file', ['xls', 'xlsx'], "$uploadBase/excel") ?? $old['excel_file'];
-    $pdf = uploadFile('pdf_file', ['pdf'], "$uploadBase/pdf") ?? $old['pdf_file'];
+    $removeImage = isset($_POST['remove_image']);
+    $removeExcel = isset($_POST['remove_excel']);
+    $removePdf   = isset($_POST['remove_pdf']);
+
+    $image = $old['image'];
+    $excel = $old['excel_file'];
+    $pdf   = $old['pdf_file'];
+
+    $newImage = uploadFile('image', ['jpg', 'jpeg', 'png', 'gif'], "$uploadBase/images");
+    $newExcel = uploadFile('excel_file', ['xls', 'xlsx'], "$uploadBase/excel");
+    $newPdf   = uploadFile('pdf_file', ['pdf'], "$uploadBase/pdf");
+
+    if ($newImage) {
+        if ($image) @unlink("$uploadBase/images/$image");
+        $image = $newImage;
+    }
+
+    if ($newExcel) {
+        if ($excel) @unlink("$uploadBase/excel/$excel");
+        $excel = $newExcel;
+    }
+
+    if ($newPdf) {
+        if ($pdf) @unlink("$uploadBase/pdf/$pdf");
+        $pdf = $newPdf;
+    }
+
+    if ($removeImage && $image) {
+        @unlink("$uploadBase/images/$image");
+        $image = null;
+    }
+
+    if ($removeExcel && $excel) {
+        @unlink("$uploadBase/excel/$excel");
+        $excel = null;
+    }
+
+    if ($removePdf && $pdf) {
+        @unlink("$uploadBase/pdf/$pdf");
+        $pdf = null;
+    }
 
     $stmt = $pdo->prepare("
         UPDATE records 
@@ -104,11 +134,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     echo json_encode([
         'success' => $success,
-        'message' => $success ? 'تم تحديث السجل بنجاح' : 'حدث خطأ أثناء التحديث'
+        'message' => $success ? 'تم تحديث السجل بنجاح' : 'حدث خطأ أثناء التحديث',
+        'redirect' => $success ? "/sections/$section/list" : null
     ]);
     exit;
 }
 
-// ✅ إذا كانت الطريقة غير مدعومة
 http_response_code(405);
 echo json_encode(['error' => 'طريقة الطلب غير مدعومة']);

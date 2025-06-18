@@ -30,9 +30,9 @@
       <div v-if="canSelectStatus">
         <label class="block mb-1">{{ t("add.fields.status") }}</label>
         <select v-model="form.status" class="input">
-          <option value="تحت الدراسة">{{ t("Status.pending") }}</option>
-          <option value="مكتمل">{{ t("Status.completed") }}</option>
-          <option value="مرفوض">{{ t("Status.rejected") }}</option>
+          <option value="under_review">{{ t("Status.pending") }}</option>
+          <option value="completed">{{ t("Status.completed") }}</option>
+          <option value="rejected">{{ t("Status.rejected") }}</option>
         </select>
       </div>
 

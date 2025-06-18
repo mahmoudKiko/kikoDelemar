@@ -40,9 +40,9 @@
       <div v-if="canSelectStatus">
         <label class="block mb-1">{{ t("status") }}:</label>
         <select v-model="form.status" class="w-full border p-2 rounded">
-          <option value="تحت الدراسة">{{ t("statuses.under_review") }}</option>
-          <option value="مكتمل">{{ t("statuses.completed") }}</option>
-          <option value="مرفوض">{{ t("statuses.rejected") }}</option>
+          <option value="under_review">{{ t("Status.pending") }}</option>
+          <option value="completed">{{ t("Status.completed") }}</option>
+          <option value="rejected">{{ t("Status.rejected") }}</option>
         </select>
       </div>
 

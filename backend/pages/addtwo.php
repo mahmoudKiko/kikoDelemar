@@ -1,20 +1,21 @@
 <?php
-require_once "../includes/auth.php"; // يشمل الحماية + CORS + التحقق
-requireLogin();                      // تأكد من تسجيل الدخول
+require_once "../includes/auth.php";
+requireLogin();
+
+header("Content-Type: application/json");
 
 $section = $_GET['section'] ?? '';
 $cleanSection = str_replace('_admin', '', $section);
 
-// تحقق من الصلاحية
 if (!checkPermission($section)) {
     echo json_encode([
         'success' => false,
-        'message' => 'ليس لديك صلاحية للوصول إلى هذا القسم.'
+        'error_key' => 'error.no_permission_section'
     ]);
     exit;
 }
 
-require_once "../includes/db.php"; // اتصال قاعدة البيانات
+require_once "../includes/db.php";
 
 $role = $_SESSION['user']['role'];
 $userId = $_SESSION['user']['id'];
@@ -22,11 +23,10 @@ $canEdit = ($role === 'admin' || $role === $section.'_admin' || $role === $secti
 
 if (!$canEdit) {
     http_response_code(403);
-    echo json_encode(["error" => "ليس لديك صلاحية لإضافة سجلات."]);
+    echo json_encode(["error_key" => "error.no_add_permission"]);
     exit;
 }
 
-// إعداد مجلدات رفع الملفات
 $imageDir = __DIR__ . "/uploads/images/";
 $excelDir = __DIR__ . "/uploads/excel/";
 $pdfDir   = __DIR__ . "/uploads/pdf/";
@@ -35,7 +35,6 @@ if (!is_dir($imageDir)) mkdir($imageDir, 0777, true);
 if (!is_dir($excelDir)) mkdir($excelDir, 0777, true);
 if (!is_dir($pdfDir))   mkdir($pdfDir, 0777, true);
 
-// دالة رفع الملفات
 function uploadFile($fileInputName, $allowedTypes, $uploadDir) {
     if (!isset($_FILES[$fileInputName]) || $_FILES[$fileInputName]['error'] !== UPLOAD_ERR_OK) return null;
 
@@ -51,13 +50,11 @@ function uploadFile($fileInputName, $allowedTypes, $uploadDir) {
     return move_uploaded_file($fileTmp, $dest) ? $newFileName : null;
 }
 
-// جلب الأدوار الإدارية الأخرى
 $stmtRoles = $pdo->prepare("SELECT DISTINCT role FROM users WHERE role LIKE '%admin%'");
 $stmtRoles->execute();
 $allAdminRoles = $stmtRoles->fetchAll(PDO::FETCH_COLUMN);
 $filteredRoles = array_filter($allAdminRoles, fn($r) => $r !== $role);
 
-// إضافة سجل جديد
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title         = $_POST['title'] ?? '';
     $description   = $_POST['description'] ?? '';
@@ -66,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($title)) {
         http_response_code(400);
-        echo json_encode(["error" => "العنوان مطلوب."]);
+        echo json_encode(["error_key" => "error.title_required"]);
         exit;
     }
 
@@ -78,10 +75,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([$cleanSection, $title, $description, $status, $userId, $userId, $imageFile, $excelFile, $pdfFile, $targetSection]);
 
     http_response_code(201);
-    echo json_encode(["message" => "تمت الإضافة بنجاح."]);
+    echo json_encode(["message_key" => "record.add_success"]);
     exit;
 }
 
 http_response_code(405);
-echo json_encode(["error" => "الطريقة غير مدعومة. استخدم POST فقط."]);
+echo json_encode(["error_key" => "error.Method_Not_Allowed"]);
 exit;

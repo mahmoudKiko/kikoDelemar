@@ -17,8 +17,6 @@ export function useAuth() {
 
   // دالة إدارة الأخطاء مع الترجمة
   function handleError(data, defaultKey) {
-    // data.error يفترض أنها مفتاح مثل 'login_failed' أو 'server_error'
-    // defaultKey هو مفتاح الترجمة الافتراضي لو data.error غير موجود
     const errorKey = data?.error || defaultKey;
     error.value = t(errorKey);
     return { success: false, message: error.value };
@@ -46,7 +44,6 @@ export function useAuth() {
         user.value = null;
         // هنا نمرر مفتاح الترجمة الافتراضي بدل النص الثابت
         return handleError({ error: data.error_key }, "login.error.default");
-
       }
 
       user.value = data.user;

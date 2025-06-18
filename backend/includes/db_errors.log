@@ -34,3 +34,8 @@
 [17-Jun-2025 08:58:22 Europe/Berlin] DB Error: SQLSTATE[HY000] [1045] Access denied for user ''@'localhost' (using password: YES)
 [17-Jun-2025 08:58:28 Europe/Berlin] DB Error: SQLSTATE[HY000] [1045] Access denied for user ''@'localhost' (using password: YES)
 [17-Jun-2025 08:58:33 Europe/Berlin] DB Error: SQLSTATE[HY000] [1045] Access denied for user ''@'localhost' (using password: YES)
+[18-Jun-2025 18:50:55 Europe/Berlin] DB Error: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+[18-Jun-2025 18:51:42 Europe/Berlin] DB Error: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+[18-Jun-2025 18:51:46 Europe/Berlin] DB Error: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+[18-Jun-2025 18:51:50 Europe/Berlin] DB Error: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+[18-Jun-2025 18:52:58 Europe/Berlin] DB Error: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it

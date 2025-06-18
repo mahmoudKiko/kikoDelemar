@@ -8,13 +8,13 @@ $cleanSection = str_replace('_admin', '', $section);
 $id = intval($_GET['id'] ?? 0);
 if ($id <= 0) {
     http_response_code(400);
-    echo json_encode(['error' => 'رقم السجل غير صالح']);
+    echo json_encode(['error' => 'errors.invalid_record_id']);
     exit;
 }
 
 if (!checkPermission($section)) {
     http_response_code(403);
-    echo json_encode(['error' => 'ليس لديك صلاحية للوصول إلى هذا القسم.']);
+    echo json_encode(['error' => 'errors.no_section_permission']);
     exit;
 }
 
@@ -23,7 +23,7 @@ $userId = $_SESSION['user']['id'];
 $canEdit = in_array($role, ['admin', $section . '_admin', $section], true);
 if (!$canEdit) {
     http_response_code(403);
-    echo json_encode(['error' => 'ليس لديك صلاحية لتعديل السجلات.']);
+    echo json_encode(['error' => 'errors.no_edit_permission']);
     exit;
 }
 
@@ -32,7 +32,7 @@ $stmtOld->execute([$id, $cleanSection, $cleanSection]);
 $old = $stmtOld->fetch(PDO::FETCH_ASSOC);
 if (!$old) {
     http_response_code(404);
-    echo json_encode(['error' => 'السجل غير موجود أو لا تملك صلاحية الوصول إليه.']);
+    echo json_encode(['error' => 'errors.record_not_found']);
     exit;
 }
 
@@ -134,11 +134,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     echo json_encode([
         'success' => $success,
-        'message' => $success ? 'تم تحديث السجل بنجاح' : 'حدث خطأ أثناء التحديث',
+        'message' => $success ? 'success.record_updated' : 'errors.update_failed',
         'redirect' => $success ? "/sections/$section/list" : null
     ]);
     exit;
 }
 
 http_response_code(405);
-echo json_encode(['error' => 'طريقة الطلب غير مدعومة']);
+echo json_encode(['error' => 'errors.method_not_allowed']);

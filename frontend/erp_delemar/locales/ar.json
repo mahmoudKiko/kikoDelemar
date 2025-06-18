@@ -24,7 +24,6 @@
     }
   },
   "server_connection_failed": "فشل الاتصال بالخادم. تحقق من الاتصال وحاول مجددًا.",
-
   "create_user": {
     "title": "إنشاء مستخدم جديد",
     "username": "اسم المستخدم",
@@ -49,7 +48,9 @@
     "sales": "المبيعات",
     "accounting": "المحاسبة",
     "hr": "الموارد البشرية",
-    "employee": "موظف"
+    "employee": "موظف",
+    "fetched_successfully": "تم جلب الأدوار بنجاح",
+    "fetch_error": "فشل في جلب الأدوار"
   },
   "errors": {
     "generic_error": "حدث خطأ أثناء إنشاء المستخدم.",
@@ -67,16 +68,20 @@
     "unauthorized": "ليس لديك صلاحية",
     "fetch_failed": "فشل في جلب البيانات",
     "connection_failed": "خطأ في الاتصال بالخادم",
-    "delete_all_failed": "فشل في حذف الكل"
+    "delete_all_failed": "فشل في حذف الكل",
+    "invalid_data": "بيانات غير صالحة",
+    "no_access_permission": "ليس لديك صلاحية الوصول",
+    "no_delete_permission": "ليس لديك صلاحية الحذف",
+    "invalid_ids_for_deletion": "لا توجد معرفات صالحة للحذف",
+    "missing_id_or_delete_all": "يرجى تحديد السجل أو معرفات أو حذف الكل",
+    "internal_error": "حدث خطأ داخلي: {message}"
   },
   "messages": {
     "user_created": "تم إنشاء الحساب بنجاح.",
     "success": "تم التنفيذ بنجاح."
   },
-
   "dashboard": {
     "welcome": "مرحبًا بك في لوحة التحكم",
-
     "greeting": "مرحباً {username}",
     "role": "الدور",
     "section": "القسم",
@@ -102,11 +107,9 @@
   "session": {
     "invalid": "جلسة غير صالحة"
   },
-
   "status_labels": {
     "unknown": "غير معروف"
   },
-
   "record": {
     "fetch_success": "تم جلب السجلات بنجاح",
     "records": "السجلات",
@@ -122,7 +125,8 @@
     "confirm_delete_one": "هل أنت متأكد من حذف هذا السجل؟",
     "confirm_delete_selected": "هل تريد حذف السجلات المحددة؟",
     "confirm_delete_all": "⚠️ هل أنت متأكد أنك تريد حذف جميع السجلات؟",
-    "search_placeholder": "بحث..."
+    "search_placeholder": "بحث...",
+    "add_success": "تمت إضافة السجل بنجاح."
   },
   "auth": {
     "please_login": "يرجى تسجيل الدخول",
@@ -153,7 +157,6 @@
     "pdf": "PDF",
     "excel": "Excel"
   },
-
   "headers": {
     "id": "المعرف",
     "title": "العنوان",
@@ -169,5 +172,90 @@
     "image_url": "الصورة",
     "excel_url": "ملف Excel",
     "pdf_url": "ملف PDF"
+  },
+  "errors.invalid_record_id": "رقم السجل غير صالح",
+  "errors.no_section_permission": "ليس لديك صلاحية للوصول إلى هذا القسم.",
+  "errors.no_edit_permission": "ليس لديك صلاحية لتعديل السجلات.",
+  "errors.record_not_found": "السجل غير موجود أو لا تملك صلاحية الوصول إليه.",
+  "errors.update_failed": "حدث خطأ أثناء التحديث",
+  "errors.method_not_allowed": "طريقة الطلب غير مدعومة",
+  "success.record_updated": "تم تحديث السجل بنجاح",
+  "edit_record": "تعديل سجل",
+  "loading": "جاري التحميل...",
+  "title": "العنوان",
+  "description": "الوصف",
+  "status": "الحالة",
+  "comment": "ملاحظة",
+  "target_section": "القسم المستهدف",
+  "choose_section": "اختر القسم",
+  "current_image": "الصورة الحالية",
+  "remove_image": "إزالة الصورة",
+  "excel_file": "ملف Excel",
+  "pdf_file": "ملف PDF",
+  "remove_file": "إزالة الملف",
+  "view_file": "عرض الملف",
+  "save_changes": "حفظ التغييرات",
+  "permission_denied": "لا تملك صلاحية الوصول لهذه الصفحة.",
+  "fetch_error": "حدث خطأ أثناء جلب البيانات.",
+  "connection_failed": "فشل الاتصال بالخادم.",
+  "update_failed": "فشل تحديث السجل.",
+  "update_success": "تم التحديث بنجاح.",
+  "sections": {
+    "production": "الإنتاج",
+    "inventory": "المخزون",
+    "sales": "المبيعات",
+    "purchases": "المشتريات",
+    "accounting": "الحسابات",
+    "hr": "الموارد البشرية",
+    "admin": "المشرف العام"
+  },
+  "success": {
+    "records_deleted_with_filters": "تم حذف السجلات حسب الفلاتر",
+    "selected_records_deleted": "تم حذف السجلات المحددة",
+    "record_deleted": "تم حذف السجل بنجاح.",
+    "records_deleted": "تم حذف السجلات بنجاح."
+  },
+  "error": {
+    "invalid_data": "بيانات غير صالحة.",
+    "no_delete_permission": "ليس لديك صلاحية الحذف.",
+    "record_delete_failed": "فشل في حذف السجل.",
+    "records_delete_failed": "فشل في حذف السجلات.",
+    "unexpected": "حدث خطأ غير متوقع.",
+    "invalid_request": "طلب غير صالح.",
+    "file_not_found": "الملف غير موجود.",
+    "method_not_allowed": "الطريقة غير مسموحة.",
+    "title_required": "العنوان مطلوب.",
+    "Method_Not_Allowed": "الطريقة غير مدعومة. الرجاء استخدام POST فقط.",
+    "no_add_permission": "ليس لديك صلاحية لإضافة سجلات.",
+    "no_permission_section": "ليس لديك صلاحية للوصول إلى هذا القسم."
+  },
+  "message": {
+    "logout_success": "تم تسجيل الخروج بنجاح.",
+    "success": "تمت العملية بنجاح."
+  },
+  "add": {
+    "title": "إضافة سجل جديد",
+    "fields": {
+      "title": "العنوان",
+      "description": "الوصف",
+      "status": "الحالة",
+      "target_section": "القسم المستهدف",
+      "image": "الصورة",
+      "excel": "ملف Excel",
+      "pdf": "ملف PDF",
+      "required": "هذا الحقل مطلوب."
+    },
+    "submit": "إرسال",
+    "sending": "جاري الإرسال...",
+    "Success": "تمت الإضافة بنجاح.",
+    "unknown_error": "حدث خطأ غير معروف.",
+    "invalid_file_type": "نوع الملف غير مدعوم.",
+    "failed_to_fetch_sections": "فشل جلب الأقسام المستهدفة",
+    "select_section": "اختر القسم"
+  },
+  "Status": {
+    "pending": "تحت الدراسة",
+    "completed": "مكتمل",
+    "rejected": "مرفوض"
   }
 }

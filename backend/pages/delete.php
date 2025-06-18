@@ -9,7 +9,7 @@ requireLogin();
 // ✅ السماح فقط بـ POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(["success" => false, "message" => "الطلب غير مسموح"]);
+    echo json_encode(["success" => false, "message" => "errors.method_not_allowed"]);
     exit();
 }
 
@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $data = json_decode(file_get_contents("php://input"), true);
 if (!$data || !isset($data['section'])) {
     http_response_code(400);
-    echo json_encode(["success" => false, "message" => "بيانات غير صالحة"]);
+    echo json_encode(["success" => false, "message" => "errors.invalid_data"]);
     exit();
 }
 
@@ -27,14 +27,14 @@ $cleanSection = str_replace('_admin', '', $section);
 // ✅ التحقق من الصلاحية
 if (!checkPermission($section)) {
     http_response_code(403);
-    echo json_encode(["success" => false, "message" => "ليس لديك صلاحية الوصول"]);
+    echo json_encode(["success" => false, "message" => "errors.no_access_permission"]);
     exit();
 }
 
 $role = $_SESSION['user']['role'];
 if (!in_array($role, ['admin', $section . '_admin'], true)) {
     http_response_code(403);
-    echo json_encode(["success" => false, "message" => "ليس لديك صلاحية الحذف"]);
+    echo json_encode(["success" => false, "message" => "errors.no_delete_permission"]);
     exit();
 }
 
@@ -73,7 +73,6 @@ try {
             }
         }
 
-
         if ($searchFilter !== '') {
             $whereClauses[] = "(title LIKE ? OR description LIKE ?)";
             $likeSearch = '%' . $searchFilter . '%';
@@ -87,29 +86,32 @@ try {
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
 
-        echo json_encode(["success" => true, "message" => "تم حذف السجلات حسب الفلاتر"]);
+        echo json_encode(["success" => true, "message" => "success.records_deleted_with_filters"]);
         exit();
     } elseif (!empty($data['ids']) && is_array($data['ids'])) {
         // حذف مجموعة
         $ids = array_filter(array_map('intval', $data['ids']));
-        if (count($ids) === 0) throw new Exception("لا توجد معرفات صالحة للحذف");
+        if (count($ids) === 0) {
+            throw new Exception("errors.invalid_ids_for_deletion");
+        }
 
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
         $stmt = $pdo->prepare("DELETE FROM records WHERE id IN ($placeholders) AND (section = ? OR target_section = ?)");
         $stmt->execute([...$ids, $cleanSection, $cleanSection]);
 
-        echo json_encode(["success" => true, "message" => "تم حذف السجلات المحددة"]);
+        echo json_encode(["success" => true, "message" => "success.selected_records_deleted"]);
     } elseif (!empty($data['id'])) {
         // حذف مفرد
         $id = intval($data['id']);
         $stmt = $pdo->prepare("DELETE FROM records WHERE id = ? AND (section = ? OR target_section = ?)");
         $stmt->execute([$id, $cleanSection, $cleanSection]);
 
-        echo json_encode(["success" => true, "message" => "تم حذف السجل"]);
+        echo json_encode(["success" => true, "message" => "success.record_deleted"]);
     } else {
-        throw new Exception("يرجى تحديد السجل أو معرفات أو حذف الكل");
+        throw new Exception("errors.missing_id_or_delete_all");
     }
 } catch (Exception $e) {
     http_response_code(500);
-    echo json_encode(["success" => false, "message" => "خطأ: " . $e->getMessage()]);
+    // لاحظ أن {message} يمكن الاستبدال في ملف الترجمة الخاص بالfrontend
+    echo json_encode(["success" => false, "message" => "errors.internal_error: " . $e->getMessage()]);
 }

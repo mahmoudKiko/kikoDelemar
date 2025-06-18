@@ -2,21 +2,32 @@
   <div class="p-4">
     <p>{{ t("record.current_section") }}: {{ section }}</p>
 
-    <button @click="goToAddRecord" class="bg-blue-500 text-white p-2 rounded mb-4">
+    <button
+      @click="goToAddRecord"
+      class="bg-blue-500 text-white p-2 rounded mb-4"
+    >
       {{ t("record.add_record") }}
     </button>
 
-    <h1 class="text-xl font-bold mb-4">{{ t("record.records") }} - {{ section }}</h1>
+    <h1 class="text-xl font-bold mb-4">
+      {{ t("record.records") }} - {{ section }}
+    </h1>
 
     <div v-if="!isLoggedIn" class="text-red-600">
       {{ t("auth.please_login") }}
-      <NuxtLink to="/auth/login" class="underline text-blue-600">{{ t("auth.login") }}</NuxtLink>
+      <NuxtLink to="/auth/login" class="underline text-blue-600">{{
+        t("auth.login")
+      }}</NuxtLink>
     </div>
 
     <div v-else>
       <!-- 🔍 الفلاتر -->
       <div class="flex gap-4 mb-4">
-        <input v-model="search" :placeholder="t('record.search_placeholder')" class="border p-2 rounded" />
+        <input
+          v-model="search"
+          :placeholder="t('record.search_placeholder')"
+          class="border p-2 rounded"
+        />
         <select v-model="timeFilter" class="border p-2 rounded">
           <option value="all">{{ t("filters.all") }}</option>
           <option value="day">{{ t("filters.today") }}</option>
@@ -63,10 +74,13 @@
         <thead>
           <tr class="bg-gray-200">
             <th>
-              <input type="checkbox" v-model="selectAll" @change="toggleSelectAll" />
+              <input
+                type="checkbox"
+                v-model="selectAll"
+                @change="toggleSelectAll"
+              />
             </th>
-<!--             <th v-for="key in headers" :key="key">{{ key }}</th>
- -->            <th v-for="key in headers" :key="key">{{ t(`headers.${key}`) }}</th>
+            <th v-for="key in headers" :key="key">{{ t(`headers.${key}`) }}</th>
 
             <th>{{ t("common.actions") }}</th>
           </tr>
@@ -78,14 +92,41 @@
             </td>
             <td v-for="(value, key) in rec" :key="key">
               <template v-if="key === 'image_url' && value">
-                <a :href="getDownloadUrl('images', value)" target="_blank">{{ t("file.image") }}</a>
+                <a :href="getDownloadUrl('images', value)" target="_blank">{{
+                  t("file.image")
+                }}</a>
               </template>
               <template v-else-if="key === 'excel_url' && value">
-                <a :href="getDownloadUrl('excel', value)" target="_blank">{{ t("file.excel") }}</a>
+                <a :href="getDownloadUrl('excel', value)" target="_blank">{{
+                  t("file.excel")
+                }}</a>
               </template>
               <template v-else-if="key === 'pdf_url' && value">
-                <a :href="getDownloadUrl('pdf', value)" target="_blank">{{ t("file.pdf") }}</a>
+                <a :href="getDownloadUrl('pdf', value)" target="_blank">{{
+                  t("file.pdf")
+                }}</a>
               </template>
+
+              <template
+                v-else-if="
+                  (key === 'section' || key === 'target_section') && value
+                "
+              >
+                {{ t(`sections.${value}`, value) }}
+              </template>
+
+              <template
+                v-else-if="
+                  (key === 'created_at' || key === 'updated_at') && value
+                "
+              >
+                {{ formatDate(value) }}
+              </template>
+
+              <template v-else-if="key === 'status'">
+                {{ t(`statuses.${value}`, value) }}
+              </template>
+
               <template v-else>
                 {{ sanitize(value) }}
               </template>
@@ -116,7 +157,10 @@
       </div>
 
       <!-- زر عرض الكل -->
-      <div v-if="response?.records?.length > visibleCount" class="mt-4 text-center">
+      <div
+        v-if="response?.records?.length > visibleCount"
+        class="mt-4 text-center"
+      >
         <button
           @click="visibleCount = response?.records?.length"
           class="bg-blue-500 text-white px-4 py-2 rounded"
@@ -135,7 +179,7 @@ import { useAuth } from "@/composables/useAuth";
 import { useDeleteRecord } from "~/composables/useDeleteRecord";
 import { useI18n } from "vue-i18n";
 
-const { t } = useI18n(); // 📘 الترجمة
+const { t, locale } = useI18n(); // 📘 الترجمة
 
 const { deleteRecord, deleteRecords, deleteAllRecords } = useDeleteRecord();
 const { user, isLoggedIn, checkSession } = useAuth();
@@ -156,7 +200,9 @@ const visibleCount = ref(10);
 
 const getFileName = (path) => path?.split("/").pop() || "";
 const getDownloadUrl = (type, value) =>
-  `http://localhost/delemar2/backend/pages/download.php?type=${type}&file=${encodeURIComponent(getFileName(value))}`;
+  `http://localhost/delemar2/backend/pages/download.php?type=${type}&file=${encodeURIComponent(
+    getFileName(value)
+  )}`;
 
 const sanitize = (value) => {
   if (typeof value !== "string") return value;
@@ -180,6 +226,13 @@ function toggleSelectAll() {
   selectAll.value = !selectAll.value;
 }
 
+function formatDate(value) {
+  if (!value) return "";
+  return new Date(value).toLocaleString(
+    locale.value === "ar" ? "ar-EG" : "en-US"
+  );
+}
+
 async function fetchRecords() {
   loading.value = true;
   error.value = null;
@@ -192,10 +245,13 @@ async function fetchRecords() {
       status: status.value,
     });
 
-    const res = await fetch(`http://localhost/delemar2/backend/pages/list.php?${query.toString()}`, {
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-    });
+    const res = await fetch(
+      `http://localhost/delemar2/backend/pages/list.php?${query.toString()}`,
+      {
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+      }
+    );
 
     const data = await res.json();
     if (!res.ok) {
@@ -212,13 +268,19 @@ async function fetchRecords() {
 }
 
 const records = computed(() => {
-  return response.value?.records
-    ?.map(({ can_edit, can_delete, ...rest }) => rest)
-    ?.slice(0, visibleCount.value) || [];
+  return (
+    response.value?.records
+      ?.map(({ can_edit, can_delete, ...rest }) => rest)
+      ?.slice(0, visibleCount.value) || []
+  );
 });
 
 const headers = computed(() =>
-  response.value?.records?.length ? Object.keys(response.value.records[0]).filter((k) => k !== "can_edit" && k !== "can_delete") : []
+  response.value?.records?.length
+    ? Object.keys(response.value.records[0]).filter(
+        (k) => !["can_edit", "can_delete"].includes(k)
+      )
+    : []
 );
 
 const originalRecords = computed(() => response.value?.records || []);

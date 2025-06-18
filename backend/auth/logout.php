@@ -1,10 +1,13 @@
 <?php
-require_once "../includes/auth.php"; // ✅ توريث إعدادات الجلسة وCORS وJSON
+require_once "../includes/auth.php"; // ✅ إعدادات الجلسة وCORS وJSON
 
-// ✅ التأكد من أن الطلب من نوع POST فقط
+// ✅ السماح فقط بطلبات POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405); // Method Not Allowed
-    echo json_encode(['error' => 'الطريقة غير مسموحة.']);
+    echo json_encode([
+        'success' => false,
+        'message_key' => 'error.method_not_allowed'
+    ]);
     exit;
 }
 
@@ -13,5 +16,6 @@ session_unset();
 session_destroy();
 
 echo json_encode([
-    'message' => 'تم تسجيل الخروج بنجاح.'
+    'success' => true,
+    'message_key' => 'message.logout_success'
 ]);

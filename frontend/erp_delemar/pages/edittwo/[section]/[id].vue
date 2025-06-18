@@ -1,77 +1,146 @@
 <template>
   <div class="p-4 max-w-2xl mx-auto space-y-4">
-    <h1 class="text-xl font-bold">تعديل سجل - {{ section }} #{{ id }}</h1>
+    <h1 class="text-xl font-bold">
+      {{ t("edit_record") }} {{ section }} #{{ id }}
+    </h1>
 
     <div v-if="error" class="text-red-600">{{ error }}</div>
     <div v-if="success" class="text-green-600">{{ success }}</div>
-    <div v-if="loading" class="text-gray-500">جاري التحميل...</div>
+    <div v-if="loading" class="text-gray-500">{{ t("loading") }}</div>
 
-    <form @submit.prevent="submitForm" v-if="!loading && !error" class="space-y-4">
+    <form
+      @submit.prevent="submitForm"
+      v-if="!loading && !error"
+      class="space-y-4"
+    >
       <div>
-        <label class="block mb-1">العنوان:</label>
-        <input v-model="form.title" required class="w-full border p-2 rounded" />
+        <label class="block mb-1">{{ t("title") }}:</label>
+
+        <input
+          v-model="form.title"
+          type="text"
+          class="input"
+          required
+          @invalid="(e) => e.target.setCustomValidity(t('add.fields.required'))"
+          @input="(e) => e.target.setCustomValidity('')"
+        />
       </div>
 
       <div>
-        <label class="block mb-1">الوصف:</label>
-        <textarea v-model="form.description" required class="w-full border p-2 rounded"></textarea>
+        <label class="block mb-1">{{ t("description") }}:</label>
+        <textarea
+          v-model="form.description"
+          required
+          class="w-full border p-2 rounded"
+          @invalid="(e) => e.target.setCustomValidity(t('add.fields.required'))"
+          @input="(e) => e.target.setCustomValidity('')"
+        ></textarea>
       </div>
 
       <div v-if="canSelectStatus">
-        <label class="block mb-1">الحالة:</label>
+        <label class="block mb-1">{{ t("status") }}:</label>
         <select v-model="form.status" class="w-full border p-2 rounded">
-          <option value="تحت الدراسة">تحت الدراسة</option>
-          <option value="مكتمل">مكتمل</option>
-          <option value="مرفوض">مرفوض</option>
+          <option value="تحت الدراسة">{{ t("statuses.under_review") }}</option>
+          <option value="مكتمل">{{ t("statuses.completed") }}</option>
+          <option value="مرفوض">{{ t("statuses.rejected") }}</option>
         </select>
       </div>
 
       <div>
-        <label class="block mb-1">التعليق:</label>
-        <textarea v-model="form.comment" class="w-full border p-2 rounded"></textarea>
+        <label class="block mb-1">{{ t("comment") }}:</label>
+        <textarea
+          v-model="form.comment"
+          class="w-full border p-2 rounded"
+        ></textarea>
       </div>
 
       <div v-if="canSelectTargetSection">
-        <label class="block mb-1">القسم المستهدف:</label>
+        <label class="block mb-1">{{ t("target_section") }}:</label>
         <select v-model="form.target_section" class="w-full border p-2 rounded">
-          <option value="">اختر القسم</option>
+          <option value="">{{ t("choose_section") }}</option>
           <option v-for="role in targetSections" :key="role" :value="role">
-            {{ role }}
+            {{ t(`sections.${role}`) }}
           </option>
         </select>
       </div>
 
       <!-- صورة -->
       <div>
-        <label class="block mb-1">الصورة الحالية:</label>
+        <label class="block mb-1">{{ t("current_image") }}:</label>
         <div v-if="form.imageUrl" class="mb-2">
-          <img :src="getSecureUrl('images', form.imageUrl)" alt="صورة" class="max-w-[200px]" />
-          <button type="button" @click="removeFile('image')" class="text-red-600 underline">إزالة الصورة</button>
+          <img
+            :src="getSecureUrl('images', form.imageUrl)"
+            alt="صورة"
+            class="max-w-[200px]"
+          />
+          <button
+            type="button"
+            @click="removeFile('image')"
+            class="text-red-600 underline"
+          >
+            {{ t("remove_image") }}
+          </button>
         </div>
-        <input type="file" @change="(e) => handleFileChange(e, 'image')" accept="image/*" />
+        <input
+          type="file"
+          @change="(e) => handleFileChange(e, 'image')"
+          accept="image/*"
+        />
       </div>
 
       <!-- ملف Excel -->
       <div>
-        <label class="block mb-1">ملف Excel:</label>
+        <label class="block mb-1">{{ t("excel_file") }}:</label>
         <div v-if="form.excelUrl" class="mb-2">
-          <a :href="getSecureUrl('excel', form.excelUrl)" target="_blank" class="text-blue-600">عرض الملف</a>
-          <button type="button" @click="removeFile('excel')" class="text-red-600 underline ml-4">إزالة الملف</button>
+          <a
+            :href="getSecureUrl('excel', form.excelUrl)"
+            target="_blank"
+            class="text-blue-600"
+            >{{ t("view_file") }}</a
+          >
+          <button
+            type="button"
+            @click="removeFile('excel')"
+            class="text-red-600 underline ml-4"
+          >
+            {{ t("remove_file") }}
+          </button>
         </div>
-        <input type="file" @change="(e) => handleFileChange(e, 'excel_file')" accept=".xls,.xlsx" />
+        <input
+          type="file"
+          @change="(e) => handleFileChange(e, 'excel_file')"
+          accept=".xls,.xlsx"
+        />
       </div>
 
       <!-- ملف PDF -->
       <div>
-        <label class="block mb-1">ملف PDF:</label>
+        <label class="block mb-1">{{ t("pdf_file") }}:</label>
         <div v-if="form.pdfUrl" class="mb-2">
-          <a :href="getSecureUrl('pdf', form.pdfUrl)" target="_blank" class="text-blue-600">عرض الملف</a>
-          <button type="button" @click="removeFile('pdf')" class="text-red-600 underline ml-4">إزالة الملف</button>
+          <a
+            :href="getSecureUrl('pdf', form.pdfUrl)"
+            target="_blank"
+            class="text-blue-600"
+            >{{ t("view_file") }}</a
+          >
+          <button
+            type="button"
+            @click="removeFile('pdf')"
+            class="text-red-600 underline ml-4"
+          >
+            {{ t("remove_file") }}
+          </button>
         </div>
-        <input type="file" @change="(e) => handleFileChange(e, 'pdf_file')" accept="application/pdf" />
+        <input
+          type="file"
+          @change="(e) => handleFileChange(e, 'pdf_file')"
+          accept="application/pdf"
+        />
       </div>
 
-      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">حفظ التغييرات</button>
+      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">
+        {{ t("save_changes") }}
+      </button>
     </form>
   </div>
 </template>
@@ -80,7 +149,9 @@
 import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuth } from "~/composables/useAuth";
+import { useI18n } from "vue-i18n";
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const { user, checkPermission, checkSession } = useAuth();
@@ -159,7 +230,7 @@ onMounted(async () => {
   await checkSession();
 
   if (!checkPermission(section)) {
-    error.value = "⚠️ لا تملك صلاحية الوصول إلى هذا القسم.";
+    error.value = t("permission_denied");
     return;
   }
 
@@ -169,14 +240,19 @@ onMounted(async () => {
     const roleForm = new FormData();
     roleForm.append("role", user.value?.role || "");
 
-    const res = await fetch("http://localhost/delemar2/backend/pages/gettarget.php", {
-      method: "POST",
-      credentials: "include",
-      body: roleForm,
-    });
+    const res = await fetch(
+      "http://localhost/delemar2/backend/pages/gettarget.php",
+      {
+        method: "POST",
+        credentials: "include",
+        body: roleForm,
+      }
+    );
 
     const data = await res.json();
-    targetSections.value = (data.roles || []).map((r) => r.replace("_admin", ""));
+    targetSections.value = (data.roles || []).map((r) =>
+      r.replace("_admin", "")
+    );
   } catch (e) {
     console.error("⚠️ خطأ في تحميل الأقسام المستهدفة", e);
   }
@@ -192,7 +268,7 @@ onMounted(async () => {
 
     const data = await res.json();
     if (!res.ok) {
-      error.value = data.error || "❌ حدث خطأ أثناء جلب البيانات.";
+      error.value = data.error || t("fetch_error");
       return;
     }
 
@@ -207,7 +283,7 @@ onMounted(async () => {
       pdfUrl: data.pdf_file || "",
     });
   } catch (e) {
-    error.value = "❌ فشل الاتصال بالخادم.";
+    error.value = t("connection_failed");
   } finally {
     loading.value = false;
   }
@@ -239,7 +315,6 @@ async function submitForm() {
     if (form.value.pdf_file instanceof File)
       formData.append("pdf_file", form.value.pdf_file);
 
-    // إشارات الحذف
     if (removedFiles.value.image) formData.append("remove_image", "1");
     if (removedFiles.value.excel) formData.append("remove_excel", "1");
     if (removedFiles.value.pdf) formData.append("remove_pdf", "1");
@@ -256,9 +331,9 @@ async function submitForm() {
     const data = await res.json();
 
     if (!res.ok) {
-      error.value = data.error || "❌ فشل في تحديث السجل.";
+      error.value = data.error || t("update_failed");
     } else {
-      success.value = (data.message || "✅ تم التحديث بنجاح.");
+      success.value = data.message || t("update_success");
       if (data.redirect) {
         setTimeout(() => {
           router.replace(data.redirect);
@@ -266,7 +341,7 @@ async function submitForm() {
       }
     }
   } catch (e) {
-    error.value = "❌ فشل الاتصال بالخادم.";
+    error.value = t("connection_failed");
   } finally {
     loading.value = false;
   }

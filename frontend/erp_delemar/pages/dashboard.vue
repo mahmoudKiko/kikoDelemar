@@ -1,9 +1,12 @@
 <template>
   <div class="p-6" v-if="!loading && user">
-    <h1 class="text-xl font-bold mb-4">{{ $t('dashboard.greeting', { username: user?.username }) }}</h1>
+    <h1 class="text-xl font-bold mb-4">
+      {{ $t("dashboard.greeting", { username: user?.username }) }}
+    </h1>
     <p class="mb-6">
-      {{ $t('dashboard.role') }}: {{ user?.role }} |
-      {{ $t('dashboard.section') }}: {{ user?.section || $t('dashboard.section_undefined') }}
+      {{ $t("dashboard.role") }}: {{ user?.role }} |
+      {{ $t("dashboard.section") }}:
+      {{ user?.section || $t("dashboard.section_undefined") }}
     </p>
 
     <nav>
@@ -23,16 +26,16 @@
       @click="handleLogout"
       class="mt-4 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
     >
-      {{ $t('dashboard.logout') }}
+      {{ $t("dashboard.logout") }}
     </button>
   </div>
 
   <div v-else-if="loading" class="p-6 text-center">
-    <p>{{ $t('dashboard.loading') }}</p>
+    <p>{{ $t("dashboard.loading") }}</p>
   </div>
 
   <div v-else class="p-6 text-red-500 text-center">
-    <p>{{ $t('dashboard.error_loading') }}</p>
+    <p>{{ $t("dashboard.error_loading") }}</p>
   </div>
 </template>
 
@@ -50,10 +53,13 @@ const router = useRouter();
 
 const fetchSidebar = async () => {
   try {
-    const response = await fetch("http://localhost/delemar2/backend/pages/dashboard.php", {
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-    });
+    const response = await fetch(
+      "http://localhost/delemar2/backend/pages/dashboard.php",
+      {
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+      }
+    );
 
     if (!response.ok) {
       throw new Error(t("errors.network_error"));
@@ -67,7 +73,6 @@ const fetchSidebar = async () => {
 
     setUser(data.user);
     links.value = data.links;
-
   } catch (error) {
     console.warn(t("console.fetch_error"));
     router.push("/auth/login");

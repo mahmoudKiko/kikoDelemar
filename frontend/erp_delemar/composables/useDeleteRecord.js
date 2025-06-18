@@ -1,11 +1,17 @@
 import { useAuth } from "./useAuth";
+import { useI18n } from "vue-i18n";
 
 export function useDeleteRecord() {
   const { checkPermission } = useAuth();
+  const { t } = useI18n();
 
   const allowedSections = [
-    "production", "inventory", "purchases",
-    "sales", "accounting", "hr"
+    "production",
+    "inventory",
+    "purchases",
+    "sales",
+    "accounting",
+    "hr",
   ];
 
   function sanitizeInput(value) {
@@ -19,37 +25,46 @@ export function useDeleteRecord() {
     );
 
     const recordId = Number(id);
-    if (!allowedSections.includes(cleanSection) || !Number.isInteger(recordId)) {
-      return { success: false, message: "بيانات غير صالحة." };
+    if (
+      !allowedSections.includes(cleanSection) ||
+      !Number.isInteger(recordId)
+    ) {
+      return { success: false, message: t("error.invalid_data") };
     }
 
     if (!checkPermission(cleanSection)) {
-      return { success: false, message: "ليس لديك صلاحية الحذف." };
+      return { success: false, message: t("error.no_delete_permission") };
     }
 
     try {
-      const res = await fetch("http://localhost/delemar2/backend/pages/delete.php", {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          section: cleanSection,
-          id: recordId,
-        }),
-      });
+      const res = await fetch(
+        "http://localhost/delemar2/backend/pages/delete.php",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            section: cleanSection,
+            id: recordId,
+          }),
+        }
+      );
 
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "فشل في حذف السجل.");
+        throw new Error(t(data.message) || t("error.record_delete_failed"));
       }
 
       return { success: true };
     } catch (error) {
       console.error("❌ Delete error:", error);
-      return { success: false, message: error.message || "حدث خطأ غير متوقع." };
+      return {
+        success: false,
+        message: error.message || t("error.unexpected"),
+      };
     }
   }
 
@@ -63,38 +78,44 @@ export function useDeleteRecord() {
       !allowedSections.includes(cleanSection) ||
       !Array.isArray(ids) ||
       ids.length === 0 ||
-      !ids.every(id => Number.isInteger(Number(id)))
+      !ids.every((id) => Number.isInteger(Number(id)))
     ) {
-      return { success: false, message: "بيانات غير صالحة." };
+      return { success: false, message: t("error.invalid_data") };
     }
 
     if (!checkPermission(cleanSection)) {
-      return { success: false, message: "ليس لديك صلاحية الحذف." };
+      return { success: false, message: t("error.no_delete_permission") };
     }
 
     try {
-      const res = await fetch("http://localhost/delemar2/backend/pages/delete.php", {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          section: cleanSection,
-          ids: ids.map(id => Number(id)),
-        }),
-      });
+      const res = await fetch(
+        "http://localhost/delemar2/backend/pages/delete.php",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            section: cleanSection,
+            ids: ids.map((id) => Number(id)),
+          }),
+        }
+      );
 
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "فشل في حذف السجلات.");
+        throw new Error(t(data.message) || t("error.records_delete_failed"));
       }
 
       return { success: true };
     } catch (error) {
       console.error("❌ Delete error:", error);
-      return { success: false, message: error.message || "حدث خطأ غير متوقع." };
+      return {
+        success: false,
+        message: error.message || t("error.unexpected"),
+      };
     }
   }
 
@@ -105,14 +126,13 @@ export function useDeleteRecord() {
     );
 
     if (!allowedSections.includes(cleanSection)) {
-      return { success: false, message: "بيانات غير صالحة." };
+      return { success: false, message: t("error.invalid_data") };
     }
 
     if (!checkPermission(cleanSection)) {
-      return { success: false, message: "ليس لديك صلاحية الحذف." };
+      return { success: false, message: t("error.no_delete_permission") };
     }
 
-    // تأكد من أن الفلاتر تحتوي فقط على المفاتيح المسموح بها
     const allowedFilters = ["status", "time_filter", "search"];
     const cleanFilters = {};
     for (const key of allowedFilters) {
@@ -122,29 +142,35 @@ export function useDeleteRecord() {
     }
 
     try {
-      const res = await fetch("http://localhost/delemar2/backend/pages/delete.php", {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          section: cleanSection,
-          delete_all: true,
-          filters: cleanFilters,
-        }),
-      });
+      const res = await fetch(
+        "http://localhost/delemar2/backend/pages/delete.php",
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            section: cleanSection,
+            delete_all: true,
+            filters: cleanFilters,
+          }),
+        }
+      );
 
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        throw new Error(data.message || "فشل في حذف السجلات.");
+        throw new Error(t(data.message) || t("error.records_delete_failed"));
       }
 
       return { success: true };
     } catch (error) {
       console.error("❌ Delete error:", error);
-      return { success: false, message: error.message || "حدث خطأ غير متوقع." };
+      return {
+        success: false,
+        message: error.message || t("error.unexpected"),
+      };
     }
   }
 

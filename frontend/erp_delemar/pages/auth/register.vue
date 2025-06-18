@@ -1,45 +1,46 @@
 <template>
   <div class="create-user-form">
-    <h1>{{ $t('create_user.title') }}</h1>
+    <h1>{{ $t("create_user.title") }}</h1>
 
     <div v-if="error" class="error-message">{{ error }}</div>
-    <div v-if="successMessage" class="success-message">{{ successMessage }}</div>
+    <div v-if="successMessage" class="success-message">
+      {{ successMessage }}
+    </div>
 
     <form @submit.prevent="createUser">
       <label>
-        {{ $t('create_user.username') }}:
+        {{ $t("create_user.username") }}:
         <input v-model.trim="username" type="text" />
       </label>
 
       <label>
-        {{ $t('create_user.password') }}:
+        {{ $t("create_user.password") }}:
         <input v-model.trim="password" type="password" />
       </label>
 
       <label>
-        {{ $t('create_user.role') }}:
+        {{ $t("create_user.role") }}:
         <select v-model="role">
-          <option value="" disabled>{{ $t('create_user.select_role') }}</option>
+          <option value="" disabled>{{ $t("create_user.select_role") }}</option>
           <!--  <option v-for="r in filteredRoles" :key="r" :value="r">{{ r }}</option>
 -->
 
           <option v-for="r in filteredRoles" :key="r" :value="r">
-  {{ $t(`roles.${r}`) }}
-</option>
+            {{ $t(`roles.${r}`) }}
+          </option>
         </select>
       </label>
 
       <label v-if="section">
-        {{ $t('create_user.section') }}:
+        {{ $t("create_user.section") }}:
         <input type="text" :value="section" disabled />
       </label>
 
       <button type="submit" :disabled="loading">
-        {{ loading ? $t('create_user.submitting') : $t('create_user.submit') }}
+        {{ loading ? $t("create_user.submitting") : $t("create_user.submit") }}
       </button>
     </form>
   </div>
-
 </template>
 
 <script setup>
@@ -78,16 +79,29 @@ const allRoles = [
   "employee",
 ];
 
-const sections = ["production", "inventory", "purchases", "sales", "accounting", "hr"];
+const sections = [
+  "production",
+  "inventory",
+  "purchases",
+  "sales",
+  "accounting",
+  "hr",
+];
 
-watch(user, (newUser) => {
-  if (!newUser) return;
+watch(
+  user,
+  (newUser) => {
+    if (!newUser) return;
 
-  const allowedRoles = allRoles.filter(r => r.endsWith("_admin") || r === "admin");
-  if (!allowedRoles.includes(newUser.role)) {
-    router.push("/not-authorized");
-  }
-}, { immediate: true });
+    const allowedRoles = allRoles.filter(
+      (r) => r.endsWith("_admin") || r === "admin"
+    );
+    if (!allowedRoles.includes(newUser.role)) {
+      router.push("/not-authorized");
+    }
+  },
+  { immediate: true }
+);
 
 // ✅ الأدوار حسب صلاحية المستخدم
 const filteredRoles = computed(() => {
@@ -108,7 +122,9 @@ watch(role, (newRole) => {
 
   section.value = newRole.endsWith("_admin")
     ? newRole.replace("_admin", "")
-    : sections.includes(newRole) ? newRole : "";
+    : sections.includes(newRole)
+    ? newRole
+    : "";
 });
 
 // ✅ دالة إنشاء المستخدم
@@ -131,17 +147,20 @@ async function createUser() {
 
   loading.value = true;
   try {
-    const res = await fetch("http://localhost/delemar2/backend/auth/register.php", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({
-        username: trimmedUsername,
-        password: trimmedPassword,
-        role: role.value,
-        section: section.value || null,
-      }),
-    });
+    const res = await fetch(
+      "http://localhost/delemar2/backend/auth/register.php",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          username: trimmedUsername,
+          password: trimmedPassword,
+          role: role.value,
+          section: section.value || null,
+        }),
+      }
+    );
 
     const data = await res.json();
 

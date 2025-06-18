@@ -1,83 +1,80 @@
 <template>
   <form @submit.prevent="submitLogin" class="login-form">
-    
+    <h2>{{ $t("login.title") }}</h2>
+    <div class="form-group">
+      <label for="username">{{ $t("login.username") }}</label>
+      <input
+        id="username"
+        v-model.trim="username"
+        type="text"
+        required
+        autocomplete="username"
+        @invalid="(e) => e.target.setCustomValidity($t('login.error.required'))"
+        @input="(e) => e.target.setCustomValidity('')"
+      />
+    </div>
 
-
-    <h2>{{ $t('login.title') }}</h2>
-<div class="form-group">
-  <label for="username">{{ $t('login.username') }}</label>
-  <input
-    id="username"
-    v-model.trim="username"
-    type="text"
-    required
-    autocomplete="username"
-    @invalid="e => e.target.setCustomValidity($t('login.error.required'))"
-    @input="e => e.target.setCustomValidity('')"
-  />
-</div>
-
-<div class="form-group">
-  <label for="password">{{ $t('login.password') }}</label>
-  <div class="password-wrapper">
-    <input
-      id="password"
-      :type="showPassword ? 'text' : 'password'"
-      v-model.trim="password"
-      required
-      autocomplete="current-password"
-      @invalid="e => e.target.setCustomValidity($t('login.error.required'))"
-      @input="e => e.target.setCustomValidity('')"
-    />
-    <button type="button" class="toggle-btn" @click="togglePassword">
-      {{ showPassword ? $t('login.hide') : $t('login.show') }}
-    </button>
-  </div>
-</div>
-
+    <div class="form-group">
+      <label for="password">{{ $t("login.password") }}</label>
+      <div class="password-wrapper">
+        <input
+          id="password"
+          :type="showPassword ? 'text' : 'password'"
+          v-model.trim="password"
+          required
+          autocomplete="current-password"
+          @invalid="
+            (e) => e.target.setCustomValidity($t('login.error.required'))
+          "
+          @input="(e) => e.target.setCustomValidity('')"
+        />
+        <button type="button" class="toggle-btn" @click="togglePassword">
+          {{ showPassword ? $t("login.hide") : $t("login.show") }}
+        </button>
+      </div>
+    </div>
 
     <button type="submit" :disabled="loading">
-      {{ loading ? $t('login.loading') : $t('login.submit') }}
+      {{ loading ? $t("login.loading") : $t("login.submit") }}
     </button>
 
     <p v-if="error" class="error-message">{{ $t(error) }}</p>
-
   </form>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { useAuth } from '~/composables/useAuth'
+import { ref, onMounted } from "vue";
+import { useRouter } from "vue-router";
+import { useAuth } from "~/composables/useAuth";
 
-import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+import { useI18n } from "vue-i18n";
+const { t } = useI18n();
 
-const username = ref('')
-const password = ref('')
-const showPassword = ref(false)
-const loading = ref(false)
+const username = ref("");
+const password = ref("");
+const showPassword = ref(false);
+const loading = ref(false);
 
-const router = useRouter()
-const { login, error, isLoggedIn, checkSession } = useAuth()
+const router = useRouter();
+const { login, error, isLoggedIn, checkSession } = useAuth();
 
 // إعادة التوجيه إذا كان المستخدم مسجل دخول مسبقًا
 onMounted(async () => {
-  const valid = await checkSession()
-  if (valid) router.push('/dashboard')
-})
+  const valid = await checkSession();
+  if (valid) router.push("/dashboard");
+});
 
 // تبديل عرض كلمة المرور
 const togglePassword = () => {
-  showPassword.value = !showPassword.value
-}
+  showPassword.value = !showPassword.value;
+};
 
 // تنفيذ تسجيل الدخول
 const submitLogin = async () => {
-  loading.value = true
-  const result = await login(username.value, password.value)
-  loading.value = false
-}
+  loading.value = true;
+  const result = await login(username.value, password.value);
+  loading.value = false;
+};
 </script>
 
 <style scoped>

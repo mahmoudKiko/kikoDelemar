@@ -148,7 +148,7 @@ async function createUser() {
   loading.value = true;
   try {
     const res = await fetch(
-      "http://localhost/delemar2/backend/auth/register.php",
+      "http://192.168.100.10/delemar2/backend/auth/register.php",
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

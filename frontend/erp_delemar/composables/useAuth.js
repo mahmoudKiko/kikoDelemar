@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 
 const user = ref(null);
 const error = ref(null);
-const BASE_URL = "http://localhost/delemar2/backend";
+const BASE_URL = "http://192.168.100.10/delemar2/backend";
 
 export function useAuth() {
   const router = useRouter();

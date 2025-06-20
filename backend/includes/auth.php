@@ -12,8 +12,9 @@ session_start();
 header("Content-Type: application/json; charset=utf-8");
 
 // ✅ إعداد CORS للواجهة الأمامية (Nuxt.js مثلاً)
-$allowedOrigin = "http://localhost:3000";
-header("Access-Control-Allow-Origin: $allowedOrigin");
+$allowedOrigin = "http://192.168.100.10:3000";
+/* $allowedOrigin = "http://localhost:3000";
+ */header("Access-Control-Allow-Origin: $allowedOrigin");
 header("Access-Control-Allow-Credentials: true");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 header("Access-Control-Allow-Methods: GET, POST, OPTIONS");

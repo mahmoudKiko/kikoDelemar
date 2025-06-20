@@ -38,7 +38,7 @@ export function useDeleteRecord() {
 
     try {
       const res = await fetch(
-        "http://localhost/delemar2/backend/pages/delete.php",
+        "http://192.168.100.10/delemar2/backend/pages/delete.php",
         {
           method: "POST",
           credentials: "include",
@@ -143,7 +143,7 @@ export function useDeleteRecord() {
 
     try {
       const res = await fetch(
-        "http://localhost/delemar2/backend/pages/delete.php",
+        "http://192.168.100.10/delemar2/backend/pages/delete.php",
         {
           method: "POST",
           credentials: "include",

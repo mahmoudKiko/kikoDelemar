@@ -54,7 +54,7 @@ const router = useRouter();
 const fetchSidebar = async () => {
   try {
     const response = await fetch(
-      "http://localhost/delemar2/backend/pages/dashboard.php",
+      "http://192.168.100.10/delemar2/backend/pages/dashboard.php",
       {
         credentials: "include",
         headers: { "Content-Type": "application/json" },

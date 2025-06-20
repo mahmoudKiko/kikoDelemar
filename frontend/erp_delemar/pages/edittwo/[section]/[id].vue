@@ -200,7 +200,7 @@ function getFilename(path) {
 function getSecureUrl(type, path) {
   const file = getFilename(path);
   return file
-    ? `http://localhost/delemar2/backend/pages/download.php?type=${type}&file=${file}`
+    ? `http://192.168.100.10/delemar2/backend/pages/download.php?type=${type}&file=${file}`
     : "";
 }
 
@@ -241,7 +241,7 @@ onMounted(async () => {
     roleForm.append("role", user.value?.role || "");
 
     const res = await fetch(
-      "http://localhost/delemar2/backend/pages/gettarget.php",
+      "http://192.168.100.10/delemar2/backend/pages/gettarget.php",
       {
         method: "POST",
         credentials: "include",
@@ -259,7 +259,7 @@ onMounted(async () => {
 
   try {
     const res = await fetch(
-      `http://localhost/delemar2/backend/pages/editt.php?section=${section}&id=${id}`,
+      `http://192.168.100.10/delemar2/backend/pages/editt.php?section=${section}&id=${id}`,
       {
         method: "GET",
         credentials: "include",
@@ -320,7 +320,7 @@ async function submitForm() {
     if (removedFiles.value.pdf) formData.append("remove_pdf", "1");
 
     const res = await fetch(
-      `http://localhost/delemar2/backend/pages/editt.php?section=${section}&id=${id}`,
+      `http://192.168.100.10/delemar2/backend/pages/editt.php?section=${section}&id=${id}`,
       {
         method: "POST",
         credentials: "include",

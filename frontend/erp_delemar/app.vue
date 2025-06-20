@@ -1,28 +1,77 @@
 <template>
-  <div>
-    <header>هيدر الموقع</header>
+  <div class="min-h-screen flex flex-col bg-gradient-to-br from-slate-100 via-white to-slate-200 text-gray-800">
+    <!-- 🔷 Header -->
+    <header
+      class="bg-gradient-to-r from-indigo-600 to-blue-500 text-white px-6 py-4 shadow-lg flex items-center justify-between rounded-b-3xl"
+    >
+      <!-- Logo -->
+      <div class="flex items-center gap-3 transform -rotate-1">
+<!--         <img src="/logo.svg" alt="Logo" class="w-10 h-10" />
+ -->        <h1 class="text-3xl font-extrabold tracking-tight drop-shadow">
+          Delemar
+        </h1>
+      </div>
 
-    <LanguageSwitcher />
+      <!-- Right controls -->
+      <div class="flex items-center gap-4">
+        <span v-if="isLoggedIn" class="font-semibold text-white/80">
+          {{ user?.username }}
+        </span>
 
-    <NuxtPage />
+        <button
+          v-if="!isLoggedIn"
+          @click="router.push('/auth/login')"
+          class="bg-white text-indigo-600 hover:bg-indigo-100 font-semibold px-5 py-2 rounded-full shadow transition duration-300"
+        >
+          {{ $t("login.login") }}
+        </button>
 
-    <footer>فوتر الموقع</footer>
+        <button
+          v-else
+          @click="logout"
+          class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-full shadow transition duration-300"
+        >
+          {{ $t("login.logout") }}
+        </button>
+
+        <!-- Language Switcher -->
+        <LanguageSwitcher />
+      </div>
+    </header>
+
+    <!-- 🧭 Page content -->
+    <main class="flex-1 px-4 md:px-8 py-6">
+      <NuxtPage />
+    </main>
+
+    <!-- 🔻 Footer -->
+    <footer
+      class="bg-gradient-to-r from-gray-900 to-gray-800 text-gray-100 text-center py-6 rounded-t-3xl shadow-inner mt-10"
+    >
+      <div class="flex flex-col items-center gap-1">
+        <p class="text-sm">&copy; 2025 Delemar ERP — {{ $t("footer.rights") }}</p>
+        <p class="text-xs text-gray-400">{{ $t("footer.powered") }}</p>
+      </div>
+    </footer>
   </div>
 </template>
 
 <script setup>
-import LanguageSwitcher from '~/components/LanguageSwitcher.vue'
-import { useI18n } from 'vue-i18n'
-import { useHead } from '@unhead/vue' // Nuxt composable
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { useHead } from '@unhead/vue'
+import { useAuth } from '~/composables/useAuth'
+import LanguageSwitcher from '~/components/LanguageSwitcher.vue'
 
-const { locale } = useI18n()
-
-// تعيين dir في <html> مباشرة
+const { locale, t } = useI18n()
 useHead({
   htmlAttrs: computed(() => ({
     dir: locale.value === 'ar' ? 'rtl' : 'ltr',
     lang: locale.value
   }))
 })
+
+const router = useRouter()
+const { user, isLoggedIn, logout } = useAuth()
 </script>

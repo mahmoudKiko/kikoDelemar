@@ -33,6 +33,7 @@
         ></textarea>
       </div>
 
+      
       <div v-if="canSelectStatus">
         <label class="block mb-1">{{ t("add.fields.status") }}</label>
         <select v-model="form.status" class="input">
@@ -167,8 +168,9 @@ onMounted(async () => {
     formData.append("role", user.value?.role || "");
 
     const res = await fetch(
-      "http://localhost/delemar2/backend/pages/gettarget.php",
-      {
+      "http://192.168.100.10/delemar2/backend/pages/gettarget.php",
+/*       "http://localhost/delemar2/backend/pages/gettarget.php",
+ */      {
         method: "POST",
         body: formData,
         credentials: "include",
@@ -196,7 +198,7 @@ async function submitForm() {
 
   try {
     const res = await fetch(
-      `http://localhost/delemar2/backend/pages/addtwo.php?section=${section}`,
+      `http://192.168.100.10/delemar2/backend/pages/addtwo.php?section=${section}`,
       {
         method: "POST",
         body: formData,

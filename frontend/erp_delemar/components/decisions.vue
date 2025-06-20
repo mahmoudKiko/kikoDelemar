@@ -83,7 +83,7 @@ import { useAuth } from "~/composables/useAuth";
 const auth = useAuth();
 const { t, locale } = useI18n();
 
-const BASE_URL = "http://localhost/delemar2/backend/pages/board_decisions.php";
+const BASE_URL = "http://192.168.100.10/delemar2/backend/pages/board_decisions.php";
 
 const decisions = ref([]);
 const canAdd = ref(false);

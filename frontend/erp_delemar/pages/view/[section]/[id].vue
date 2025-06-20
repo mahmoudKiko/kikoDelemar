@@ -59,7 +59,7 @@ const error = ref("");
 
 const getFileName = (path) => path?.split("/").pop() || "";
 const getDownloadUrl = (type, value) =>
-  `http://localhost/delemar2/backend/pages/download.php?type=${type}&file=${encodeURIComponent(getFileName(value))}`;
+  `http://192.168.100.10/delemar2/backend/pages/download.php?type=${type}&file=${encodeURIComponent(getFileName(value))}`;
 
 const sanitize = (value) => {
   if (typeof value !== "string") return value;
@@ -70,7 +70,7 @@ onMounted(async () => {
   loading.value = true;
   try {
     const res = await fetch(
-      `http://localhost/delemar2/backend/pages/get.php?section=${section}&id=${id}`,
+      `http://192.168.100.10/delemar2/backend/pages/get.php?section=${section}&id=${id}`,
       {
         credentials: "include",
         headers: { "Content-Type": "application/json" },

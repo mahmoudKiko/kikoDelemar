@@ -148,7 +148,7 @@
     "all_statuses": "All statuses"
   },
   "statuses": {
-    "under_review": "pending",
+    "pending": "pending",
     "completed": "Completed",
     "rejected": "Rejected"
   },

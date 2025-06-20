@@ -148,7 +148,7 @@
     "all_statuses": "كل الحالات"
   },
   "statuses": {
-    "under_review": "تحت الدراسة",
+    "pending": "تحت الدراسة",
     "completed": "مكتمل",
     "rejected": "مرفوض"
   },

@@ -257,5 +257,22 @@
     "pending": "تحت الدراسة",
     "completed": "مكتمل",
     "rejected": "مرفوض"
-  }
+  },
+  
+  "board": {
+    "title": "قرارات مجلس الإدارة",
+    "no_decisions": "لا توجد قرارات حاليًا",
+    "add_decision": "إضافة قرار جديد",
+    "title_placeholder": "عنوان القرار",
+    "content_placeholder": "محتوى القرار"
+  },
+  "edit": "تعديل",
+  "delete": "حذف",
+  "save": "حفظ",
+  "cancel": "إلغاء",
+  "missing_fields": "يرجى ملء جميع الحقول",
+  "unknown_error": "حدث خطأ غير معروف",
+  "delete_confirm": "هل أنت متأكد من الحذف؟"
 }
+
+

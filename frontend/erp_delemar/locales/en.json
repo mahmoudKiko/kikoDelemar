@@ -260,5 +260,19 @@
     "pending": "Pending",
     "completed": "Completed",
     "rejected": "Rejected"
-  }
+  },
+  "board": {
+    "title": "Board Decisions",
+    "no_decisions": "No decisions yet",
+    "add_decision": "Add New Decision",
+    "title_placeholder": "Decision title",
+    "content_placeholder": "Decision content"
+  },
+  "edit": "Edit",
+  "delete": "Delete",
+  "save": "Save",
+  "cancel": "Cancel",
+  "missing_fields": "Please fill in all fields",
+  "unknown_error": "An unknown error occurred",
+  "delete_confirm": "Are you sure you want to delete?"
 }

@@ -15,14 +15,14 @@
 
     <div v-if="!isLoggedIn" class="text-red-600">
       {{ t("auth.please_login") }}
-      <NuxtLink to="/auth/login" class="underline text-blue-600">{{
-        t("auth.login")
-      }}</NuxtLink>
+      <NuxtLink to="/auth/login" class="underline text-blue-600">
+        {{ t("auth.login") }}
+      </NuxtLink>
     </div>
 
     <div v-else>
-      <!-- 🔍 الفلاتر -->
-      <div class="flex gap-4 mb-4">
+      <!-- Filters -->
+      <div class="flex gap-4 mb-4 flex-wrap">
         <input
           v-model="search"
           :placeholder="t('record.search_placeholder')"
@@ -42,13 +42,11 @@
         </select>
       </div>
 
-      <!-- ✅ عدد السجلات -->
       <p class="text-sm text-gray-500 mb-2">
         {{ t("record.total") }}: {{ response?.count || 0 }}
       </p>
 
-      <!-- 🧨 أدوات التحكم -->
-      <div class="flex gap-4 my-4">
+      <div class="flex gap-4 my-4 flex-wrap">
         <button
           @click="deleteSelected"
           class="bg-red-600 text-white px-4 py-2 rounded"
@@ -61,102 +59,145 @@
           class="bg-gray-700 text-white px-4 py-2 rounded"
           :disabled="records.length === 0"
         >
-          🧨 {{ t("record.delete_all") }}
+          🤨 {{ t("record.delete_all") }}
         </button>
       </div>
 
-      <!-- 🌀 تحميل أو خطأ -->
       <div v-if="loading">{{ t("common.loading") }}</div>
       <div v-if="error" class="text-red-600">{{ error }}</div>
 
-      <!-- 📋 الجدول -->
-      <table v-if="!loading && !error && records.length" class="w-full border">
-        <thead>
-          <tr class="bg-gray-200">
-            <th>
-              <input
-                type="checkbox"
-                v-model="selectAll"
-                @change="toggleSelectAll"
-              />
-            </th>
-            <th v-for="key in headers" :key="key">{{ t(`headers.${key}`) }}</th>
-
-            <th>{{ t("common.actions") }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(rec, index) in records" :key="rec.id" class="border-b">
-            <td>
-              <input type="checkbox" v-model="selectedIds" :value="rec.id" />
-            </td>
-            <td v-for="(value, key) in rec" :key="key">
-              <template v-if="key === 'image_url' && value">
-                <a :href="getDownloadUrl('images', value)" target="_blank">{{
-                  t("file.image")
-                }}</a>
-              </template>
-              <template v-else-if="key === 'excel_url' && value">
-                <a :href="getDownloadUrl('excel', value)" target="_blank">{{
-                  t("file.excel")
-                }}</a>
-              </template>
-              <template v-else-if="key === 'pdf_url' && value">
-                <a :href="getDownloadUrl('pdf', value)" target="_blank">{{
-                  t("file.pdf")
-                }}</a>
-              </template>
-
-              <template
-                v-else-if="
-                  (key === 'section' || key === 'target_section') && value
-                "
+      <!-- Professional Table -->
+      <div
+        class="overflow-x-auto rounded-lg shadow-md border border-gray-200 dark:border-gray-700"
+      >
+        <table
+          v-if="!loading && !error && records.length"
+          class="min-w-full text-sm text-left rtl:text-right text-gray-700 dark:text-gray-200"
+        >
+          <thead
+            class="bg-gray-100 dark:bg-gray-800 text-xs uppercase text-gray-600 dark:text-gray-400"
+          >
+            <tr>
+              <th class="px-4 py-3">
+                <input
+                  type="checkbox"
+                  v-model="selectAll"
+                  @change="toggleSelectAll"
+                  class="accent-blue-500"
+                />
+              </th>
+              <th
+                v-for="key in headers"
+                :key="key"
+                class="px-4 py-3 whitespace-nowrap"
               >
-                {{ t(`sections.${value}`, value) }}
-              </template>
-
-              <template
-                v-else-if="
-                  (key === 'created_at' || key === 'updated_at') && value
-                "
+                {{ t(`headers.${key}`) }}
+              </th>
+              <th class="px-4 py-3">{{ t("common.actions") }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(rec, index) in records"
+              :key="rec.id"
+              class="cursor-pointer border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+              @click="viewRecord(rec.id)"
+            >
+              <td class="px-4 py-2">
+                <input
+                  type="checkbox"
+                  v-model="selectedIds"
+                  :value="rec.id"
+                  class="accent-blue-500"
+                />
+              </td>
+              <td
+                v-for="(value, key) in rec"
+                :key="key"
+                class="px-4 py-2 whitespace-nowrap"
               >
-                {{ formatDate(value) }}
-              </template>
+                <template v-if="key === 'image_url' && value">
+                  <a
+                    :href="getDownloadUrl('images', value)"
+                    target="_blank"
+                    class="text-blue-600 underline"
+                  >
+                    {{ t("file.image") }}
+                  </a>
+                </template>
+                <template v-else-if="key === 'excel_url' && value">
+                  <a
+                    :href="getDownloadUrl('excel', value)"
+                    target="_blank"
+                    class="text-green-600 underline"
+                  >
+                    {{ t("file.excel") }}
+                  </a>
+                </template>
+                <template v-else-if="key === 'pdf_url' && value">
+                  <a
+                    :href="getDownloadUrl('pdf', value)"
+                    target="_blank"
+                    class="text-red-600 underline"
+                  >
+                    {{ t("file.pdf") }}
+                  </a>
+                </template>
+                <template
+                  v-else-if="
+                    (key === 'section' || key === 'target_section') && value
+                  "
+                >
+                  {{ t(`sections.${value}`, value) }}
+                </template>
+                <template
+                  v-else-if="
+                    (key === 'created_at' || key === 'updated_at') && value
+                  "
+                >
+                  {{ formatDate(value) }}
+                </template>
+                <template v-else-if="key === 'status'">
+                  <span
+                    class="inline-block px-2 py-1 rounded text-xs font-semibold"
+                    :class="{
+                      'bg-yellow-100 text-yellow-800': value === 'pending',
+                      'bg-green-100 text-green-800': value === 'completed',
+                      'bg-red-100 text-red-800': value === 'rejected',
+                    }"
+                  >
+                    {{ t(`statuses.${value}`, value) }}
+                  </span>
+                </template>
+                <template v-else>
+                  {{ sanitize(value) }}
+                </template>
+              </td>
+              <td class="px-4 py-2 whitespace-nowrap">
+                <button
+                  v-if="originalRecords[index]?.can_edit"
+                  class="text-blue-500 hover:underline font-medium me-2"
+                  @click="editRecord(rec.id)"
+                >
+                  ✏️ {{ t("common.edit") }}
+                </button>
+                <button
+                  v-if="originalRecords[index]?.can_delete"
+                  class="text-red-500 hover:underline font-medium"
+                  @click="handleDelete(section, rec.id)"
+                >
+                  🗑️ {{ t("common.delete") }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-              <template v-else-if="key === 'status'">
-                {{ t(`statuses.${value}`, value) }}
-              </template>
-
-              <template v-else>
-                {{ sanitize(value) }}
-              </template>
-            </td>
-            <td>
-              <button
-                v-if="originalRecords[index]?.can_edit"
-                class="text-blue-600 hover:underline"
-                @click="editRecord(rec.id)"
-              >
-                {{ t("common.edit") }}
-              </button>
-              <button
-                v-if="originalRecords[index]?.can_delete"
-                class="text-red-600 hover:underline ml-2"
-                @click="handleDelete(section, rec.id)"
-              >
-                🗑️ {{ t("common.delete") }}
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      <!-- 🚫 لا توجد سجلات -->
       <div v-if="records.length === 0 && !loading" class="mt-4 text-gray-500">
         {{ t("record.no_records") }}
       </div>
 
-      <!-- زر عرض الكل -->
       <div
         v-if="response?.records?.length > visibleCount"
         class="mt-4 text-center"
@@ -332,4 +373,9 @@ async function deleteAll() {
     alert(result.message || t("errors.delete_all_failed"));
   }
 }
+
+function viewRecord(id) {
+  router.push(`/view/${section.value}/${id}`);
+}
+
 </script>

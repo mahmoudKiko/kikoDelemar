@@ -36,7 +36,7 @@
         </select>
         <select v-model="status" class="border p-2 rounded">
           <option value="">{{ t("filters.all_statuses") }}</option>
-          <option value="pending">{{ t("statuses.under_review") }}</option>
+          <option value="pending">{{ t("statuses.pending") }}</option>
           <option value="completed">{{ t("statuses.completed") }}</option>
           <option value="rejected">{{ t("statuses.rejected") }}</option>
         </select>
@@ -67,12 +67,16 @@
       <div v-if="error" class="text-red-600">{{ error }}</div>
 
       <!-- Table -->
-      <div class="overflow-x-auto rounded-lg shadow-md border border-gray-200 dark:border-gray-700">
+      <div
+        class="overflow-x-auto rounded-lg shadow-md border border-gray-200 dark:border-gray-700"
+      >
         <table
           v-if="!loading && !error && records.length"
           class="min-w-full text-sm text-left rtl:text-right text-gray-700 dark:text-gray-200"
         >
-          <thead class="bg-gray-100 dark:bg-gray-800 text-xs uppercase text-gray-600 dark:text-gray-400">
+          <thead
+            class="bg-gray-100 dark:bg-gray-800 text-xs uppercase text-gray-600 dark:text-gray-400"
+          >
             <tr>
               <th class="px-4 py-3">
                 <input
@@ -82,7 +86,11 @@
                   class="accent-blue-500"
                 />
               </th>
-              <th v-for="key in headers" :key="key" class="px-4 py-3 whitespace-nowrap">
+              <th
+                v-for="key in headers"
+                :key="key"
+                class="px-4 py-3 whitespace-nowrap"
+              >
                 {{ t(`headers.${key}`) }}
               </th>
               <th class="px-4 py-3">{{ t("common.actions") }}</th>
@@ -104,26 +112,53 @@
                   @click.stop
                 />
               </td>
-              <td v-for="(value, key) in rec" :key="key" class="px-4 py-2 whitespace-nowrap">
+              <td
+                v-for="(value, key) in rec"
+                :key="key"
+                class="px-4 py-2 whitespace-nowrap"
+              >
                 <template v-if="key === 'image_url' && value">
-                  <a :href="getDownloadUrl('images', value)" target="_blank" class="text-blue-600 underline" @click.stop>
+                  <a
+                    :href="getDownloadUrl('images', value)"
+                    target="_blank"
+                    class="text-blue-600 underline"
+                    @click.stop
+                  >
                     {{ t("file.image") }}
                   </a>
                 </template>
                 <template v-else-if="key === 'excel_url' && value">
-                  <a :href="getDownloadUrl('excel', value)" target="_blank" class="text-green-600 underline" @click.stop>
+                  <a
+                    :href="getDownloadUrl('excel', value)"
+                    target="_blank"
+                    class="text-green-600 underline"
+                    @click.stop
+                  >
                     {{ t("file.excel") }}
                   </a>
                 </template>
                 <template v-else-if="key === 'pdf_url' && value">
-                  <a :href="getDownloadUrl('pdf', value)" target="_blank" class="text-red-600 underline" @click.stop>
+                  <a
+                    :href="getDownloadUrl('pdf', value)"
+                    target="_blank"
+                    class="text-red-600 underline"
+                    @click.stop
+                  >
                     {{ t("file.pdf") }}
                   </a>
                 </template>
-                <template v-else-if="(key === 'section' || key === 'target_section') && value">
+                <template
+                  v-else-if="
+                    (key === 'section' || key === 'target_section') && value
+                  "
+                >
                   {{ t(`sections.${value}`, value) }}
                 </template>
-                <template v-else-if="(key === 'created_at' || key === 'updated_at') && value">
+                <template
+                  v-else-if="
+                    (key === 'created_at' || key === 'updated_at') && value
+                  "
+                >
                   {{ formatDate(value) }}
                 </template>
                 <template v-else-if="key === 'status'">
@@ -167,8 +202,14 @@
         {{ t("record.no_records") }}
       </div>
 
-      <div v-if="response?.records?.length > visibleCount" class="mt-4 text-center">
-        <button @click="visibleCount = response?.records?.length" class="bg-blue-500 text-white px-4 py-2 rounded">
+      <div
+        v-if="response?.records?.length > visibleCount"
+        class="mt-4 text-center"
+      >
+        <button
+          @click="visibleCount = response?.records?.length"
+          class="bg-blue-500 text-white px-4 py-2 rounded"
+        >
           {{ t("common.show_all") }}
         </button>
       </div>
@@ -201,10 +242,15 @@ const error = ref(null);
 const selectedIds = ref([]);
 const selectAll = ref(false);
 const visibleCount = ref(10);
+const config = useRuntimeConfig(); 
+const BASE_URL = `${config.public.baseURL}`;
 
 const getFileName = (path) => path?.split("/").pop() || "";
+
 const getDownloadUrl = (type, value) =>
-  `http://192.168.100.10/delemar2/backend/pages/download.php?type=${type}&file=${encodeURIComponent(
+  `${
+    config.public.baseURL
+  }/pages/download.php?type=${type}&file=${encodeURIComponent(
     getFileName(value)
   )}`;
 
@@ -250,7 +296,8 @@ async function fetchRecords() {
     });
 
     const res = await fetch(
-      `http://192.168.100.10/delemar2/backend/pages/list.php?${query.toString()}`,
+      `${config.public.baseURL}/pages/list.php?${query.toString()}`,
+
       {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -340,5 +387,4 @@ async function deleteAll() {
 function viewRecord(id) {
   router.push(`/view/${section.value}/${id}`);
 }
-
 </script>

@@ -144,7 +144,6 @@
     </form>
   </div>
 </template>
-
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -155,6 +154,9 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const { user, checkPermission, checkSession } = useAuth();
+
+const config = useRuntimeConfig();
+const BASE_URL = `${config.public.baseURL}`;
 
 const section = route.params.section;
 const id = route.params.id;
@@ -200,7 +202,7 @@ function getFilename(path) {
 function getSecureUrl(type, path) {
   const file = getFilename(path);
   return file
-    ? `http://192.168.100.10/delemar2/backend/pages/download.php?type=${type}&file=${file}`
+    ? `${BASE_URL}/pages/download.php?type=${type}&file=${file}`
     : "";
 }
 
@@ -230,7 +232,7 @@ onMounted(async () => {
   await checkSession();
 
   if (!checkPermission(section)) {
-    error.value = t("permission_denied");
+    error.value = t("errors.no_section_permission");
     return;
   }
 
@@ -240,14 +242,11 @@ onMounted(async () => {
     const roleForm = new FormData();
     roleForm.append("role", user.value?.role || "");
 
-    const res = await fetch(
-      "http://192.168.100.10/delemar2/backend/pages/gettarget.php",
-      {
-        method: "POST",
-        credentials: "include",
-        body: roleForm,
-      }
-    );
+    const res = await fetch(`${BASE_URL}/pages/gettarget.php`, {
+      method: "POST",
+      credentials: "include",
+      body: roleForm,
+    });
 
     const data = await res.json();
     targetSections.value = (data.roles || []).map((r) =>
@@ -259,7 +258,7 @@ onMounted(async () => {
 
   try {
     const res = await fetch(
-      `http://192.168.100.10/delemar2/backend/pages/editt.php?section=${section}&id=${id}`,
+      `${BASE_URL}/pages/editt.php?section=${section}&id=${id}`,
       {
         method: "GET",
         credentials: "include",
@@ -267,8 +266,9 @@ onMounted(async () => {
     );
 
     const data = await res.json();
+
     if (!res.ok) {
-      error.value = data.error || t("fetch_error");
+      error.value = t(data.error || "errors.fetch_error");
       return;
     }
 
@@ -283,7 +283,7 @@ onMounted(async () => {
       pdfUrl: data.pdf_file || "",
     });
   } catch (e) {
-    error.value = t("connection_failed");
+    error.value = t("errors.connection_failed");
   } finally {
     loading.value = false;
   }
@@ -320,7 +320,7 @@ async function submitForm() {
     if (removedFiles.value.pdf) formData.append("remove_pdf", "1");
 
     const res = await fetch(
-      `http://192.168.100.10/delemar2/backend/pages/editt.php?section=${section}&id=${id}`,
+      `${BASE_URL}/pages/editt.php?section=${section}&id=${id}`,
       {
         method: "POST",
         credentials: "include",
@@ -331,9 +331,9 @@ async function submitForm() {
     const data = await res.json();
 
     if (!res.ok) {
-      error.value = data.error || t("update_failed");
+      error.value = t(data.error || "errors.update_failed");
     } else {
-      success.value = data.message || t("update_success");
+      success.value = t(data.message || "success.record_updated");
       if (data.redirect) {
         setTimeout(() => {
           router.replace(data.redirect);
@@ -341,7 +341,7 @@ async function submitForm() {
       }
     }
   } catch (e) {
-    error.value = t("connection_failed");
+    error.value = t("errors.connection_failed");
   } finally {
     loading.value = false;
   }

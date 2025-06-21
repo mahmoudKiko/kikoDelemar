@@ -33,7 +33,6 @@
         ></textarea>
       </div>
 
-      
       <div v-if="canSelectStatus">
         <label class="block mb-1">{{ t("add.fields.status") }}</label>
         <select v-model="form.status" class="input">
@@ -48,8 +47,6 @@
         <select v-model="form.target_section" class="input">
           <option value="">{{ t("add.select_section") }}</option>
           <option v-for="role in targetSections" :key="role" :value="role">
-            <!--             {{ role }}
- -->
             {{ t(`sections.${role}`) }}
           </option>
         </select>
@@ -108,11 +105,13 @@ const rawSection = route.params.section;
 const section = rawSection.replace(/_admin$/, "");
 
 const { user, checkSession } = useAuth();
+const config = useRuntimeConfig();
+const BASE_URL = `${config.public.baseURL}`;
 
 const form = ref({
   title: "",
   description: "",
-  status: "تحت الدراسة",
+  status: "pending",
   target_section: "",
   image: null,
   excel_file: null,
@@ -168,9 +167,9 @@ onMounted(async () => {
     formData.append("role", user.value?.role || "");
 
     const res = await fetch(
-      "http://192.168.100.10/delemar2/backend/pages/gettarget.php",
-/*       "http://localhost/delemar2/backend/pages/gettarget.php",
- */      {
+      `${BASE_URL}/pages/gettarget.php`,
+
+      {
         method: "POST",
         body: formData,
         credentials: "include",
@@ -197,14 +196,11 @@ async function submitForm() {
   }
 
   try {
-    const res = await fetch(
-      `http://192.168.100.10/delemar2/backend/pages/addtwo.php?section=${section}`,
-      {
-        method: "POST",
-        body: formData,
-        credentials: "include",
-      }
-    );
+    const res = await fetch(`${BASE_URL}/pages/addtwo.php?section=${section}`, {
+      method: "POST",
+      body: formData,
+      credentials: "include",
+    });
 
     const data = await res.json();
 
@@ -213,7 +209,7 @@ async function submitForm() {
       form.value = {
         title: "",
         description: "",
-        status: "تحت الدراسة",
+        status: "pending",
         target_section: "",
         image: null,
         excel_file: null,

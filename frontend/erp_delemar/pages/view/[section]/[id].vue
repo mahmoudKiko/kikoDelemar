@@ -57,9 +57,12 @@ const record = ref(null);
 const loading = ref(false);
 const error = ref("");
 
+const config = useRuntimeConfig(); 
+const BASE_URL = `${config.public.baseURL}`;
+
 const getFileName = (path) => path?.split("/").pop() || "";
 const getDownloadUrl = (type, value) =>
-  `http://192.168.100.10/delemar2/backend/pages/download.php?type=${type}&file=${encodeURIComponent(getFileName(value))}`;
+  `${BASE_URL}/pages/download.php?type=${type}&file=${encodeURIComponent(getFileName(value))}`;
 
 const sanitize = (value) => {
   if (typeof value !== "string") return value;
@@ -70,7 +73,7 @@ onMounted(async () => {
   loading.value = true;
   try {
     const res = await fetch(
-      `http://192.168.100.10/delemar2/backend/pages/get.php?section=${section}&id=${id}`,
+      `${BASE_URL}/pages/get.php?section=${section}&id=${id}`,
       {
         credentials: "include",
         headers: { "Content-Type": "application/json" },

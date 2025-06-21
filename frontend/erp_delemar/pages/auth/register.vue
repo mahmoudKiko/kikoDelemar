@@ -61,6 +61,9 @@ const error = ref(null);
 const successMessage = ref(null);
 const loading = ref(false);
 
+const config = useRuntimeConfig(); 
+const BASE_URL = `${config.public.baseURL}`;
+
 // ✅ جميع الأدوار
 const allRoles = [
   "admin",
@@ -148,7 +151,7 @@ async function createUser() {
   loading.value = true;
   try {
     const res = await fetch(
-      "http://192.168.100.10/delemar2/backend/auth/register.php",
+      "${BASE_URL}/auth/register.php",
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

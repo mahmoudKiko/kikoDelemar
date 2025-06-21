@@ -50,11 +50,13 @@ const { user, isLoggedIn, setUser, logout } = useAuth();
 const links = ref([]);
 const loading = ref(true);
 const router = useRouter();
+const config = useRuntimeConfig(); 
+const BASE_URL = `${config.public.baseURL}`;
 
 const fetchSidebar = async () => {
   try {
     const response = await fetch(
-      "http://192.168.100.10/delemar2/backend/pages/dashboard.php",
+      `${BASE_URL}/pages/dashboard.php`,
       {
         credentials: "include",
         headers: { "Content-Type": "application/json" },

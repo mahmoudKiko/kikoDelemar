@@ -179,7 +179,7 @@
   "errors.record_not_found": "السجل غير موجود أو لا تملك صلاحية الوصول إليه.",
   "errors.update_failed": "حدث خطأ أثناء التحديث",
   "errors.method_not_allowed": "طريقة الطلب غير مدعومة",
-  "success.record_updated": "تم تحديث السجل بنجاح",
+  "success_updated": "تم تحديث السجل بنجاح",
   "edit_record": "تعديل سجل",
   "loading": "جاري التحميل...",
   "title": "العنوان",
@@ -213,8 +213,10 @@
     "records_deleted_with_filters": "تم حذف السجلات حسب الفلاتر",
     "selected_records_deleted": "تم حذف السجلات المحددة",
     "record_deleted": "تم حذف السجل بنجاح.",
-    "records_deleted": "تم حذف السجلات بنجاح."
+    "records_deleted": "تم حذف السجلات بنجاح.",
+    "record_updated": "تم تحديث السجل بنجاح"
   },
+  
   "error": {
     "invalid_data": "بيانات غير صالحة.",
     "no_delete_permission": "ليس لديك صلاحية الحذف.",

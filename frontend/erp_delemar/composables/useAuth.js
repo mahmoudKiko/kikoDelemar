@@ -4,18 +4,19 @@ import { useI18n } from "vue-i18n";
 
 const user = ref(null);
 const error = ref(null);
-const BASE_URL = "http://192.168.100.10/delemar2/backend";
 
 export function useAuth() {
   const router = useRouter();
-  const { t } = useI18n(); // استدعاء الترجمة
+  const { t } = useI18n();
+  const config = useRuntimeConfig(); // 🟡 نحصل على BASE_URL من Nuxt config
+  const BASE_URL = config.public.baseURL;
+
   const isLoggedIn = computed(() => !!user.value);
 
   function sanitizeInput(str) {
     return String(str).replace(/[<>"'`]/g, "");
   }
 
-  // دالة إدارة الأخطاء مع الترجمة
   function handleError(data, defaultKey) {
     const errorKey = data?.error || defaultKey;
     error.value = t(errorKey);
@@ -24,7 +25,6 @@ export function useAuth() {
 
   async function login(username, password) {
     error.value = null;
-
     const sanitizedUsername = sanitizeInput(username);
     const sanitizedPassword = sanitizeInput(password);
 
@@ -42,7 +42,6 @@ export function useAuth() {
       const data = await res.json();
       if (!res.ok) {
         user.value = null;
-        // هنا نمرر مفتاح الترجمة الافتراضي بدل النص الثابت
         return handleError({ error: data.error_key }, "login.error.default");
       }
 
@@ -68,7 +67,7 @@ export function useAuth() {
       user.value = null;
       router.push("/auth/login");
     } catch (err) {
-      console.error("فشل تسجيل الخروج:", err);
+      console.error("Logout failed:", err);
     }
   }
 
@@ -117,7 +116,7 @@ export function useAuth() {
       user.value = null;
       return false;
     } catch (err) {
-      console.error("فشل التحقق من الجلسة:", err);
+      console.error("Session check failed:", err);
       user.value = null;
       return false;
     }

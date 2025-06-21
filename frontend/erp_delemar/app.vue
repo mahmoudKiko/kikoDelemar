@@ -23,7 +23,7 @@
           @click="router.push('/auth/login')"
           class="bg-white text-indigo-600 hover:bg-indigo-100 font-semibold px-5 py-2 rounded-full shadow transition duration-300"
         >
-          {{ $t("login.login") }}
+          {{ $t("auth.login") }}
         </button>
 
         <button
@@ -31,7 +31,7 @@
           @click="logout"
           class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-full shadow transition duration-300"
         >
-          {{ $t("login.logout") }}
+          {{ $t("dashboard.logout") }}
         </button>
 
         <!-- Language Switcher -->
@@ -55,9 +55,8 @@
     </footer>
   </div>
 </template>
-
 <script setup>
-import { computed } from 'vue'
+import { watch, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useHead } from '@unhead/vue'
@@ -65,13 +64,26 @@ import { useAuth } from '~/composables/useAuth'
 import LanguageSwitcher from '~/components/LanguageSwitcher.vue'
 
 const { locale, t } = useI18n()
+const router = useRouter()
+const { user, isLoggedIn, logout } = useAuth()
+
+// تعيين الاتجاه عند تحميل الصفحة
+onMounted(() => {
+  document.documentElement.setAttribute('dir', locale.value === 'ar' ? 'rtl' : 'ltr')
+  document.documentElement.setAttribute('lang', locale.value)
+})
+
+// تحديث الاتجاه عند تغيير اللغة
+watch(locale, (newLocale) => {
+  document.documentElement.setAttribute('dir', newLocale === 'ar' ? 'rtl' : 'ltr')
+  document.documentElement.setAttribute('lang', newLocale)
+})
+
+// يمكن الاحتفاظ بهذا لملفات meta (SEO)
 useHead({
   htmlAttrs: computed(() => ({
     dir: locale.value === 'ar' ? 'rtl' : 'ltr',
     lang: locale.value
   }))
 })
-
-const router = useRouter()
-const { user, isLoggedIn, logout } = useAuth()
 </script>

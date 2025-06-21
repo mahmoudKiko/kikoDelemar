@@ -77,7 +77,7 @@ const { login, error, isLoggedIn, checkSession } = useAuth();
 // إعادة التوجيه إذا كان المستخدم مسجل دخول مسبقًا
 onMounted(async () => {
   const valid = await checkSession();
-  if (valid) router.push("/dashboard");
+  if (valid) router.push("/");
 });
 
 // تبديل عرض كلمة المرور

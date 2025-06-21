@@ -1,5 +1,3 @@
-
-
 <?php
 // السماح للوصول من دومين الـ frontend مع السماح بالكوكيز
 header("Access-Control-Allow-Origin: http://192.168.2.101:3000"); // غيّر حسب دومين فرونتك
@@ -13,8 +11,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-// بقية كود الـ API الخاص بك ...
-
 require_once '../includes/db.php';
 require_once '../includes/auth.php';
 requireLogin();
@@ -23,10 +19,6 @@ header('Content-Type: application/json');
 
 $method = $_SERVER['REQUEST_METHOD'];
 $isAdmin = isset($_SESSION['user']) && $_SESSION['user']['role'] === 'admin';
-
-// ... باقي الكود كما هو
-
-
 
 if ($method === 'GET') {
     try {
@@ -68,8 +60,15 @@ if ($method === 'POST') {
     }
 
     try {
+        // ✅ إدخال القرار
         $stmt = $pdo->prepare("INSERT INTO board_decisions (title, content, created_at) VALUES (?, ?, NOW())");
         $stmt->execute([$title, $content]);
+
+        // ✅ إضافة إشعار عام
+        $notifMsg = " تم إضافة قرار جديد: " . $title;
+        $stmtNotif = $pdo->prepare("INSERT INTO global_notifications (message) VALUES (?)");
+        $stmtNotif->execute([$notifMsg]);
+
         echo json_encode(['success' => true]);
     } catch (PDOException $e) {
         http_response_code(500);

@@ -275,5 +275,11 @@
   "cancel": "Cancel",
   "missing_fields": "Please fill in all fields",
   "unknown_error": "An unknown error occurred",
-  "delete_confirm": "Are you sure you want to delete?"
+  "delete_confirm": "Are you sure you want to delete?",
+    "notification": {
+    "title": "Board Notification",
+    "none": "No new notifications"
+  }
 }
+
+

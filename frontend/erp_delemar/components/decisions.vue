@@ -2,6 +2,14 @@
   <div class="p-6 max-w-4xl mx-auto">
     <h1 class="text-2xl font-bold mb-4">{{ t("board.title") }}</h1>
 
+    <!-- إشعار القرار الجديد في الأعلى -->
+  <!--   <div
+      v-if="showPersistentNotification"
+      class="mb-4 px-4 py-2 bg-green-600 text-white rounded shadow text-center"
+    >
+      {{ t("board.new_decision_added") }}
+    </div>
+ -->
     <!-- عرض القرارات -->
     <div v-if="decisions.length">
       <div
@@ -9,14 +17,12 @@
         :key="decision.id"
         class="border p-4 mb-4 rounded bg-white"
       >
-        <!-- عرض القرار -->
         <h3 class="font-bold text-lg">{{ decision.title }}</h3>
         <p class="text-sm text-gray-700 whitespace-pre-wrap">{{ decision.content }}</p>
         <p class="text-xs text-gray-400 mt-2">
-          {{ t("board.created_at") }}: {{ formatDate(decision.created_at) }}
+          {{ t("headers.created_at") }}: {{ formatDate(decision.created_at) }}
         </p>
 
-        <!-- أدوات التحكم -->
         <div v-if="decision.can_edit" class="mt-2 flex gap-2">
           <button @click="startEdit(decision)" class="text-blue-600 underline">
             {{ t("edit") }}
@@ -26,7 +32,6 @@
           </button>
         </div>
 
-        <!-- نموذج التعديل -->
         <div v-if="editingId === decision.id" class="mt-2">
           <input v-model="editDecision.title" class="border p-2 w-full mb-2" />
           <textarea v-model="editDecision.content" class="border p-2 w-full mb-2"></textarea>
@@ -50,7 +55,6 @@
         {{ t("board.add_decision") }}
       </button>
 
-      <!-- نموذج الإضافة -->
       <div v-if="showAddForm" class="p-4 border rounded bg-gray-50">
         <input
           v-model="newDecision.title"
@@ -80,23 +84,30 @@ import { ref, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuth } from "~/composables/useAuth";
 
-const auth = useAuth();
 const { t, locale } = useI18n();
+const { checkSession } = useAuth(); // ✅ استخراج دالة التحقق من الجلسة
+
 const config = useRuntimeConfig();
-const BASE_URL = `${config.public.baseURL}/pages/board_decisions.php`; 
+const BASE_URL = `${config.public.baseURL}/pages/board_decisions.php`;
 
 const decisions = ref([]);
 const canAdd = ref(false);
 const showAddForm = ref(false);
 const newDecision = ref({ title: "", content: "" });
-
 const editingId = ref(null);
 const editDecision = ref({ title: "", content: "" });
+const showPersistentNotification = useState('showGlobalNotification', () => false);
 
-onMounted(() => {
+onMounted(async () => {
+  await checkSession(); // ✅ التحقق من الجلسة قبل تحميل البيانات
   loadDecisions();
-});
 
+  if (showPersistentNotification.value) {
+    setTimeout(() => {
+      showPersistentNotification.value = false;
+    }, 8000);
+  }
+});
 
 async function loadDecisions() {
   try {
@@ -128,6 +139,7 @@ async function addDecision() {
     if (data.success) {
       newDecision.value = { title: "", content: "" };
       showAddForm.value = false;
+      showPersistentNotification.value = true;
       loadDecisions();
     } else {
       alert(t(data.error_key || "unknown_error"));

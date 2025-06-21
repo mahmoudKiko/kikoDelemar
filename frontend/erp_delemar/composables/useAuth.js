@@ -46,7 +46,7 @@ export function useAuth() {
       }
 
       user.value = data.user;
-      router.push("/dashboard");
+      router.push("/");
       return { success: true };
     } catch (err) {
       console.error("Login error:", err);

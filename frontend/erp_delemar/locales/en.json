@@ -88,6 +88,8 @@
     "section_undefined": "Not specified",
     "logout": "Logout",
     "loading": "Loading...",
+    "title": "Dashboard",
+
     "error_loading": "An error occurred while loading the page. Please try again later."
   },
   "console": {
@@ -214,7 +216,6 @@
     "record_deleted": "Record deleted successfully.",
     "records_deleted": "Records deleted successfully.",
     "record_updated": "Record updated successfully"
-
   },
   "error": {
     "invalid_data": "Invalid data.",
@@ -276,10 +277,8 @@
   "missing_fields": "Please fill in all fields",
   "unknown_error": "An unknown error occurred",
   "delete_confirm": "Are you sure you want to delete?",
-    "notification": {
+  "notification": {
     "title": "Board Notification",
     "none": "No new notifications"
   }
 }
-
-

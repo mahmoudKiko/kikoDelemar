@@ -88,6 +88,7 @@
     "section_undefined": "غير محدد",
     "logout": "تسجيل خروج",
     "loading": "جاري التحميل...",
+    "title": "لوحة التحكم",
     "error_loading": "حدث خطأ أثناء تحميل الصفحة. الرجاء إعادة المحاولة لاحقاً."
   },
   "console": {
@@ -216,7 +217,7 @@
     "records_deleted": "تم حذف السجلات بنجاح.",
     "record_updated": "تم تحديث السجل بنجاح"
   },
-  
+
   "error": {
     "invalid_data": "بيانات غير صالحة.",
     "no_delete_permission": "ليس لديك صلاحية الحذف.",
@@ -260,7 +261,7 @@
     "completed": "مكتمل",
     "rejected": "مرفوض"
   },
-  
+
   "board": {
     "title": "قرارات مجلس الإدارة",
     "no_decisions": "لا توجد قرارات حاليًا",
@@ -275,10 +276,8 @@
   "missing_fields": "يرجى ملء جميع الحقول",
   "unknown_error": "حدث خطأ غير معروف",
   "delete_confirm": "هل أنت متأكد من الحذف؟",
-   "notification": {
+  "notification": {
     "title": "إشعار من مجلس الإدارة",
     "none": "لا توجد إشعارات جديدة"
   }
 }
-
-

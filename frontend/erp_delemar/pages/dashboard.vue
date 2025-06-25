@@ -22,12 +22,12 @@
       </ul>
     </nav>
 
-    <button
+<!--     <button
       @click="handleLogout"
       class="mt-4 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
     >
       {{ $t("dashboard.logout") }}
-    </button>
+    </button> -->
   </div>
 
   <div v-else-if="loading" class="p-6 text-center">

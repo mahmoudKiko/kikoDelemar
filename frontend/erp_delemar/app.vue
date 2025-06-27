@@ -2,13 +2,19 @@
   <!-- المحتوى -->
 <div   class=" inset-0 z-0 min-h-screen flex flex-col bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A]"
       style="
-        background: linear-gradient(135deg, #F9FAFB 30%, #0F172A 100%) ; 
+        background: linear-gradient(135deg, #F9FAFB 40%, #0F172A 95%) ; 
         clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
       ">
+ 
 
 
-
-
+<!-- <div class="min-h-screen"
+      style="background: linear-gradient(135deg,
+        #0F172A 20%,   
+        #1E3A8A 30%,  
+        #223D6E 60%,  
+        #3B82F6 100% 
+     );"> -->
     <!-- 🔷 Header -->
     <header
       class="relative grid grid-cols-3 items-center px-2 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white shadow-xl rounded-b-2xl sm:rounded-b-3xl select-none overflow-visible"
@@ -223,7 +229,7 @@ function handleClickOutside(event) {
 async function fetchNotification() {
   try {
     const res = await fetch(
-      "http://192.168.2.101/delemar2/backend/pages/latest_notification.php",
+      "http://192.168.100.101/delemar2/backend/pages/latest_notification.php",
       {
         credentials: "include",
       }
@@ -291,4 +297,15 @@ useHead({
 .fade-leave-to {
   opacity: 0;
 }
+/* * {
+  color: #FFD700 ;
+} 
+
+
+ .shiny-gold {
+  background: linear-gradient(90deg, #FFD700, #FFEA00, #FFD700);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: bold;
+} */
 </style>

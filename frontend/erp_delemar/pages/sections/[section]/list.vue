@@ -1,17 +1,26 @@
 <template>
   <div class="p-4">
-    <p>{{ t("record.current_section") }}: {{ section }}</p>
+    <div class="flex flex-wrap gap-4 ">
+      <p
+        class=" w-[50%] flex-1 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 mb-4"
+      >
+        {{ t("record.current_section") }}: {{ t(`sections.${section}`) }}
+      </p>
 
-    <button
-      @click="goToAddRecord"
-      class="bg-blue-500 text-white p-2 rounded mb-4"
-    >
-      {{ t("record.add_record") }}
-    </button>
+      <p
+        @click="goToAddRecord"
+        class=" w-[50%] cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold 
+        px-4 py-2 rounded-lg shadow hover:opacity-90 mb-4"
+      >
+        <span>➕</span>
 
-    <h1 class="text-xl font-bold mb-4">
+        {{ t("record.add_record") }}
+
+    </p>
+    </div>
+    <!--     <h1 class="text-xl font-bold mb-4">
       {{ t("record.records") }} - {{ section }}
-    </h1>
+    </h1> -->
 
     <div v-if="!isLoggedIn" class="text-red-600">
       {{ t("auth.please_login") }}
@@ -22,41 +31,94 @@
 
     <div v-else>
       <!-- Filters -->
-      <div class="flex gap-4 mb-4 flex-wrap">
-        <input
-          v-model="search"
-          :placeholder="t('record.search_placeholder')"
-          class="border p-2 rounded"
-        />
-        <select v-model="timeFilter" class="border p-2 rounded">
-          <option value="all">{{ t("filters.all") }}</option>
-          <option value="day">{{ t("filters.today") }}</option>
-          <option value="week">{{ t("filters.week") }}</option>
-          <option value="month">{{ t("filters.month") }}</option>
+      <div class="flex flex-wrap gap-4 mb-4">
+
+
+
+<div class="relative w-full sm:w-auto">
+
+  <input
+    v-model="search"
+    :placeholder="t('record.search_placeholder')"
+    class="!placeholder-white bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A]
+           !text-white font-medium px-10 py-2 rounded-lg
+           shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-300
+           transition duration-200 w-full sm:w-auto hover:opacity-90"
+  />
+
+    <span
+    class="absolute inset-y-0 ltr:left-3 rtl:right-3 flex items-center text-white text-lg pointer-events-none"
+  >
+    🔍
+  </span>
+</div>
+
+
+
+
+        
+      <!--     <input
+            v-model="search"
+            :placeholder="t('record.search_placeholder')"
+            class="!placeholder-white bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-medium px-4 py-2 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-300 transition duration-200 w-full sm:w-auto hover:opacity-90"
+          /> -->
+     
+          
+
+        <select
+          v-model="timeFilter"
+          class="flex-1 cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-medium px-4 py-2 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-300 transition duration-200 w-[50%] sm:w-auto hover:opacity-90"
+        >
+          <option class="!text-white bg-[#0F172A]" value="all">
+            {{ t("filters.all") }}
+          </option>
+          <option class="!text-white bg-[#0F172A]" value="day">
+            {{ t("filters.today") }}
+          </option>
+          <option class="!text-white bg-[#0F172A]" value="week">
+            {{ t("filters.week") }}
+          </option>
+          <option class="!text-white bg-[#0F172A]" value="month">
+            {{ t("filters.month") }}
+          </option>
         </select>
-        <select v-model="status" class="border p-2 rounded">
-          <option value="">{{ t("filters.all_statuses") }}</option>
-          <option value="pending">{{ t("statuses.pending") }}</option>
-          <option value="completed">{{ t("statuses.completed") }}</option>
-          <option value="rejected">{{ t("statuses.rejected") }}</option>
+        <select
+          v-model="status"
+          class="cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-medium px-4 py-2 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-300 transition duration-200 w-[50%] sm:w-auto hover:opacity-90"
+        >
+          <option class="!text-white bg-[#0F172A]" value="">
+            {{ t("filters.all_statuses") }}
+          </option>
+          <option class="!text-white bg-[#0F172A]" value="pending">
+            {{ t("statuses.pending") }}
+          </option>
+          <option class="!text-white bg-[#0F172A]" value="completed">
+            {{ t("statuses.completed") }}
+          </option>
+          <option class="!text-white bg-[#0F172A]" value="rejected">
+            {{ t("statuses.rejected") }}
+          </option>
         </select>
       </div>
 
-      <p class="text-sm text-gray-500 mb-2">
+      <p
+        class="bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90"
+      >
         {{ t("record.total") }}: {{ response?.count || 0 }}
       </p>
 
       <div class="flex gap-4 my-4 flex-wrap">
+        
         <button
           @click="deleteSelected"
-          class="bg-red-600 text-white px-4 py-2 rounded"
+          class="flex-1 cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-start items-center gap-2"
           :disabled="selectedIds.length === 0"
         >
           🗑️ {{ t("record.delete_selected") }}
         </button>
         <button
           @click="deleteAll"
-          class="bg-gray-700 text-white px-4 py-2 rounded"
+          class="flex-1  cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-start items-center gap-2"
           :disabled="records.length === 0"
         >
           🤨 {{ t("record.delete_all") }}
@@ -78,14 +140,18 @@
             class="bg-gray-100 dark:bg-gray-800 text-xs uppercase text-gray-600 dark:text-gray-400"
           >
             <tr>
-              <th class="px-4 py-3">
+         <!--      <th class="px-4 py-3">
                 <input
                   type="checkbox"
                   v-model="selectAll"
                   @change="toggleSelectAll"
                   class="accent-blue-500"
                 />
-              </th>
+              </th> -->
+
+
+              <th class="px-4 py-3"></th>
+
               <th
                 v-for="key in headers"
                 :key="key"
@@ -163,7 +229,7 @@
                 </template>
                 <template v-else-if="key === 'status'">
                   <span
-                    class="inline-block px-2 py-1 rounded text-xs font-semibold"
+                    class="inline-block px-2 py-1 rounded-lg text-xs font-semibold"
                     :class="{
                       'bg-yellow-100 text-yellow-800': value === 'pending',
                       'bg-green-100 text-green-800': value === 'completed',
@@ -208,7 +274,7 @@
       >
         <button
           @click="visibleCount = response?.records?.length"
-          class="bg-blue-500 text-white px-4 py-2 rounded"
+          class="cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90"
         >
           {{ t("common.show_all") }}
         </button>
@@ -242,7 +308,7 @@ const error = ref(null);
 const selectedIds = ref([]);
 const selectAll = ref(false);
 const visibleCount = ref(10);
-const config = useRuntimeConfig(); 
+const config = useRuntimeConfig();
 const BASE_URL = `${config.public.baseURL}`;
 
 const getFileName = (path) => path?.split("/").pop() || "";
@@ -388,3 +454,9 @@ function viewRecord(id) {
   router.push(`/view/${section.value}/${id}`);
 }
 </script>
+
+<style scoped>
+* {
+  color: #0c0c0c;
+}
+</style>

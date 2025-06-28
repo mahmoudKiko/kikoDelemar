@@ -1,22 +1,20 @@
 <template>
   <div class="p-4">
-    <div class="flex flex-wrap gap-4 ">
+    <div class="flex flex-wrap gap-4">
       <p
-        class=" w-[50%] flex-1 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 mb-4"
+        class="w-[50%] flex-1 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 mb-4"
       >
         {{ t("record.current_section") }}: {{ t(`sections.${section}`) }}
       </p>
 
       <p
         @click="goToAddRecord"
-        class=" w-[50%] cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold 
-        px-4 py-2 rounded-lg shadow hover:opacity-90 mb-4"
+        class="w-[50%] cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 mb-4"
       >
         <span>➕</span>
 
         {{ t("record.add_record") }}
-
-    </p>
+      </p>
     </div>
     <!--     <h1 class="text-xl font-bold mb-4">
       {{ t("record.records") }} - {{ section }}
@@ -32,38 +30,25 @@
     <div v-else>
       <!-- Filters -->
       <div class="flex flex-wrap gap-4 mb-4">
+        <div class="relative w-full sm:w-auto">
+          <input
+            v-model="search"
+            :placeholder="t('record.search_placeholder')"
+            class="!placeholder-white bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-medium px-10 py-2 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-300 transition duration-200 w-full sm:w-auto hover:opacity-90"
+          />
 
+          <span
+            class="absolute inset-y-0 ltr:left-3 rtl:right-3 flex items-center text-white text-lg pointer-events-none"
+          >
+            🔍
+          </span>
+        </div>
 
-
-<div class="relative w-full sm:w-auto">
-
-  <input
-    v-model="search"
-    :placeholder="t('record.search_placeholder')"
-    class="!placeholder-white bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A]
-           !text-white font-medium px-10 py-2 rounded-lg
-           shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-300
-           transition duration-200 w-full sm:w-auto hover:opacity-90"
-  />
-
-    <span
-    class="absolute inset-y-0 ltr:left-3 rtl:right-3 flex items-center text-white text-lg pointer-events-none"
-  >
-    🔍
-  </span>
-</div>
-
-
-
-
-        
-      <!--     <input
+        <!--     <input
             v-model="search"
             :placeholder="t('record.search_placeholder')"
             class="!placeholder-white bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-medium px-4 py-2 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-300 transition duration-200 w-full sm:w-auto hover:opacity-90"
           /> -->
-     
-          
 
         <select
           v-model="timeFilter"
@@ -108,7 +93,6 @@
       </p>
 
       <div class="flex gap-4 my-4 flex-wrap">
-        
         <button
           @click="deleteSelected"
           class="flex-1 cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-start items-center gap-2"
@@ -118,7 +102,7 @@
         </button>
         <button
           @click="deleteAll"
-          class="flex-1  cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-start items-center gap-2"
+          class="flex-1 cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-start items-center gap-2"
           :disabled="records.length === 0"
         >
           🤨 {{ t("record.delete_all") }}
@@ -140,7 +124,7 @@
             class="bg-gray-100 dark:bg-gray-800 text-xs uppercase text-gray-600 dark:text-gray-400"
           >
             <tr>
-         <!--      <th class="px-4 py-3">
+              <!--      <th class="px-4 py-3">
                 <input
                   type="checkbox"
                   v-model="selectAll"
@@ -148,7 +132,6 @@
                   class="accent-blue-500"
                 />
               </th> -->
-
 
               <th class="px-4 py-3"></th>
 
@@ -281,24 +264,23 @@
       </div>
     </div>
   </div>
-</template>
-
-<script setup>
+</template><script setup>
 import { useRoute, useRouter } from "vue-router";
-import { ref, computed, onMounted, watch } from "vue";
+import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { useAuth } from "@/composables/useAuth";
 import { useDeleteRecord } from "~/composables/useDeleteRecord";
 import { useI18n } from "vue-i18n";
+import { useWebSocket } from "@/composables/useWebSocket";
 
-const { t, locale } = useI18n(); // 📘 الترجمة
-
+const { send } = useWebSocket();
+const { t, locale } = useI18n();
 const { deleteRecord, deleteRecords, deleteAllRecords } = useDeleteRecord();
-const { user, isLoggedIn, checkSession } = useAuth();
+const { isLoggedIn, checkSession } = useAuth();
 
 const route = useRoute();
 const router = useRouter();
-
 const section = computed(() => route.params.section || "");
+
 const search = ref("");
 const timeFilter = ref("all");
 const status = ref("");
@@ -309,46 +291,49 @@ const selectedIds = ref([]);
 const selectAll = ref(false);
 const visibleCount = ref(10);
 const config = useRuntimeConfig();
-const BASE_URL = `${config.public.baseURL}`;
+const BASE_URL = config.public.baseURL;
 
+// روابط تحميل الملفات
 const getFileName = (path) => path?.split("/").pop() || "";
-
 const getDownloadUrl = (type, value) =>
-  `${
-    config.public.baseURL
-  }/pages/download.php?type=${type}&file=${encodeURIComponent(
-    getFileName(value)
-  )}`;
+  `${BASE_URL}/pages/download.php?type=${type}&file=${encodeURIComponent(getFileName(value))}`;
 
-const sanitize = (value) => {
-  if (typeof value !== "string") return value;
-  return value.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-};
+// تعقيم النصوص
+const sanitize = (value) => typeof value === "string"
+  ? value.replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  : value;
 
-onMounted(async () => {
-  await checkSession();
-  if (isLoggedIn.value) fetchRecords();
-});
+// تنسيق التاريخ حسب اللغة
+function formatDate(value) {
+  if (!value) return "";
+  return new Date(value).toLocaleString(locale.value === "ar" ? "ar-EG" : "en-US");
+}
 
-watch([search, timeFilter, status], () => {
-  if (isLoggedIn.value) fetchRecords();
-});
-
+// تحديد الكل / إلغاء الكل
+function toggleSelectAll() {
+  selectAll.value = !selectAll.value;
+}
 watch(selectAll, (val) => {
   selectedIds.value = val ? records.value.map((r) => r.id) : [];
 });
 
-function toggleSelectAll() {
-  selectAll.value = !selectAll.value;
+// إرسال إشعار بالتحديث لكل العملاء
+function sendUpdate() {
+  send({ type: "update", section: section.value });
 }
 
-function formatDate(value) {
-  if (!value) return "";
-  return new Date(value).toLocaleString(
-    locale.value === "ar" ? "ar-EG" : "en-US"
-  );
+// التنقل
+function goToAddRecord() {
+  router.push(`/add2/${section.value}`);
+}
+function editRecord(id) {
+  router.push(`/edittwo/${section.value}/${id}`);
+}
+function viewRecord(id) {
+  router.push(`/view/${section.value}/${id}`);
 }
 
+// تحميل السجلات
 async function fetchRecords() {
   loading.value = true;
   error.value = null;
@@ -361,14 +346,10 @@ async function fetchRecords() {
       status: status.value,
     });
 
-    const res = await fetch(
-      `${config.public.baseURL}/pages/list.php?${query.toString()}`,
-
-      {
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+    const res = await fetch(`${BASE_URL}/pages/list.php?${query.toString()}`, {
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+    });
 
     const data = await res.json();
     if (!res.ok) {
@@ -377,64 +358,45 @@ async function fetchRecords() {
       response.value = data;
       visibleCount.value = 10;
     }
-  } catch (e) {
+  } catch {
     error.value = t("errors.connection_failed");
   } finally {
     loading.value = false;
   }
 }
 
-const records = computed(() => {
-  return (
-    response.value?.records
-      ?.map(({ can_edit, can_delete, ...rest }) => rest)
-      ?.slice(0, visibleCount.value) || []
-  );
-});
-
-const headers = computed(() =>
-  response.value?.records?.length
-    ? Object.keys(response.value.records[0]).filter(
-        (k) => !["can_edit", "can_delete"].includes(k)
-      )
-    : []
-);
-
-const originalRecords = computed(() => response.value?.records || []);
-
-function goToAddRecord() {
-  router.push(`/add2/${section.value}`);
-}
-
-function editRecord(id) {
-  router.push(`/edittwo/${section.value}/${id}`);
-}
-
+// حذف سجل واحد
 async function handleDelete(sectionParam, id) {
-  if (confirm(t("record.confirm_delete_one"))) {
-    const result = await deleteRecord(sectionParam, id);
-    if (result.success) {
-      alert(t("record.deleted_success"));
-      fetchRecords();
-    } else {
-      alert(result.message);
-    }
-  }
-}
-
-async function deleteSelected() {
-  if (!confirm(t("record.confirm_delete_selected"))) return;
-  const result = await deleteRecords(section.value, selectedIds.value);
+  if (!confirm(t("record.confirm_delete_one"))) return;
+  const result = await deleteRecord(sectionParam, id);
   if (result.success) {
-    alert(t("record.deleted_selected_success"));
-    selectedIds.value = [];
-    selectAll.value = false;
-    fetchRecords();
+    alert(t("record.deleted_success"));
+    response.value.records = response.value.records.filter((r) => r.id !== id);
+    selectedIds.value = selectedIds.value.filter((x) => x !== id);
+    sendUpdate(); // التحديث التلقائي
   } else {
     alert(result.message);
   }
 }
 
+// حذف المحدد
+async function deleteSelected() {
+  if (!confirm(t("record.confirm_delete_selected"))) return;
+  const result = await deleteRecords(section.value, selectedIds.value);
+  if (result.success) {
+    alert(t("record.deleted_selected_success"));
+    response.value.records = response.value.records.filter(
+      (r) => !selectedIds.value.includes(r.id)
+    );
+    selectedIds.value = [];
+    selectAll.value = false;
+    sendUpdate(); // التحديث التلقائي
+  } else {
+    alert(result.message);
+  }
+}
+
+// حذف الكل حسب الفلاتر
 async function deleteAll() {
   if (!confirm(t("record.confirm_delete_all"))) return;
   const result = await deleteAllRecords(section.value, {
@@ -444,16 +406,65 @@ async function deleteAll() {
   });
   if (result.success) {
     alert(t("record.deleted_all_success"));
-    fetchRecords();
+    response.value.records = [];
+    selectedIds.value = [];
+    selectAll.value = false;
+    sendUpdate(); // التحديث التلقائي
   } else {
     alert(result.message || t("errors.delete_all_failed"));
   }
 }
 
-function viewRecord(id) {
-  router.push(`/view/${section.value}/${id}`);
+// استلام التحديث من WebSocket
+function handleWsUpdate(e) {
+  const { section: updatedSection } = e.detail || {};
+  if (updatedSection === section.value) {
+    fetchRecords(); // تحديث البيانات تلقائيًا
+  }
 }
+
+// بدء التشغيل
+onMounted(async () => {
+  window.addEventListener("ws-update", handleWsUpdate);
+  await checkSession();
+  if (isLoggedIn.value) fetchRecords();
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("ws-update", handleWsUpdate);
+});
+
+// تحديث عند تغيير البحث أو الفلاتر
+watch([search, timeFilter, status], () => {
+  if (isLoggedIn.value) fetchRecords();
+});
+
+// السجلات المعروضة
+const records = computed(() =>
+  response.value?.records
+    ?.map(({ can_edit, can_delete, ...rest }) => rest)
+    ?.slice(0, visibleCount.value) || []
+);
+
+// رؤوس الجدول
+const headers = computed(() =>
+  response.value?.records?.length
+    ? Object.keys(response.value.records[0]).filter(
+        (k) => !["can_edit", "can_delete"].includes(k)
+      )
+    : []
+);
+
+// النسخة الأصلية (للتعديل / الحذف حسب الصلاحية)
+const originalRecords = computed(() => response.value?.records || []);
 </script>
+
+<style scoped>
+* {
+  color: #0c0c0c;
+}
+</style>
+
 
 <style scoped>
 * {

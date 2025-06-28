@@ -197,21 +197,22 @@
       </div>
     </footer>
   </div>
-</template>
-
-<script setup>
+</template><script setup>
 import { ref, watch, computed, onMounted, onBeforeUnmount } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useHead } from "@unhead/vue";
 import { useAuth } from "~/composables/useAuth";
 import LanguageSwitcher from "~/components/LanguageSwitcher.vue";
+import { useWebSocket } from "@/composables/useWebSocket";
 
 const config = useRuntimeConfig();
-
 const { locale, t } = useI18n();
 const router = useRouter();
 const { user, isLoggedIn, logout, checkSession } = useAuth();
+
+// ✅ WebSocket send فقط (الاتصال يحدث تلقائيًا من داخل useWebSocket)
+const { send } = useWebSocket();
 
 const isLoading = ref(true);
 const showNotificationDropdown = ref(false);
@@ -219,8 +220,6 @@ const hasNewNotification = ref(false);
 const notificationMessage = ref("");
 const notificationId = ref(null);
 const dropdownRef = ref(null);
-
-// حذف toggleTheme وكل ما يتعلق بـ isDark
 
 function toggleNotificationDropdown() {
   showNotificationDropdown.value = !showNotificationDropdown.value;
@@ -230,9 +229,11 @@ function goToNotification() {
   if (notificationId.value) {
     hasNewNotification.value = false;
     showNotificationDropdown.value = false;
+
     const openedNotifications = JSON.parse(
       localStorage.getItem("openedNotifications") || "[]"
     );
+
     if (!openedNotifications.includes(notificationId.value)) {
       openedNotifications.push(notificationId.value);
       localStorage.setItem(
@@ -240,6 +241,7 @@ function goToNotification() {
         JSON.stringify(openedNotifications)
       );
     }
+
     router.push(`/`);
   }
 }
@@ -254,16 +256,16 @@ async function fetchNotification() {
   try {
     const res = await fetch(
       `${config.public.baseURL}/pages/latest_notification.php`,
-      {
-        credentials: "include",
-      }
+      { credentials: "include" }
     );
     const data = await res.json();
+
     if (data.success && data.notification) {
       const id = data.notification.id;
       const openedNotifications = JSON.parse(
         localStorage.getItem("openedNotifications") || "[]"
       );
+
       if (!openedNotifications.includes(id)) {
         notificationMessage.value = data.notification.message;
         notificationId.value = id;
@@ -275,15 +277,32 @@ async function fetchNotification() {
       hasNewNotification.value = false;
     }
   } catch (error) {
-    console.error("Failed to fetch notification:", error);
+    console.error("🔴 Failed to fetch notification:", error);
   }
 }
 
+// ✅ WebSocket message handler (للتحديثات العامة)
+function handleWsUpdate(event) {
+  const { section, type } = event.detail || {};
+  if (type === "update") {
+    fetchNotification();
+  }
+}
+
+// ✅ WebSocket notification handler (للإشعارات فقط)
+function handleNotificationUpdate() {
+  fetchNotification(); // عند استقبال إشعار جديد
+}
+
 onMounted(async () => {
+  // الاتصال يتم تلقائيًا من useWebSocket
+  window.addEventListener("ws-update", handleWsUpdate);
+  window.addEventListener("notification-update", handleNotificationUpdate);
+  document.addEventListener("click", handleClickOutside);
+
   await checkSession();
   await fetchNotification();
   isLoading.value = false;
-  document.addEventListener("click", handleClickOutside);
 
   document.documentElement.setAttribute(
     "dir",
@@ -293,6 +312,8 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  window.removeEventListener("ws-update", handleWsUpdate);
+  window.removeEventListener("notification-update", handleNotificationUpdate);
   document.removeEventListener("click", handleClickOutside);
 });
 
@@ -311,6 +332,7 @@ useHead({
   })),
 });
 </script>
+
 
 <style>
 .fade-enter-active,

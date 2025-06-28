@@ -3,15 +3,19 @@ require_once "../includes/auth.php";
 requireLogin();
 require_once "../includes/db.php";
 
+// ✅ قراءة بيانات الإدخال
 $section = preg_replace('/[^a-zA-Z0-9_]/', '', $_GET['section'] ?? '');
 $cleanSection = str_replace('_admin', '', $section);
 $id = intval($_GET['id'] ?? 0);
+
+// ✅ التحقق من id صالح
 if ($id <= 0) {
     http_response_code(400);
     echo json_encode(['error' => 'errors.invalid_record_id']);
     exit;
 }
 
+// ✅ التحقق من الصلاحيات
 if (!checkPermission($section)) {
     http_response_code(403);
     echo json_encode(['error' => 'errors.no_section_permission']);
@@ -27,6 +31,7 @@ if (!$canEdit) {
     exit;
 }
 
+// ✅ جلب السجل القديم
 $stmtOld = $pdo->prepare("SELECT * FROM records WHERE id = ? AND (section = ? OR target_section = ?)");
 $stmtOld->execute([$id, $cleanSection, $cleanSection]);
 $old = $stmtOld->fetch(PDO::FETCH_ASSOC);
@@ -36,13 +41,14 @@ if (!$old) {
     exit;
 }
 
-// تجهيز مجلدات الرفع
+// ✅ تجهيز مجلدات الرفع
 $uploadBase = realpath(__DIR__ . "/uploads") ?: __DIR__ . "/uploads";
 $dirs = ['images', 'excel', 'pdf'];
 foreach ($dirs as $d) {
     if (!is_dir("$uploadBase/$d")) mkdir("$uploadBase/$d", 0755, true);
 }
 
+// ✅ دالة رفع الملفات
 function uploadFile($input, $types, $dir) {
     if (!isset($_FILES[$input]) || $_FILES[$input]['error'] !== UPLOAD_ERR_OK) return null;
     $ext = strtolower(pathinfo($_FILES[$input]['name'], PATHINFO_EXTENSION));
@@ -51,6 +57,7 @@ function uploadFile($input, $types, $dir) {
     return move_uploaded_file($_FILES[$input]['tmp_name'], "$dir/$safe") ? $safe : null;
 }
 
+// ✅ عرض البيانات (GET)
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     echo json_encode([
         'id' => $old['id'],
@@ -66,6 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     exit;
 }
 
+// ✅ تعديل البيانات (POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = htmlspecialchars(trim($_POST['title'] ?? ''));
     $description = htmlspecialchars(trim($_POST['description'] ?? ''));
@@ -73,12 +81,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $targetSection = $old['target_section'];
     $comment = $old['comment'];
 
+    // ✅ السماح بتعديل الحالة والتعليق فقط للمسؤولين
     if ($role === 'admin' || $role === $section . '_admin') {
         $status = $_POST['status'] ?? $status;
         $targetSection = $_POST['target_section'] ?? $targetSection;
         $comment = $_POST['comment'] ?? $comment;
     }
 
+    // ✅ حذف الملفات القديمة إن طُلب
     $removeImage = isset($_POST['remove_image']);
     $removeExcel = isset($_POST['remove_excel']);
     $removePdf   = isset($_POST['remove_pdf']);
@@ -87,6 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $excel = $old['excel_file'];
     $pdf   = $old['pdf_file'];
 
+    // ✅ رفع الملفات الجديدة
     $newImage = uploadFile('image', ['jpg', 'jpeg', 'png', 'gif'], "$uploadBase/images");
     $newExcel = uploadFile('excel_file', ['xls', 'xlsx'], "$uploadBase/excel");
     $newPdf   = uploadFile('pdf_file', ['pdf'], "$uploadBase/pdf");
@@ -121,6 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdf = null;
     }
 
+    // ✅ تحديث قاعدة البيانات
     $stmt = $pdo->prepare("
         UPDATE records 
         SET title = ?, description = ?, status = ?, updated_by = ?, updated_at = NOW(), 
@@ -132,6 +144,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $image, $excel, $pdf, $targetSection, $comment, $id
     ]);
 
+    // ✅ إشعار WebSocket بعد التحديث الناجح
+    if ($success) {
+        require_once "../includes/websocket.php";
+        notifyWebSocket([
+            "type" => "update",
+            "section" => $section
+        ]);
+    }
+
     echo json_encode([
         'success' => $success,
         'message' => $success ? 'success.record_updated' : 'errors.update_failed',
@@ -140,5 +161,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+// ✅ طريقة غير مسموحة
 http_response_code(405);
 echo json_encode(['error' => 'errors.method_not_allowed']);

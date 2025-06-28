@@ -2,11 +2,15 @@
 require_once "../includes/auth.php";
 requireLogin();
 
+require_once "../includes/db.php";
+
 header("Content-Type: application/json");
 
+// ✅ استقبال المعطيات
 $section = $_GET['section'] ?? '';
 $cleanSection = str_replace('_admin', '', $section);
 
+// ✅ التحقق من الصلاحية
 if (!checkPermission($section)) {
     echo json_encode([
         'success' => false,
@@ -14,8 +18,6 @@ if (!checkPermission($section)) {
     ]);
     exit;
 }
-
-require_once "../includes/db.php";
 
 $role = $_SESSION['user']['role'];
 $userId = $_SESSION['user']['id'];
@@ -27,14 +29,17 @@ if (!$canEdit) {
     exit;
 }
 
+// ✅ مسارات الرفع
 $imageDir = __DIR__ . "/uploads/images/";
 $excelDir = __DIR__ . "/uploads/excel/";
 $pdfDir   = __DIR__ . "/uploads/pdf/";
 
+// ✅ إنشاء المجلدات إن لم تكن موجودة
 if (!is_dir($imageDir)) mkdir($imageDir, 0777, true);
 if (!is_dir($excelDir)) mkdir($excelDir, 0777, true);
 if (!is_dir($pdfDir))   mkdir($pdfDir, 0777, true);
 
+// ✅ دالة رفع الملفات
 function uploadFile($fileInputName, $allowedTypes, $uploadDir) {
     if (!isset($_FILES[$fileInputName]) || $_FILES[$fileInputName]['error'] !== UPLOAD_ERR_OK) return null;
 
@@ -50,11 +55,13 @@ function uploadFile($fileInputName, $allowedTypes, $uploadDir) {
     return move_uploaded_file($fileTmp, $dest) ? $newFileName : null;
 }
 
+// ✅ قراءة كل الصلاحيات الإدارية عدا صاحب الجلسة
 $stmtRoles = $pdo->prepare("SELECT DISTINCT role FROM users WHERE role LIKE '%admin%'");
 $stmtRoles->execute();
 $allAdminRoles = $stmtRoles->fetchAll(PDO::FETCH_COLUMN);
 $filteredRoles = array_filter($allAdminRoles, fn($r) => $r !== $role);
 
+// ✅ إضافة السجل
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title         = $_POST['title'] ?? '';
     $description   = $_POST['description'] ?? '';
@@ -71,8 +78,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $excelFile = uploadFile('excel_file', ['xls','xlsx'], $excelDir);
     $pdfFile   = uploadFile('pdf_file', ['pdf'], $pdfDir);
 
-    $stmt = $pdo->prepare("INSERT INTO records (section, title, description, status, created_by, updated_by, created_at, updated_at, image, excel_file, pdf_file, target_section) VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW(), ?, ?, ?, ?)");
-    $stmt->execute([$cleanSection, $title, $description, $status, $userId, $userId, $imageFile, $excelFile, $pdfFile, $targetSection]);
+    $stmt = $pdo->prepare("INSERT INTO records (
+        section, title, description, status, created_by, updated_by, 
+        created_at, updated_at, image, excel_file, pdf_file, target_section
+    ) VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW(), ?, ?, ?, ?)");
+
+    $stmt->execute([
+        $cleanSection,
+        $title,
+        $description,
+        $status,
+        $userId,
+        $userId,
+        $imageFile,
+        $excelFile,
+        $pdfFile,
+        $targetSection
+    ]);
+
+    
+    // ✅ إشعار WebSocket بعد نجاح الإضافة
+    require_once "../includes/websocket.php";
+    notifyWebSocket([
+        "type" => "update",
+        "section" => $section
+    ]);
 
     http_response_code(201);
     echo json_encode(["message_key" => "record.add_success"]);

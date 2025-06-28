@@ -143,17 +143,18 @@
       </button>
     </form>
   </div>
-</template>
-<script setup>
-import { ref, computed, onMounted } from "vue";
+</template><script setup>
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuth } from "~/composables/useAuth";
 import { useI18n } from "vue-i18n";
+import { useWebSocket } from "@/composables/useWebSocket"; // ✅ مضاف
 
 const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const { user, checkPermission, checkSession } = useAuth();
+const { send } = useWebSocket(); // ✅ مضاف
 
 const config = useRuntimeConfig();
 const BASE_URL = `${config.public.baseURL}`;
@@ -238,6 +239,7 @@ onMounted(async () => {
 
   loading.value = true;
 
+  // 🔄 تحميل الأقسام المستهدفة
   try {
     const roleForm = new FormData();
     roleForm.append("role", user.value?.role || "");
@@ -256,6 +258,7 @@ onMounted(async () => {
     console.error("⚠️ خطأ في تحميل الأقسام المستهدفة", e);
   }
 
+  // 📦 تحميل بيانات السجل
   try {
     const res = await fetch(
       `${BASE_URL}/pages/editt.php?section=${section}&id=${id}`,
@@ -334,6 +337,10 @@ async function submitForm() {
       error.value = t(data.error || "errors.update_failed");
     } else {
       success.value = t(data.message || "success.record_updated");
+
+      // ✅ إرسال إشعار WebSocket لتحديث الصفحات الأخرى
+      send({ type: "update", section });
+
       if (data.redirect) {
         setTimeout(() => {
           router.replace(data.redirect);
@@ -346,4 +353,9 @@ async function submitForm() {
     loading.value = false;
   }
 }
+
+// ✅ تنظيف
+onBeforeUnmount(() => {
+  window.removeEventListener("ws-update", () => {});
+});
 </script>

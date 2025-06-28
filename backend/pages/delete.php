@@ -1,5 +1,4 @@
 <?php
-// ✅ استدعاء الصفحة الرئيسية لترث الإعدادات والجلسة والأمان
 require_once "../includes/auth.php";
 require_once "../includes/db.php";
 
@@ -21,7 +20,7 @@ if (!$data || !isset($data['section'])) {
     exit();
 }
 
-$section = preg_replace('/[^a-z_]/', '', $data['section']); // تنظيف
+$section = preg_replace('/[^a-z_]/', '', $data['section']);
 $cleanSection = str_replace('_admin', '', $section);
 
 // ✅ التحقق من الصلاحية
@@ -38,31 +37,25 @@ if (!in_array($role, ['admin', $section . '_admin'], true)) {
     exit();
 }
 
-// ✅ تنفيذ عملية الحذف
+require_once "../includes/websocket.php";
+
 try {
     if (!empty($data['delete_all'])) {
-        // قراءة الفلاتر إن وجدت
+        // قراءة الفلاتر
         $filters = $data['filters'] ?? [];
-        $statusFilter = isset($filters['status']) ? trim($filters['status']) : '';
-        $timeFilter = isset($filters['time_filter']) ? trim($filters['time_filter']) : 'all';
-        $searchFilter = isset($filters['search']) ? trim($filters['search']) : '';
+        $statusFilter = trim($filters['status'] ?? '');
+        $timeFilter = trim($filters['time_filter'] ?? 'all');
+        $searchFilter = trim($filters['search'] ?? '');
 
-        // بناء شروط where ديناميكية
-        $whereClauses = [];
-        $params = [];
+        // بناء شروط where
+        $whereClauses = ["(section = ? OR target_section = ?)"];
+        $params = [$cleanSection, $cleanSection];
 
-        // شرط القسم الأساسي
-        $whereClauses[] = "(section = ? OR target_section = ?)";
-        $params[] = $cleanSection;
-        $params[] = $cleanSection;
-
-        // فلتر الحالة status
         if ($statusFilter !== '') {
             $whereClauses[] = "status = ?";
             $params[] = $statusFilter;
         }
 
-        // فلتر الوقت time_filter
         if ($timeFilter !== 'all') {
             if ($timeFilter === 'day') {
                 $whereClauses[] = "DATE(created_at) = CURDATE()";
@@ -75,21 +68,26 @@ try {
 
         if ($searchFilter !== '') {
             $whereClauses[] = "(title LIKE ? OR description LIKE ?)";
-            $likeSearch = '%' . $searchFilter . '%';
-            $params[] = $likeSearch;
-            $params[] = $likeSearch;
+            $like = "%$searchFilter%";
+            $params[] = $like;
+            $params[] = $like;
         }
 
-        $where = implode(' AND ', $whereClauses);
-
-        $sql = "DELETE FROM records WHERE $where";
-        $stmt = $pdo->prepare($sql);
+        $where = implode(" AND ", $whereClauses);
+        $stmt = $pdo->prepare("DELETE FROM records WHERE $where");
         $stmt->execute($params);
+
+        // ✅ إشعار WebSocket بعد النجاح
+        notifyWebSocket([
+            "type" => "update",
+            "section" => $section
+        ]);
 
         echo json_encode(["success" => true, "message" => "success.records_deleted_with_filters"]);
         exit();
-    } elseif (!empty($data['ids']) && is_array($data['ids'])) {
-        // حذف مجموعة
+    }
+
+    if (!empty($data['ids']) && is_array($data['ids'])) {
         $ids = array_filter(array_map('intval', $data['ids']));
         if (count($ids) === 0) {
             throw new Exception("errors.invalid_ids_for_deletion");
@@ -99,19 +97,31 @@ try {
         $stmt = $pdo->prepare("DELETE FROM records WHERE id IN ($placeholders) AND (section = ? OR target_section = ?)");
         $stmt->execute([...$ids, $cleanSection, $cleanSection]);
 
+        notifyWebSocket([
+            "type" => "update",
+            "section" => $section
+        ]);
+
         echo json_encode(["success" => true, "message" => "success.selected_records_deleted"]);
-    } elseif (!empty($data['id'])) {
-        // حذف مفرد
+        exit();
+    }
+
+    if (!empty($data['id'])) {
         $id = intval($data['id']);
         $stmt = $pdo->prepare("DELETE FROM records WHERE id = ? AND (section = ? OR target_section = ?)");
         $stmt->execute([$id, $cleanSection, $cleanSection]);
 
+        notifyWebSocket([
+            "type" => "update",
+            "section" => $section
+        ]);
+
         echo json_encode(["success" => true, "message" => "success.record_deleted"]);
-    } else {
-        throw new Exception("errors.missing_id_or_delete_all");
+        exit();
     }
+
+    throw new Exception("errors.missing_id_or_delete_all");
 } catch (Exception $e) {
     http_response_code(500);
-    // لاحظ أن {message} يمكن الاستبدال في ملف الترجمة الخاص بالfrontend
     echo json_encode(["success" => false, "message" => "errors.internal_error: " . $e->getMessage()]);
 }

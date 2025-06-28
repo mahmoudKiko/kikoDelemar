@@ -91,11 +91,11 @@
     </form>
   </div>
 </template>
-
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuth } from "@/composables/useAuth";
+import { useWebSocket } from "@/composables/useWebSocket"; // ✅ دعم WebSocket
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
@@ -105,6 +105,7 @@ const rawSection = route.params.section;
 const section = rawSection.replace(/_admin$/, "");
 
 const { user, checkSession } = useAuth();
+const { send } = useWebSocket(); // ✅ إرسال إشعار WebSocket
 const config = useRuntimeConfig();
 const BASE_URL = `${config.public.baseURL}`;
 
@@ -123,14 +124,15 @@ const errorMessage = ref("");
 const loading = ref(false);
 const targetSections = ref([]);
 
+// ✅ السماح للمسؤولين باختيار الحالة أو القسم المستهدف
 const canSelectStatus = computed(
   () => user.value?.role === "admin" || user.value?.role === `${section}_admin`
 );
-
 const canSelectTargetSection = computed(
   () => user.value?.role === "admin" || user.value?.role === `${section}_admin`
 );
 
+// ✅ التحقق من نوع الملف قبل رفعه
 function handleFile(event, field) {
   const file = event.target.files[0];
   if (!file) return;
@@ -155,6 +157,7 @@ function handleFile(event, field) {
   form.value[field] = file;
 }
 
+// ✅ تحميل الأقسام المسموحة بناءً على الدور
 onMounted(async () => {
   const sessionValid = await checkSession();
   if (!sessionValid) {
@@ -166,15 +169,11 @@ onMounted(async () => {
     const formData = new FormData();
     formData.append("role", user.value?.role || "");
 
-    const res = await fetch(
-      `${BASE_URL}/pages/gettarget.php`,
-
-      {
-        method: "POST",
-        body: formData,
-        credentials: "include",
-      }
-    );
+    const res = await fetch(`${BASE_URL}/pages/gettarget.php`, {
+      method: "POST",
+      body: formData,
+      credentials: "include",
+    });
 
     const data = await res.json();
     targetSections.value = (data.roles || []).map((role) =>
@@ -185,6 +184,7 @@ onMounted(async () => {
   }
 });
 
+// ✅ إرسال النموذج
 async function submitForm() {
   loading.value = true;
   successMessage.value = "";
@@ -206,6 +206,14 @@ async function submitForm() {
 
     if (res.ok) {
       successMessage.value = t(data.message_key || "add.Success");
+
+      // ✅ إشعار عبر WebSocket
+      send({ type: "add", section });
+
+      // ✅ إشعار محلي fallback
+      window.dispatchEvent(new CustomEvent("ws-update", { detail: { section } }));
+
+      // ✅ إعادة تعيين النموذج
       form.value = {
         title: "",
         description: "",

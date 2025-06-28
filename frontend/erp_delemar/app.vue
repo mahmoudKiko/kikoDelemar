@@ -1,14 +1,13 @@
 <template>
   <!-- المحتوى -->
-<div   class=" inset-0 z-0 min-h-screen flex flex-col bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A]"
-      style="
-        background: linear-gradient(135deg, #F9FAFB 40%, #0F172A 95%) ; 
-        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-      ">
- 
-
-
-<!-- <div class="min-h-screen"
+  <div
+    class="inset-0 z-0 min-h-screen flex flex-col bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A]"
+    style="
+      background: linear-gradient(135deg, #f9fafb 40%, #0f172a 95%);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    "
+  >
+    <!-- <div class="min-h-screen"
       style="background: linear-gradient(135deg,
         #0F172A 20%,   
         #1E3A8A 30%,  
@@ -19,19 +18,30 @@
     <header
       class="relative grid grid-cols-3 items-center px-2 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white shadow-xl rounded-b-2xl sm:rounded-b-3xl select-none overflow-visible"
     >
-
-     <!-- SVG Background -->
-    <div class="absolute inset-0 z-0 opacity-10 pointer-events-none">
-      <svg width="100%" height="100%" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern id="softDots" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-            <circle cx="10" cy="10" r="2" fill="#60A5FA" />
-            <circle cx="30" cy="30" r="2" fill="#60A5FA" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#softDots)" />
-      </svg>
-    </div>
+      <!-- SVG Background -->
+      <div class="absolute inset-0 z-0 opacity-10 pointer-events-none">
+        <svg
+          width="100%"
+          height="100%"
+          class="w-full h-full"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <pattern
+              id="softDots"
+              x="0"
+              y="0"
+              width="40"
+              height="40"
+              patternUnits="userSpaceOnUse"
+            >
+              <circle cx="10" cy="10" r="2" fill="#60A5FA" />
+              <circle cx="30" cy="30" r="2" fill="#60A5FA" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#softDots)" />
+        </svg>
+      </div>
       <!-- Left -->
       <div class="flex items-center gap-1 sm:gap-2 z-10">
         <NuxtLink
@@ -151,18 +161,30 @@
     <footer
       class="relative grid grid-cols-1 items-center px-2 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white shadow-xl rounded-t-2xl sm:rounded-t-3xl select-none w-full overflow-hidden mt-6 sm:mt-10"
     >
-     <!-- SVG Background -->
-    <div class="absolute inset-0 z-0 opacity-10 pointer-events-none">
-      <svg width="100%" height="100%" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <pattern id="softDots" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-            <circle cx="10" cy="10" r="2" fill="#60A5FA" />
-            <circle cx="30" cy="30" r="2" fill="#60A5FA" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#softDots)" />
-      </svg>
-    </div>
+      <!-- SVG Background -->
+      <div class="absolute inset-0 z-0 opacity-10 pointer-events-none">
+        <svg
+          width="100%"
+          height="100%"
+          class="w-full h-full"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <pattern
+              id="softDots"
+              x="0"
+              y="0"
+              width="40"
+              height="40"
+              patternUnits="userSpaceOnUse"
+            >
+              <circle cx="10" cy="10" r="2" fill="#60A5FA" />
+              <circle cx="30" cy="30" r="2" fill="#60A5FA" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#softDots)" />
+        </svg>
+      </div>
       <div
         class="relative z-10 max-w-screen-xl mx-auto flex flex-col items-center gap-1"
       >
@@ -184,6 +206,8 @@ import { useI18n } from "vue-i18n";
 import { useHead } from "@unhead/vue";
 import { useAuth } from "~/composables/useAuth";
 import LanguageSwitcher from "~/components/LanguageSwitcher.vue";
+
+const config = useRuntimeConfig();
 
 const { locale, t } = useI18n();
 const router = useRouter();
@@ -229,7 +253,7 @@ function handleClickOutside(event) {
 async function fetchNotification() {
   try {
     const res = await fetch(
-      "http://192.168.2.100/delemar2/backend/pages/latest_notification.php",
+      `${config.public.baseURL}/pages/latest_notification.php`,
       {
         credentials: "include",
       }

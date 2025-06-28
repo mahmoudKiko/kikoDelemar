@@ -3,7 +3,7 @@ require_once '../includes/db.php';
 require_once '../includes/auth.php';
 requireLogin();
 
-header("Access-Control-Allow-Origin: http://192.168.100.101:3000");
+header("Access-Control-Allow-Origin: http://192.168.2.100:3000");
 header("Access-Control-Allow-Credentials: true");
 header('Content-Type: application/json');
 

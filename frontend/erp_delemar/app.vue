@@ -229,7 +229,7 @@ function handleClickOutside(event) {
 async function fetchNotification() {
   try {
     const res = await fetch(
-      "http://192.168.100.101/delemar2/backend/pages/latest_notification.php",
+      "http://192.168.2.100/delemar2/backend/pages/latest_notification.php",
       {
         credentials: "include",
       }

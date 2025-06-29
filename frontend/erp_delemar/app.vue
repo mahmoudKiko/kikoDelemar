@@ -1,4 +1,5 @@
 <template>
+
   <!-- المحتوى -->
   <div
     class="inset-0 z-0 min-h-screen flex flex-col bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A]"
@@ -150,6 +151,26 @@
       </div>
     </header>
 
+
+
+
+    
+    <!-- ✅ إشعار التحديث -->
+<!-- <div
+  v-if="showLiveUpdateBanner"
+  class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-green-600 text-white px-4 py-2 rounded shadow"
+>
+  🔄 {{ t("notification.new_data_available") }}
+</div>
+ -->
+
+
+
+
+
+
+
+
     <!-- 🔽 Main Page -->
     <main
       class="flex-1 px-2 sm:px-4 md:px-6 py-4 sm:py-6 max-w-screen-xl mx-auto w-full"
@@ -197,7 +218,8 @@
       </div>
     </footer>
   </div>
-</template><script setup>
+</template>
+<script setup>
 import { ref, watch, computed, onMounted, onBeforeUnmount } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
@@ -211,7 +233,6 @@ const { locale, t } = useI18n();
 const router = useRouter();
 const { user, isLoggedIn, logout, checkSession } = useAuth();
 
-// ✅ WebSocket send فقط (الاتصال يحدث تلقائيًا من داخل useWebSocket)
 const { send } = useWebSocket();
 
 const isLoading = ref(true);
@@ -220,6 +241,8 @@ const hasNewNotification = ref(false);
 const notificationMessage = ref("");
 const notificationId = ref(null);
 const dropdownRef = ref(null);
+
+
 
 function toggleNotificationDropdown() {
   showNotificationDropdown.value = !showNotificationDropdown.value;
@@ -281,21 +304,29 @@ async function fetchNotification() {
   }
 }
 
-// ✅ WebSocket message handler (للتحديثات العامة)
+
+
+
 function handleWsUpdate(event) {
   const { section, type } = event.detail || {};
   if (type === "update") {
     fetchNotification();
+    showNotificationDropdown.value = true; // 👈 فتح القائمة تلقائيًا عند وجود إشعار
   }
 }
 
-// ✅ WebSocket notification handler (للإشعارات فقط)
+
 function handleNotificationUpdate() {
-  fetchNotification(); // عند استقبال إشعار جديد
+  fetchNotification();
+  showNotificationDropdown.value = true;
 }
 
+/* 
+function handleNotificationUpdate() {
+  fetchNotification();
+}
+ */
 onMounted(async () => {
-  // الاتصال يتم تلقائيًا من useWebSocket
   window.addEventListener("ws-update", handleWsUpdate);
   window.addEventListener("notification-update", handleNotificationUpdate);
   document.addEventListener("click", handleClickOutside);
@@ -332,7 +363,6 @@ useHead({
   })),
 });
 </script>
-
 
 <style>
 .fade-enter-active,

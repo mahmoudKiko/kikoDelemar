@@ -2,8 +2,8 @@
   <div class="p-6 max-w-4xl mx-auto">
     <h1 class="text-2xl font-bold mb-4">{{ t("board.title") }}</h1>
 
-    <!-- إشعار القرار الجديد في الأعلى -->
-  <!--   <div
+    <!-- إشعار القرار الجديد -->
+<!--     <div
       v-if="showPersistentNotification"
       class="mb-4 px-4 py-2 bg-green-600 text-white rounded shadow text-center"
     >
@@ -80,12 +80,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuth } from "~/composables/useAuth";
+import { useWebSocket } from "@/composables/useWebSocket";
 
 const { t, locale } = useI18n();
-const { checkSession } = useAuth(); // ✅ استخراج دالة التحقق من الجلسة
+const { checkSession } = useAuth();
+const { send } = useWebSocket();
 
 const config = useRuntimeConfig();
 const BASE_URL = `${config.public.baseURL}/pages/board_decisions.php`;
@@ -98,9 +100,21 @@ const editingId = ref(null);
 const editDecision = ref({ title: "", content: "" });
 const showPersistentNotification = useState('showGlobalNotification', () => false);
 
+function formatDate(dateStr) {
+  return new Intl.DateTimeFormat(locale.value, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(new Date(dateStr));
+}
+
 onMounted(async () => {
-  await checkSession(); // ✅ التحقق من الجلسة قبل تحميل البيانات
+  await checkSession();
   loadDecisions();
+
+  window.addEventListener("ws-update", handleWsUpdate);
 
   if (showPersistentNotification.value) {
     setTimeout(() => {
@@ -108,6 +122,23 @@ onMounted(async () => {
     }, 8000);
   }
 });
+
+onBeforeUnmount(() => {
+  window.removeEventListener("ws-update", handleWsUpdate);
+});
+
+function handleWsUpdate(e) {
+  const { section } = e.detail || {};
+  if (section === "board") {
+    console.log("📡 تحديث قرارات وارد عبر WebSocket");
+    loadDecisions();
+    showPersistentNotification.value = true;
+
+    setTimeout(() => {
+      showPersistentNotification.value = false;
+    }, 8000);
+  }
+}
 
 async function loadDecisions() {
   try {
@@ -141,6 +172,7 @@ async function addDecision() {
       showAddForm.value = false;
       showPersistentNotification.value = true;
       loadDecisions();
+      send({ type: "update", section: "board" }); // إشعار WebSocket
     } else {
       alert(t(data.error_key || "unknown_error"));
     }
@@ -160,8 +192,12 @@ async function deleteDecision(id) {
       body: JSON.stringify({ id }),
     });
     const data = await res.json();
-    if (data.success) loadDecisions();
-    else alert(t(data.error_key || "unknown_error"));
+    if (data.success) {
+      loadDecisions();
+      send({ type: "update", section: "board" }); // إشعار WebSocket
+    } else {
+      alert(t(data.error_key || "unknown_error"));
+    }
   } catch (err) {
     console.error("Delete error:", err);
   }
@@ -197,22 +233,13 @@ async function updateDecision(id) {
     if (data.success) {
       editingId.value = null;
       loadDecisions();
+      send({ type: "update", section: "board" }); // إشعار WebSocket
     } else {
       alert(t(data.error_key || "unknown_error"));
     }
   } catch (err) {
     console.error("Update error:", err);
   }
-}
-
-function formatDate(dateStr) {
-  return new Intl.DateTimeFormat(locale.value, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(dateStr));
 }
 </script>
 

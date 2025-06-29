@@ -167,13 +167,14 @@
 
 
 
-
+<!-- w-[90%] mx-auto -->
 
 
 
     <!-- 🔽 Main Page -->
     <main
-      class="flex-1 px-2 sm:px-4 md:px-6 py-4 sm:py-6 max-w-screen-xl mx-auto w-full"
+      class="flex-1 px-2 sm:px-4 md:px-6 py-4 sm:py-6  mx-auto w-[95%] "
+      
     >
       <NuxtPage />
     </main>
@@ -311,9 +312,10 @@ function handleWsUpdate(event) {
   const { section, type } = event.detail || {};
   if (type === "update") {
     fetchNotification();
-    showNotificationDropdown.value = true; // 👈 فتح القائمة تلقائيًا عند وجود إشعار
-  }
+/*     showNotificationDropdown.value = true; // 👈 فتح القائمة تلقائيًا عند وجود إشعار
+ */  }
 }
+
 
 
 function handleNotificationUpdate() {

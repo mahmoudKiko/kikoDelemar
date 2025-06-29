@@ -166,7 +166,7 @@
                 :key="key"
                 class="px-4 py-2 whitespace-nowrap"
               >
-                <template v-if="key === 'image_url' && value">
+<!--                 <template v-if="key === 'image_url' && value">
                   <a
                     :href="getDownloadUrl('images', value)"
                     target="_blank"
@@ -175,7 +175,16 @@
                   >
                     {{ t("file.image") }}
                   </a>
-                </template>
+                </template> -->
+
+                <template v-if="key === 'image_url' && value">
+  <img
+    :src="getDownloadUrl('images', value)"
+    alt="Image"
+    class="w-10 h-10 object-cover rounded shadow"
+  />
+</template>
+
                 <template v-else-if="key === 'excel_url' && value">
                   <a
                     :href="getDownloadUrl('excel', value)"

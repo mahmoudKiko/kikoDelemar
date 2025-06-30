@@ -5,3 +5,4 @@
 [26-Jun-2025 16:01:59 Europe/Berlin] PHP Warning:  Undefined variable $allowedOrigin in D:\xammp\htdocs\delemar2\backend\includes\auth.php on line 23
 [29-Jun-2025 10:21:00 Europe/Berlin] DB Error: SQLSTATE[HY000] [1045] Access denied for user ''@'localhost' (using password: YES)
 [29-Jun-2025 10:35:04 Europe/Berlin] DB Error: SQLSTATE[HY000] [1045] Access denied for user ''@'localhost' (using password: YES)
+[30-Jun-2025 11:21:24 Europe/Berlin] DB Error: SQLSTATE[HY000] [1045] Access denied for user ''@'localhost' (using password: NO)

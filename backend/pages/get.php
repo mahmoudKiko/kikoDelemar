@@ -15,8 +15,16 @@ if (!$section || !$id) {
 }
 
 try {
-    // ✅ الاستعلام الصحيح من جدول records مع فلترة القسم
-    $stmt = $pdo->prepare("SELECT * FROM `records` WHERE id = ? AND section = ?");
+    // ✅ جلب السجل مع أسماء منشئه ومعدله
+    $stmt = $pdo->prepare("
+        SELECT r.*, 
+               u_create.username AS created_by_username,
+               u_update.username AS updated_by_username
+        FROM records r
+        LEFT JOIN users u_create ON r.created_by = u_create.id
+        LEFT JOIN users u_update ON r.updated_by = u_update.id
+        WHERE r.id = ? AND r.section = ?
+    ");
     $stmt->execute([$id, $section]);
     $record = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -26,11 +34,27 @@ try {
         exit;
     }
 
-    echo json_encode(['record' => $record]);
+    // ✅ حذف الحقول غير المطلوبة
+    unset($record['created_by'], $record['updated_by']);
+
+    // ✅ توليد روابط الملفات
+    $imageDir = "uploads/images/";
+    $excelDir = "uploads/excel/";
+    $pdfDir   = "uploads/pdf/";
+
+    $record['image_url'] = !empty($record['image']) ? $imageDir . $record['image'] : null;
+    $record['excel_url'] = !empty($record['excel_file']) ? $excelDir . $record['excel_file'] : null;
+    $record['pdf_url']   = !empty($record['pdf_file']) ? $pdfDir . $record['pdf_file'] : null;
+
+    // ✅ حذف الحقول الأصلية لتفادي التكرار
+    unset($record['image'], $record['excel_file'], $record['pdf_file']);
+
+    // ✅ إرجاع النتيجة
+    echo json_encode(['record' => $record], JSON_UNESCAPED_UNICODE);
 } catch (Exception $e) {
     http_response_code(500);
     echo json_encode([
         'message' => 'Failed to fetch record',
-        'error' => $e->getMessage() // يمكنك إزالة هذا في الإنتاج
+        'error' => $e->getMessage()
     ]);
 }

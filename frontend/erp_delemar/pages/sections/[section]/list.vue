@@ -165,8 +165,7 @@
                 v-for="(value, key) in rec"
                 :key="key"
                 class="px-4 py-2 whitespace-nowrap"
-              >
-<!--                 <template v-if="key === 'image_url' && value">
+              >                 <template v-if="key === 'image_url' && value">
                   <a
                     :href="getDownloadUrl('images', value)"
                     target="_blank"
@@ -175,7 +174,7 @@
                   >
                     {{ t("file.image") }}
                   </a>
-                </template> -->
+                </template>
 
                 <template v-if="key === 'image_url' && value">
   <img

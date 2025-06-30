@@ -1,49 +1,118 @@
 <template>
-  <div class="p-6 max-w-3xl mx-auto bg-white shadow rounded">
-    <h1 class="text-2xl font-bold mb-4">{{ t("record.details") }}</h1>
+  <div
+    class="print-container w-[70%] mx-auto bg-white shadow rounded space-y-6 p-6"
+  >
+    <!-- العنوان -->
+    <h1 class="no-print text-2xl font-bold mb-4 text-center">
+      {{ t("record.details") }}
+    </h1>
 
     <div v-if="loading">{{ t("common.loading") }}</div>
     <div v-else-if="error" class="text-red-600">{{ error }}</div>
-    <div v-else-if="record">
-      <table class="w-full text-sm text-left">
-        <tbody>
-          <tr v-for="(value, key) in record" :key="key" class="border-b">
-            <td class="py-2 font-bold text-gray-700">{{ t(`headers.${key}`, key) }}</td>
-            <td class="py-2">
-              <template v-if="key === 'image_url' && value">
-                <a :href="getDownloadUrl('images', value)" target="_blank" class="text-blue-600 underline">
-                  {{ t("file.image") }}
-                </a>
-              </template>
-              <template v-else-if="key === 'excel_url' && value">
-                <a :href="getDownloadUrl('excel', value)" target="_blank" class="text-green-600 underline">
-                  {{ t("file.excel") }}
-                </a>
-              </template>
-              <template v-else-if="key === 'pdf_url' && value">
-                <a :href="getDownloadUrl('pdf', value)" target="_blank" class="text-red-600 underline">
-                  {{ t("file.pdf") }}
-                </a>
-              </template>
-              <template v-else-if="key === 'status'">
-                {{ t(`statuses.${value}`, value) }}
-              </template>
-              <template v-else-if="key === 'section' || key === 'target_section'">
-                {{ t(`sections.${value}`, value) }}
-              </template>
-              <template v-else>
-                {{ sanitize(value) }}
-              </template>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+
+    <div v-else-if="record" class="space-y-4">
+      <!-- ✅ صورة الغلاف -->
+      <!--        طباعه الصوره <div v-if="record.image_url" class="print-image overflow-hidden rounded-lg shadow">
+ -->
+      <div
+        v-if="record.image_url"
+        class="no-print overflow-hidden rounded-lg shadow"
+      >
+        <a
+          :href="getDownloadUrl('images', record.image_url)"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img
+            :src="getDownloadUrl('images', record.image_url)"
+            alt="Image"
+            class="w-full h-64 object-cover cursor-pointer transition-transform hover:scale-105"
+          />
+        </a>
+      </div>
+
+      <!-- ✅ روابط الملفات -->
+      <!-- ✅ روابط الملفات -->
+      <div
+        class="no-print grid grid-cols-1 sm:grid-cols-2 gap-4"
+        v-if="record.excel_url || record.pdf_url"
+      >
+        <!-- Excel -->
+        <a
+          v-if="record.excel_url"
+          :href="getDownloadUrl('excel', record.excel_url)"
+          target="_blank"
+          class="block w-full cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:opacity-90 transition-all flex items-center justify-center gap-2"
+        >
+          📊 {{ t("file.excel") }}
+        </a>
+
+        <!-- PDF -->
+        <a
+          v-if="record.pdf_url"
+          :href="getDownloadUrl('pdf', record.pdf_url)"
+          target="_blank"
+          class="block w-full cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:opacity-90 transition-all flex items-center justify-center gap-2"
+        >
+          📄 {{ t("file.pdf") }}
+        </a>
+      </div>
+
+      <!-- ✅ التفاصيل بدون الحقول المستثناة -->
+      <div
+        v-for="[key, value] in filteredEntries"
+        :key="key"
+        class="border border-gray-200 rounded-lg p-4 shadow-sm"
+      >
+        <p class="font-semibold text-gray-600 mb-2">
+          {{ t(`headers.${key}`, key) }}
+        </p>
+
+        <!-- الحالة -->
+        <template v-if="key === 'status'">
+          {{ t(`statuses.${value}`, value) }}
+        </template>
+
+        <!-- الأقسام -->
+        <template v-else-if="key === 'section' || key === 'target_section'">
+          {{ t(`sections.${value}`, value) }}
+        </template>
+
+        <!-- المستخدمون -->
+        <template v-else-if="key === 'created_by_username'">
+          👤 {{ value }}
+        </template>
+        <template v-else-if="key === 'updated_by_username'">
+          🛠️ {{ value }}
+        </template>
+
+        <!-- باقي النصوص -->
+        <template v-else>
+          {{ sanitize(value) }}
+        </template>
+      </div>
+    </div>
+
+    <!-- ✅ الأزرار -->
+    <div class="no-print flex justify-between mt-6 pt-6 border-t gap-4">
+      <button
+        @click="goBack"
+        class="flex-1 cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-center items-center gap-2"
+      >
+        🔙 {{ t("common.back") }}
+      </button>
+      <button
+        @click="printPage"
+        class="flex-1 cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-center items-center gap-2"
+      >
+        🖨️ {{ t("common.print") }}
+      </button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 
@@ -57,17 +126,38 @@ const record = ref(null);
 const loading = ref(false);
 const error = ref("");
 
-const config = useRuntimeConfig(); 
-const BASE_URL = `${config.public.baseURL}`;
+const config = useRuntimeConfig();
+const BASE_URL = config.public.baseURL;
 
 const getFileName = (path) => path?.split("/").pop() || "";
 const getDownloadUrl = (type, value) =>
-  `${BASE_URL}/pages/download.php?type=${type}&file=${encodeURIComponent(getFileName(value))}`;
+  `${BASE_URL}/pages/download.php?type=${type}&file=${encodeURIComponent(
+    getFileName(value)
+  )}`;
 
 const sanitize = (value) => {
   if (typeof value !== "string") return value;
   return value.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 };
+
+const goBack = () => history.back();
+const printPage = () => window.print();
+
+const excludedKeys = [
+  "id",
+  "image",
+  "image_url",
+  "excel_file",
+  "excel_url",
+  "pdf_file",
+  "pdf_url",
+];
+
+const filteredEntries = computed(() =>
+  Object.entries(record.value || {}).filter(
+    ([key]) => !excludedKeys.includes(key)
+  )
+);
 
 onMounted(async () => {
   loading.value = true;
@@ -80,9 +170,7 @@ onMounted(async () => {
       }
     );
     const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.message || "Error fetching data");
-    }
+    if (!res.ok) throw new Error(data.message || "Error fetching data");
     record.value = data.record;
   } catch (err) {
     error.value = err.message || "Failed to load record";
@@ -91,3 +179,52 @@ onMounted(async () => {
   }
 });
 </script>
+
+<style>
+@media print {
+  body {
+    background: white !important;
+  }
+
+  /* تضييق الصفحة للطباعة */
+  .print-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* إخفاء الأزرار والعناصر غير المرغوبة */
+  .no-print {
+    display: none !important;
+  }
+
+  /* تقليل حجم الصورة للطباعة */
+  .print-image img {
+    max-height: 200px !important;
+    object-fit: contain !important;
+  }
+
+  /* تصغير حجم الخط للطباعة */
+  body,
+  p,
+  h1,
+  h2,
+  h3,
+  td,
+  th {
+    font-size: 12px !important;
+  }
+
+  /* تقليل الهوامش بين الأقسام */
+  .print-container > * {
+    margin-bottom: 8px !important;
+  }
+
+  /* إزالة الخلفية المتدرجة إذا كانت موجودة */
+  .bg-gradient-to-r {
+    background: none !important;
+  }
+}
+</style>

@@ -1,4 +1,5 @@
-<template>
+<template >
+
   <div class="p-6" v-if="!loading && user">
     <h1 class="text-xl font-bold mb-4">
       {{ $t("dashboard.greeting", { username: user?.username }) }}
@@ -9,12 +10,13 @@
       {{ user?.section || $t("dashboard.section_undefined") }}
     </p>
 
+
     <nav>
       <ul class="space-y-2">
         <li v-for="(link, i) in links" :key="i">
           <NuxtLink
             :to="link.url"
-            class="block p-3 bg-blue-100 hover:bg-blue-200 rounded"
+            class=" p-1.5  rounded-[30px] cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white shadow hover:opacity-90 font-semibold  flex justify-center items-center"
           >
             {{ $t(link.label) }}
           </NuxtLink>
@@ -22,6 +24,9 @@
       </ul>
     </nav>
 
+
+
+    <!-- flex-1    rounded-lg shadow hover:opacity-90 flex justify-center items-center gap-2 -->
 <!--     <button
       @click="handleLogout"
       class="mt-4 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
@@ -37,6 +42,7 @@
   <div v-else class="p-6 text-red-500 text-center">
     <p>{{ $t("dashboard.error_loading") }}</p>
   </div>
+  
 </template>
 
 <script setup>

@@ -17,7 +17,7 @@
      );"> -->
     <!-- 🔷 Header -->
     <header
-      class="relative grid grid-cols-3 items-center px-2 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white shadow-xl rounded-b-2xl sm:rounded-b-3xl select-none overflow-visible"
+      class="relative grid grid-cols-3 items-center px-2 sm:px-4 md:px-6 py-3 sm:py-2 md:py-1 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white shadow-xl rounded-b-[3rem] sm:rounded-b-3xl select-none overflow-visible"
     >
       <!-- SVG Background -->
       <div class="absolute inset-0 z-0 opacity-10 pointer-events-none">
@@ -181,8 +181,14 @@
 
     <!-- 🔻 Footer -->
     <footer
-      class="no-print relative grid grid-cols-1 items-center px-2 sm:px-4 md:px-6 py-2 sm:py-3 md:py-4 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white shadow-xl rounded-t-2xl sm:rounded-t-3xl select-none w-full overflow-hidden mt-6 sm:mt-10"
+      class="relative grid grid-cols-1 items-center px-2 sm:px-4 md:px-6 
+      py-3 sm:py-2 md:py-1 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white shadow-xl rounded-t-[3rem] sm:rounded-t-3xl select-none w-full overflow-hidden mt-6 sm:mt-10"
     >
+
+
+    <!--      class="relative grid grid-cols-3 items-center px-2 sm:px-4 
+          md:px-6 py-3 sm:py-2 md:py-1 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white shadow-xl rounded-b-[3rem] sm:rounded-b-3xl select-none overflow-visible"
+    > -->
       <!-- SVG Background -->
       <div class="absolute inset-0 z-0 opacity-10 pointer-events-none">
         <svg
@@ -386,10 +392,4 @@ useHead({
   -webkit-text-fill-color: transparent;
   font-weight: bold;
 } */
-@media print {
-
-   .no-print {
-    display: none !important;
-  }
-  }
 </style>

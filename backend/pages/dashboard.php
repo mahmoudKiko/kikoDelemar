@@ -18,11 +18,12 @@ $section = isset($user['section']) ? htmlspecialchars($user['section'], ENT_QUOT
 
 // المفاتيح بدلاً من النصوص
 $sections = [
-    'production' => 'section.production',
-    'inventory' => 'section.inventory',
-    'purchases' => 'section.purchases',
-    'sales' => 'section.sales',
     'accounting' => 'section.accounting',
+    'production' => 'section.production',
+    'purchases' => 'section.purchases',
+    'inventory' => 'section.inventory',
+    'sales' => 'section.sales',
+
     'hr' => 'section.hr'
 ];
 

@@ -18,8 +18,8 @@ try {
     // ✅ جلب السجل مع أسماء منشئه ومعدله
     $stmt = $pdo->prepare("
         SELECT r.*, 
-               u_create.username AS created_by_username,
-               u_update.username AS updated_by_username
+               u_create.username AS created_by,
+               u_update.username AS updated_by
         FROM records r
         LEFT JOIN users u_create ON r.created_by = u_create.id
         LEFT JOIN users u_update ON r.updated_by = u_update.id
@@ -34,8 +34,7 @@ try {
         exit;
     }
 
-    // ✅ حذف الحقول غير المطلوبة
-    unset($record['created_by'], $record['updated_by']);
+
 
     // ✅ توليد روابط الملفات
     $imageDir = "uploads/images/";

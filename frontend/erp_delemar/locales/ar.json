@@ -139,7 +139,9 @@
     "edit": "تعديل",
     "delete": "حذف",
     "actions": "تحكم",
-    "show_all": "عرض الكل"
+    "show_all": "عرض الكل",
+    "back": "رجوع",
+    "print": "طباعة"
   },
   "filters": {
     "all": "الكل",

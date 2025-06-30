@@ -140,7 +140,9 @@
     "edit": "Edit",
     "delete": "Delete",
     "actions": "Actions",
-    "show_all": "Show all"
+    "show_all": "Show all",
+    "back": "back",
+    "print": "print"
   },
   "filters": {
     "all": "All",

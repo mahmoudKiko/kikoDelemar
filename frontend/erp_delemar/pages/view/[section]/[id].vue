@@ -3,9 +3,12 @@
     class="print-container w-[70%] mx-auto bg-white shadow rounded space-y-6 p-6"
   >
     <!-- العنوان -->
-    <h1 class="no-print text-2xl font-bold mb-4 text-center">
+<!--     <h1 class="no-print text-2xl font-bold mb-4 text-center">
       {{ t("record.details") }}
-    </h1>
+    </h1> -->
+    <!-- زر التعديل -->
+
+
 
     <div v-if="loading">{{ t("common.loading") }}</div>
     <div v-else-if="error" class="text-red-600">{{ error }}</div>
@@ -34,7 +37,8 @@
       <!-- ✅ روابط الملفات -->
       <!-- ✅ روابط الملفات -->
       <div
-        class="no-print grid grid-cols-1 sm:grid-cols-2 gap-4"
+        class="no-print grid grid-cols-2 sm:grid-cols-2 gap-4"
+        
         v-if="record.excel_url || record.pdf_url"
       >
         <!-- Excel -->
@@ -79,10 +83,10 @@
         </template>
 
         <!-- المستخدمون -->
-        <template v-else-if="key === 'created_by_username'">
+        <template v-else-if="key === 'created_by'">
           👤 {{ value }}
         </template>
-        <template v-else-if="key === 'updated_by_username'">
+        <template v-else-if="key === 'updated_by'">
           🛠️ {{ value }}
         </template>
 
@@ -99,6 +103,11 @@
         @click="goBack"
         class="flex-1 cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-center items-center gap-2"
       >
+   <!-- أيقونة SVG -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+    </svg>
+
         🔙 {{ t("common.back") }}
       </button>
       <button
@@ -108,6 +117,12 @@
         🖨️ {{ t("common.print") }}
       </button>
     </div>
+    <NuxtLink
+  :to="`/edittwo/${section}/${id}`"
+ class="block w-full cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:opacity-90 transition-all flex items-center justify-center gap-2"
+>
+  ✏️ {{ t("common.edit") }}
+</NuxtLink>
   </div>
 </template>
 

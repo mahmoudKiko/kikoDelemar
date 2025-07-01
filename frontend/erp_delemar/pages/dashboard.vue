@@ -26,13 +26,6 @@
 
 
 
-    <!-- flex-1    rounded-lg shadow hover:opacity-90 flex justify-center items-center gap-2 -->
-<!--     <button
-      @click="handleLogout"
-      class="mt-4 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
-    >
-      {{ $t("dashboard.logout") }}
-    </button> -->
   </div>
 
   <div v-else-if="loading" class="p-6 text-center">

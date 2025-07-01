@@ -1,23 +1,15 @@
 <template>
-
-  <!-- المحتوى -->
   <div
-    class="inset-0 z-0 min-h-screen flex flex-col bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A]"
+    class="flex flex-col h-screen overflow-hidden bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A]"
     style="
       background: linear-gradient(135deg, #f9fafb 40%, #0f172a 95%);
       clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
     "
   >
-    <!-- <div class="min-h-screen"
-      style="background: linear-gradient(135deg,
-        #0F172A 20%,   
-        #1E3A8A 30%,  
-        #223D6E 60%,  
-        #3B82F6 100% 
-     );"> -->
-    <!-- 🔷 Header -->
+    <!-- ✅ الهيدر -->
+
     <header
-      class="relative grid grid-cols-3 items-center px-2 sm:px-4 md:px-6 py-3 sm:py-2 md:py-1 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white shadow-xl rounded-b-[3rem] sm:rounded-b-3xl select-none overflow-visible"
+      class="shrink-0 z-10 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white shadow-xl rounded-b-[3rem] sm:rounded-b-3xl relative grid grid-cols-3 items-center px-2 sm:px-4 md:px-6 py-3 sm:py-2 md:py-1 select-none overflow-visible"
     >
       <!-- SVG Background -->
       <div class="absolute inset-0 z-0 opacity-10 pointer-events-none">
@@ -43,47 +35,63 @@
           <rect width="100%" height="100%" fill="url(#softDots)" />
         </svg>
       </div>
-      <!-- Left -->
-      <div class="flex items-center gap-1 sm:gap-2 z-10">
+
+      <!-- ✅ القائمة الجانبية (يسار الهيدر مثلاً) -->
+      <div
+        class="flex items-center space-x-2 sm:space-x-3 md:space-x-4 rtl:space-x-reverse z-10"
+      >
+        <!-- رابط لوحة التحكم -->
         <NuxtLink
           v-if="isLoggedIn && !isLoading"
           to="/dashboard"
-          class="text-white/90 hover:text-white font-medium px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-md transition backdrop-blur-sm hover:bg-white/10 text-xs sm:text-sm"
+          class="text-white/90 hover:text-white font-medium px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full transition backdrop-blur-sm hover:bg-white/10 text-xs sm:text-sm whitespace-nowrap"
         >
           {{ t("dashboard.title") }}
         </NuxtLink>
+
+        <!-- رابط اسم المستخدم -->
         <NuxtLink
           v-if="isLoggedIn && !isLoading"
           to="/auth/register"
-          class="text-white/90 hover:text-white font-medium px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-md transition backdrop-blur-sm hover:bg-white/10 text-xs sm:text-sm"
+          class="text-white/90 hover:text-white font-medium px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full transition backdrop-blur-sm hover:bg-white/10 text-xs sm:text-sm whitespace-nowrap"
         >
           {{ user?.username }}
         </NuxtLink>
       </div>
 
-      <!-- Center -->
-      <div class="flex items-center justify-center gap-1 sm:gap-1 z-10">
+      <!-- ✅ Center (الشعار في المنتصف) -->
+      <div
+        class="flex items-center justify-center gap-2 sm:gap-4 z-10 text-white"
+      >
+        <!-- لوجو يسار -->
         <img
           src="/assets/image/delemarLogo.png"
-          alt="Delemar Logo"
+          alt="شعار Delemar"
+          aria-label="شعار Delemar"
           class="h-10 sm:h-12 md:h-14 w-auto object-contain"
         />
+
+        <!-- اسم الشركة -->
         <h1
-          class="text-lg sm:text-2xl md:text-3xl font-black tracking-tight drop-shadow-lg italic"
+          class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight drop-shadow-md italic whitespace-nowrap"
         >
           Delemar
         </h1>
+
+        <!-- لوجو يمين -->
         <img
           src="/assets/image/delemarLogo.png"
-          alt="Delemar Logo"
+          alt="شعار Delemar"
+          aria-label="شعار Delemar"
           class="h-10 sm:h-12 md:h-14 w-auto object-contain"
         />
       </div>
 
-      <!-- Right -->
+      <!-- ✅ Right side (الإشعارات + تسجيل الدخول/الخروج + تغيير اللغة) -->
       <div
-        class="flex items-center justify-end gap-1 sm:gap-2 md:gap-3 z-10 relative"
+        class="flex items-center justify-end gap-1 sm:gap-2 md:gap-3 z-10 relative rtl:space-x-reverse"
       >
+        <!-- 🔔 زر الإشعارات -->
         <div class="relative z-50" ref="dropdownRef">
           <button
             @click="toggleNotificationDropdown"
@@ -103,12 +111,14 @@
                 d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 00-4 0v.341C8.67 6.165 8 7.388 8 8.75v5.408c0 .538-.214 1.055-.595 1.437L6 17h5m4 0v1a3 3 0 11-6 0v-1m6 0H9"
               />
             </svg>
+            <!-- 🔴 نقطة التنبيه -->
             <span
               v-if="hasNewNotification"
               class="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-red-500 animate-ping"
             ></span>
           </button>
 
+          <!-- ⬇️ قائمة الإشعارات -->
           <transition name="fade">
             <div
               v-if="showNotificationDropdown"
@@ -131,64 +141,38 @@
           </transition>
         </div>
 
-        <!-- Auth -->
+        <!-- 🔐 زر الدخول أو الخروج -->
         <NuxtLink
           v-if="!isLoggedIn && !isLoading"
           to="/auth/login"
-          class="cursor-pointer bg-white/10 border border-white/20 text-white font-semibold px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full shadow-md hover:bg-white/20 transition text-[10px] sm:text-sm"
+          class="cursor-pointer bg-white/10 border border-white/20 text-white font-semibold px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full shadow-md hover:bg-white/20 transition text-[10px] sm:text-sm whitespace-nowrap"
         >
           {{ $t("auth.login") }}
         </NuxtLink>
+
         <button
           v-else-if="!isLoading"
           @click="logout"
-          class="cursor-pointer bg-white/10 border border-white/20 text-white font-semibold px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full shadow-md hover:bg-white/20 transition text-[10px] sm:text-sm"
+          class="cursor-pointer bg-white/10 border border-white/20 text-white font-semibold px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full shadow-md hover:bg-white/20 transition text-[10px] sm:text-sm whitespace-nowrap"
         >
           {{ $t("dashboard.logout") }}
         </button>
 
+        <!-- 🌐 زر اللغة -->
         <LanguageSwitcher />
       </div>
     </header>
 
+    <!-- ✅ المحتوى -->
 
-
-
-    
-    <!-- ✅ إشعار التحديث -->
-<!-- <div
-  v-if="showLiveUpdateBanner"
-  class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-green-600 text-white px-4 py-2 rounded shadow"
->
-  🔄 {{ t("notification.new_data_available") }}
-</div>
- -->
-
-
-
-
-<!-- w-[90%] mx-auto -->
-
-
-
-    <!-- 🔽 Main Page -->
-    <main
-      class="flex-1 px-2 sm:px-4 md:px-6 py-4 sm:py-6  mx-auto w-[95%] "
-      
-    >
+    <main class="flex-1 overflow-y-auto px-4 sm:px-6 md:px-8 py-6">
       <NuxtPage />
     </main>
 
     <!-- 🔻 Footer -->
     <footer
-      class="relative grid grid-cols-1 items-center px-2 sm:px-4 md:px-6 
-      py-3 sm:py-2 md:py-1 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white shadow-xl rounded-t-[3rem] sm:rounded-t-3xl select-none w-full overflow-hidden mt-6 sm:mt-10"
+      class="relative grid grid-cols-1 items-center px-2 sm:px-4 md:px-6 py-3 sm:py-2 md:py-1 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white shadow-xl rounded-t-[3rem] sm:rounded-t-3xl select-none w-full overflow-hidden"
     >
-
-
-    <!--      class="relative grid grid-cols-3 items-center px-2 sm:px-4 
-          md:px-6 py-3 sm:py-2 md:py-1 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white shadow-xl rounded-b-[3rem] sm:rounded-b-3xl select-none overflow-visible"
-    > -->
       <!-- SVG Background -->
       <div class="absolute inset-0 z-0 opacity-10 pointer-events-none">
         <svg
@@ -226,6 +210,7 @@
     </footer>
   </div>
 </template>
+
 <script setup>
 import { ref, watch, computed, onMounted, onBeforeUnmount } from "vue";
 import { useRouter } from "vue-router";
@@ -248,8 +233,6 @@ const hasNewNotification = ref(false);
 const notificationMessage = ref("");
 const notificationId = ref(null);
 const dropdownRef = ref(null);
-
-
 
 function toggleNotificationDropdown() {
   showNotificationDropdown.value = !showNotificationDropdown.value;
@@ -311,18 +294,14 @@ async function fetchNotification() {
   }
 }
 
-
-
-
 function handleWsUpdate(event) {
   const { section, type } = event.detail || {};
   if (type === "update") {
     fetchNotification();
-/*     showNotificationDropdown.value = true; // 👈 فتح القائمة تلقائيًا عند وجود إشعار
- */  }
+    /*     showNotificationDropdown.value = true; // 👈 فتح القائمة تلقائيًا عند وجود إشعار
+     */
+  }
 }
-
-
 
 function handleNotificationUpdate() {
   fetchNotification();

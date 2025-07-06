@@ -1,7 +1,7 @@
 <template>
   <button
     @click="toggleLanguage"
-    class="cursor-pointer bg-white/10 border border-white/20 text-white font-semibold px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full shadow-md hover:bg-white/20 transition duration-300 backdrop-blur-md text-[10px] sm:text-sm"
+    class="cursor-pointer bg-white/10 text-black border border-white/30 backdrop-blur-md rounded-full transition font-semibold px-3 py-1 shadow-md text-xs sm:text-sm md:text-base hover:brightness-110"
   >
     {{ currentLocale === "en" ? "العربية" : "English" }}
   </button>

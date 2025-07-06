@@ -1,5 +1,9 @@
-<template >
-
+<template>
+    <div
+    class="h-full flex items-center justify-center px-4"
+  >
+    <div
+      class="w-full " >
   <div class="p-6" v-if="!loading && user">
     <h1 class="text-xl font-bold mb-4">
       {{ $t("dashboard.greeting", { username: user?.username }) }}
@@ -10,22 +14,43 @@
       {{ user?.section || $t("dashboard.section_undefined") }}
     </p>
 
-
+    <!--  from-[#FDE68A] via-[#FCA5A5] to-[#A5B4FC] -->
+    <!--  from-[#FFDEE9] via-[#B5FFFC] to-[#C3B1E1] -->
     <nav>
       <ul class="space-y-2">
         <li v-for="(link, i) in links" :key="i">
           <NuxtLink
             :to="link.url"
-            class=" p-1.5  rounded-[30px] cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white shadow hover:opacity-90 font-semibold  flex justify-center items-center"
+            class="btn 
+            
+
+ 
+     
+
+rounded-full 
+    whitespace-nowrap 
+    transition
+           border border-[#C3B1E1]
+ 
+
+
+
+     hover:from-[#E0F2FE] hover:to-[#E0F2FE]
+
+
+
+            
+         bg-gradient-to-r  from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] text-gray-900 cursor-pointer
+            p-1.5 font-semibold flex justify-center items-center"
           >
+
+
+
             {{ $t(link.label) }}
           </NuxtLink>
         </li>
       </ul>
     </nav>
-
-
-
   </div>
 
   <div v-else-if="loading" class="p-6 text-center">
@@ -35,7 +60,8 @@
   <div v-else class="p-6 text-red-500 text-center">
     <p>{{ $t("dashboard.error_loading") }}</p>
   </div>
-  
+  </div>
+  </div>
 </template>
 
 <script setup>
@@ -49,18 +75,15 @@ const { user, isLoggedIn, setUser, logout } = useAuth();
 const links = ref([]);
 const loading = ref(true);
 const router = useRouter();
-const config = useRuntimeConfig(); 
+const config = useRuntimeConfig();
 const BASE_URL = `${config.public.baseURL}`;
 
 const fetchSidebar = async () => {
   try {
-    const response = await fetch(
-      `${BASE_URL}/pages/dashboard.php`,
-      {
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+    const response = await fetch(`${BASE_URL}/pages/dashboard.php`, {
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+    });
 
     if (!response.ok) {
       throw new Error(t("errors.network_error"));

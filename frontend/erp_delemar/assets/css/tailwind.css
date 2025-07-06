@@ -1,3 +1,31 @@
+/* assets/css/tailwind.css */
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+  .btn {
+    @apply rounded-full 
+    whitespace-nowrap 
+    transition
+    cursor-pointer   
+    text-[#000000]
+           border border-[#C3B1E1]
+  bg-gradient-to-r from-[#1E3A8A] to-[#81D4FA] 
+     hover:from-[#B5FFFC] hover:to-[#C3B1E1]
+     ;
+
+     
+  }
+
+
+
+
+
+
+}
+
+
+
+

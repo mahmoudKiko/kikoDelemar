@@ -1,105 +1,80 @@
 <template>
   <div
-    class="flex flex-col h-screen overflow-hidden bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A]"
+    class="flex flex-col h-screen overflow-hidden bg-gradient-to-r via-[#E0F2FE] text-gray-900"
     style="
-      background: linear-gradient(135deg, #f9fafb 40%, #0f172a 95%);
+      background: linear-gradient(135deg);
       clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
     "
   >
     <!-- ✅ الهيدر -->
 
     <header
-      class="shrink-0 z-10 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white shadow-xl rounded-b-[3rem] sm:rounded-b-3xl relative grid grid-cols-3 items-center px-2 sm:px-4 md:px-6 py-3 sm:py-2 md:py-1 select-none overflow-visible"
+      class="h-[50px] grid grid-cols-3 sm:grid-cols-[auto_1fr_auto] items-center px-4 sm:px-6 md:px-8 bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] text-gray-900 shadow-xl rounded-b-[3rem] sm:rounded-b-3xl select-none overflow-visible z-10 relative"
     >
-      <!-- SVG Background -->
-      <div class="absolute inset-0 z-0 opacity-10 pointer-events-none">
-        <svg
-          width="100%"
-          height="100%"
-          class="w-full h-full"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <pattern
-              id="softDots"
-              x="0"
-              y="0"
-              width="40"
-              height="40"
-              patternUnits="userSpaceOnUse"
-            >
-              <circle cx="10" cy="10" r="2" fill="#60A5FA" />
-              <circle cx="30" cy="30" r="2" fill="#60A5FA" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#softDots)" />
-        </svg>
-      </div>
-
-      <!-- ✅ القائمة الجانبية (يسار الهيدر مثلاً) -->
-      <div
-        class="flex items-center space-x-2 sm:space-x-3 md:space-x-4 rtl:space-x-reverse z-10"
+      <svg
+        class="absolute top-0 left-0 w-full h-full rounded-b-[3rem] z-10 pointer-events-none"
+        viewBox="0 0 200 60"
+        preserveAspectRatio="none"
       >
-        <!-- رابط لوحة التحكم -->
+        <path
+          d="M0,30 C40,60 60,0 100,30 C140,60 160,0 200,30 L200,60 L0,60 Z"
+          fill="#3B82F6"
+        />
+      </svg>
+
+      <!-- ✅ اليسار: روابط المستخدم -->
+      <div class="flex items-center justify-start gap-2 sm:gap-3 md:gap-4 z-10">
         <NuxtLink
           v-if="isLoggedIn && !isLoading"
           to="/dashboard"
-          class="text-white/90 hover:text-white font-medium px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full transition backdrop-blur-sm hover:bg-white/10 text-xs sm:text-sm whitespace-nowrap"
+          class="bg-white/10 text-black border border-white/30 backdrop-blur-md rounded-full transition font-semibold px-3 py-1 shadow-md text-xs sm:text-sm md:text-base hover:brightness-110"
         >
           {{ t("dashboard.title") }}
         </NuxtLink>
 
-        <!-- رابط اسم المستخدم -->
         <NuxtLink
           v-if="isLoggedIn && !isLoading"
           to="/auth/register"
-          class="text-white/90 hover:text-white font-medium px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full transition backdrop-blur-sm hover:bg-white/10 text-xs sm:text-sm whitespace-nowrap"
+          class="bg-white/10 text-black border border-white/30 backdrop-blur-md rounded-full transition font-semibold px-3 py-1 shadow-md text-xs sm:text-sm md:text-base hover:brightness-110"
         >
           {{ user?.username }}
         </NuxtLink>
       </div>
 
-      <!-- ✅ Center (الشعار في المنتصف) -->
+      <!-- ✅ المنتصف: الشعار -->
       <div
-        class="flex items-center justify-center gap-2 sm:gap-4 z-10 text-white"
+        class="flex items-center justify-center gap-2 sm:gap-4 text-white z-10"
       >
-        <!-- لوجو يسار -->
         <img
           src="/assets/image/delemarLogo.png"
-          alt="شعار Delemar"
-          aria-label="شعار Delemar"
-          class="h-10 sm:h-12 md:h-14 w-auto object-contain"
+          alt="Logo"
+          class="h-10 sm:h-12 w-auto object-contain"
         />
-
-        <!-- اسم الشركة -->
         <h1
-          class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight drop-shadow-md italic whitespace-nowrap"
+          class="text-lg sm:text-xl md:text-2xl font-extrabold tracking-tight italic whitespace-nowrap bg-gradient-to-r from-[#0F172A] via-[#283c72] to-[#0F172A] bg-clip-text text-transparent"
         >
           Delemar
         </h1>
-
-        <!-- لوجو يمين -->
         <img
           src="/assets/image/delemarLogo.png"
-          alt="شعار Delemar"
-          aria-label="شعار Delemar"
-          class="h-10 sm:h-12 md:h-14 w-auto object-contain"
+          alt="Logo"
+          class="h-10 sm:h-12 w-auto object-contain"
         />
       </div>
 
-      <!-- ✅ Right side (الإشعارات + تسجيل الدخول/الخروج + تغيير اللغة) -->
+      <!-- ✅ اليمين: الإشعارات + الدخول/الخروج + اللغة -->
       <div
-        class="flex items-center justify-end gap-1 sm:gap-2 md:gap-3 z-10 relative rtl:space-x-reverse"
+        class="flex items-center justify-end gap-2 sm:gap-3 md:gap-4 rtl:space-x-reverse z-10"
       >
-        <!-- 🔔 زر الإشعارات -->
+        <!-- 🔔 إشعارات -->
         <div class="relative z-50" ref="dropdownRef">
           <button
             @click="toggleNotificationDropdown"
-            class="relative focus:outline-none p-1 sm:p-2 rounded-full hover:bg-white/20 transition cursor-pointer"
+            class="relative p-1 sm:p-2 rounded-full hover:bg-white/20 transition cursor-pointer"
             aria-label="Notifications"
           >
             <svg
-              class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-white"
+              class="w-5 h-5 sm:w-6 sm:h-6 text-white"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -111,14 +86,11 @@
                 d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 00-4 0v.341C8.67 6.165 8 7.388 8 8.75v5.408c0 .538-.214 1.055-.595 1.437L6 17h5m4 0v1a3 3 0 11-6 0v-1m6 0H9"
               />
             </svg>
-            <!-- 🔴 نقطة التنبيه -->
             <span
               v-if="hasNewNotification"
               class="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-red-500 animate-ping"
             ></span>
           </button>
-
-          <!-- ⬇️ قائمة الإشعارات -->
           <transition name="fade">
             <div
               v-if="showNotificationDropdown"
@@ -128,11 +100,11 @@
                 locale === 'ar' ? 'left-0' : 'right-0',
               ]"
             >
-              <p class="font-bold text-xs sm:text-sm mb-1 text-[#1E3A8A]">
+              <p class="font-bold text-sm mb-1 text-[#1E3A8A]">
                 {{ t("notification.title") }}
               </p>
               <p
-                class="text-xs sm:text-sm text-[#0EA5E9] hover:underline cursor-pointer"
+                class="text-sm text-[#0EA5E9] hover:underline cursor-pointer"
                 @click="goToNotification"
               >
                 {{ notificationMessage || t("notification.none") }}
@@ -141,11 +113,11 @@
           </transition>
         </div>
 
-        <!-- 🔐 زر الدخول أو الخروج -->
+        <!-- 🔐 الدخول / الخروج -->
         <NuxtLink
           v-if="!isLoggedIn && !isLoading"
           to="/auth/login"
-          class="cursor-pointer bg-white/10 border border-white/20 text-white font-semibold px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full shadow-md hover:bg-white/20 transition text-[10px] sm:text-sm whitespace-nowrap"
+          class="bg-white/10 text-black border border-white/30 backdrop-blur-md rounded-full transition font-semibold px-3 py-1 shadow-md text-xs sm:text-sm md:text-base hover:brightness-110 cursor-pointer"
         >
           {{ $t("auth.login") }}
         </NuxtLink>
@@ -153,12 +125,12 @@
         <button
           v-else-if="!isLoading"
           @click="logout"
-          class="cursor-pointer bg-white/10 border border-white/20 text-white font-semibold px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full shadow-md hover:bg-white/20 transition text-[10px] sm:text-sm whitespace-nowrap"
+          class="bg-white/10 text-black border border-white/30 backdrop-blur-md rounded-full transition font-semibold px-3 py-1 shadow-md text-xs sm:text-sm md:text-base hover:brightness-110 cursor-pointer"
         >
           {{ $t("dashboard.logout") }}
         </button>
 
-        <!-- 🌐 زر اللغة -->
+        <!-- 🌐 اللغة -->
         <LanguageSwitcher />
       </div>
     </header>
@@ -169,43 +141,33 @@
       <NuxtPage />
     </main>
 
-    <!-- 🔻 Footer -->
+    =
+
     <footer
-      class="relative grid grid-cols-1 items-center px-2 sm:px-4 md:px-6 py-3 sm:py-2 md:py-1 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white shadow-xl rounded-t-[3rem] sm:rounded-t-3xl select-none w-full overflow-hidden"
+      class="h-[50px] relative flex items-center justify-center overflow-hidden w-full bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] text-gray-800 shadow-xl rounded-t-[3rem] px-4"
     >
-      <!-- SVG Background -->
-      <div class="absolute inset-0 z-0 opacity-10 pointer-events-none">
+      <!-- موجة SVG أعلى الفوتر -->
+      <div class="absolute top-0 left-0 w-full h-[60px] z-0">
         <svg
-          width="100%"
-          height="100%"
           class="w-full h-full"
-          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 200 60"
+          preserveAspectRatio="none"
         >
-          <defs>
-            <pattern
-              id="softDots"
-              x="0"
-              y="0"
-              width="40"
-              height="40"
-              patternUnits="userSpaceOnUse"
-            >
-              <circle cx="10" cy="10" r="2" fill="#60A5FA" />
-              <circle cx="30" cy="30" r="2" fill="#60A5FA" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#softDots)" />
+          <path
+            d="M0,30 C40,60 60,0 100,30 C140,60 160,0 200,30 L200,60 L0,60 Z"
+            fill="#3B82F6"
+          />
         </svg>
       </div>
-      <div
-        class="relative z-10 max-w-screen-xl mx-auto flex flex-col items-center gap-1"
-      >
-        <p class="text-xs sm:text-sm">
+
+      <!-- محتوى الفوتر -->
+      <div class="relative z-10 text-center">
+        <p class="text-xs sm:text-sm text-[#0F172A]">
           &copy; 2025 Delemar ERP — {{ $t("footer.rights") }}
         </p>
-        <p class="text-[10px] sm:text-xs opacity-70">
+        <!--         <p class="text-[10px] sm:text-xs opacity-70 ">
           {{ $t("footer.powered") }}
-        </p>
+        </p>  -->
       </div>
     </footer>
   </div>
@@ -360,8 +322,8 @@ useHead({
 .fade-leave-to {
   opacity: 0;
 }
-/* * {
-  color: #FFD700 ;
+/** {
+  color: #000000 ;
 } 
 
 

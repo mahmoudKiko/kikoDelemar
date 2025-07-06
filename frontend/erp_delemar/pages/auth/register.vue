@@ -151,7 +151,8 @@ async function createUser() {
   loading.value = true;
   try {
     const res = await fetch(
-      "${BASE_URL}/auth/register.php",
+      
+      `${BASE_URL}/auth/register.php`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

@@ -1,15 +1,15 @@
 {
   "login": {
     "title": "Login",
-    "username": "Username",
+    "username": "User name",
     "password": "Password",
     "show": "Show",
     "hide": "Hide",
     "submit": "Login",
     "loading": "Logging in...",
     "error": {
-      "required": "Username and password are required.",
-      "invalid": "Invalid username or password.",
+      "required": "User name and password are required.",
+      "invalid": "Invalid user name or password.",
       "method": "Request not allowed.",
       "attempts": "Login attempts exceeded. Try again later.",
       "default": "An error occurred during login."
@@ -26,7 +26,7 @@
   "server_connection_failed": "Server connection failed. Check your connection and try again.",
   "create_user": {
     "title": "Create New User",
-    "username": "Username",
+    "username": "User name",
     "password": "Password",
     "role": "Role",
     "section": "Section",
@@ -58,9 +58,9 @@
     "method_not_allowed": "Method not allowed.",
     "unauthorized_create_user": "You are not authorized to create a user.",
     "missing_fields": "Please fill out all required fields.",
-    "invalid_username": "Username must contain only letters and numbers and be 3 to 20 characters long.",
+    "invalid_username": "User name must contain only letters and numbers and be 3 to 20 characters long.",
     "weak_password": "Password must be at least 6 characters long.",
-    "username_exists": "Username already exists.",
+    "username_exists": "User name already exists.",
     "unauthorized_role": "You cannot create a user with this role.",
     "db_connection_failed": "Database connection failed.",
     "incomplete_data": "Incomplete data.",

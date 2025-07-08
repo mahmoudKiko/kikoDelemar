@@ -1,45 +1,105 @@
 <template>
-  <div class="create-user-form">
-    <h1>{{ $t("create_user.title") }}</h1>
+  <div class="h-full flex items-center justify-center px-4">
+    <div
+      class="w-full max-w-2xl bg-[#3B82F6] backdrop-blur-lg border border-white/20 rounded-3xl dark:border-white/10 shadow-xl p-8 space-y-6 dark:bg-white/5 bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]"
+    >
+      <div class="text-center">
+        <h2 class="text-3xl font-bold text-black mb-1 drop-shadow-md">
+          <h1>{{ $t("create_user.title") }}</h1>
+        </h2>
+      </div>
 
-    <div v-if="error" class="error-message">{{ error }}</div>
-    <div v-if="successMessage" class="success-message">
-      {{ successMessage }}
-    </div>
+      <div class="create-user-form">
+        <!--     <h1>{{ $t("create_user.title") }}</h1>
+ -->
+        <div v-if="error" class="error-message">{{ error }}</div>
+        <div v-if="successMessage" class="success-message">
+          {{ successMessage }}
+        </div>
 
-    <form @submit.prevent="createUser">
-      <label>
-        {{ $t("create_user.username") }}:
-        <input v-model.trim="username" type="text" />
-      </label>
+        <form @submit.prevent="createUser">
+          <label>
+            <!--         {{ $t("create_user.username") }}:
+ -->
+            <input
+              v-model.trim="username"
+              type="text"
+              :placeholder="$t('create_user.username')"
+              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
+            />
+          </label>
 
-      <label>
-        {{ $t("create_user.password") }}:
-        <input v-model.trim="password" type="password" />
-      </label>
+          <label>
+            <!--         {{ $t("create_user.password") }}:
+ -->
+            <input
+              v-model.trim="password"
+              type="password"
+              :placeholder="$t('create_user.password')"
+              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
+            />
+          </label>
 
-      <label>
-        {{ $t("create_user.role") }}:
-        <select v-model="role">
-          <option value="" disabled>{{ $t("create_user.select_role") }}</option>
-          <!--  <option v-for="r in filteredRoles" :key="r" :value="r">{{ r }}</option>
+          <label>
+<!--             {{ $t("create_user.role") }}:
+ -->            <select
+              v-model="role"
+              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
+            >
+              <option value="" disabled>
+                {{ $t("create_user.select_role") }}
+              </option>
+              <!--  <option v-for="r in filteredRoles" :key="r" :value="r">{{ r }}</option>
 -->
 
-          <option v-for="r in filteredRoles" :key="r" :value="r">
-            {{ $t(`roles.${r}`) }}
-          </option>
-        </select>
-      </label>
+              <option v-for="r in filteredRoles" :key="r" :value="r">
+                {{ $t("create_user.role") }}:
+                {{ $t(`roles.${r}`) }}
 
-      <label v-if="section">
-        {{ $t("create_user.section") }}:
-        <input type="text" :value="section" disabled />
-      </label>
 
-      <button type="submit" :disabled="loading">
-        {{ loading ? $t("create_user.submitting") : $t("create_user.submit") }}
-      </button>
-    </form>
+                 {{ role === r ? $t("create_user.role") + ': ' : '' }}
+      {{ $t(`roles.${r}`) !== `roles.${r}` ? $t(`roles.${r}`) : r }}
+              </option>
+            </select>
+          </label>
+
+          <label
+            v-if="section"
+            class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
+          >
+            {{ $t("create_user.section") }}:
+
+            {{ $t(`roles.${role}`) }}
+            <!-- 
+            {{
+              loading
+                ? $t("create_user.submitting")
+                : role
+                ? $t(`roles.${role}`) !== `roles.${role}`
+                  ? $t(`roles.${role}`)
+                  : role
+                : $t("create_user.submit")
+            }} -->
+            <!--             <input
+              type="text"
+              :value="section"
+              disabled
+              class="w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#60A5FA] hover:from-[#1D4ED8] hover:via-[#2563EB] hover:to-[#3B82F6] disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed"
+            /> -->
+          </label>
+
+          <button
+            type="submit"
+            :disabled="loading"
+            class="cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#60A5FA] hover:from-[#1D4ED8] hover:via-[#2563EB] hover:to-[#3B82F6] disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed"
+          >
+            {{
+              loading ? $t("create_user.submitting") : $t("create_user.submit")
+            }}
+          </button>
+        </form>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -61,7 +121,7 @@ const error = ref(null);
 const successMessage = ref(null);
 const loading = ref(false);
 
-const config = useRuntimeConfig(); 
+const config = useRuntimeConfig();
 const BASE_URL = `${config.public.baseURL}`;
 
 // ✅ جميع الأدوار
@@ -150,21 +210,17 @@ async function createUser() {
 
   loading.value = true;
   try {
-    const res = await fetch(
-      
-      `${BASE_URL}/auth/register.php`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          username: trimmedUsername,
-          password: trimmedPassword,
-          role: role.value,
-          section: section.value || null,
-        }),
-      }
-    );
+    const res = await fetch(`${BASE_URL}/auth/register.php`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        username: trimmedUsername,
+        password: trimmedPassword,
+        role: role.value,
+        section: section.value || null,
+      }),
+    });
 
     const data = await res.json();
 
@@ -195,13 +251,7 @@ async function createUser() {
 
 <style scoped>
 /* نفس التنسيق */
-.create-user-form {
-  max-width: 400px;
-  margin: auto;
-  padding: 1rem;
-  background-color: #f9f9f9;
-  border-radius: 10px;
-}
+
 h1 {
   font-size: 1.5rem;
   margin-bottom: 1rem;
@@ -216,25 +266,10 @@ select {
   width: 100%;
   padding: 0.5rem;
   margin-top: 0.25rem;
-  border: 1px solid #ccc;
+  border: 1px solid #e0f2fe;
   border-radius: 6px;
 }
-button {
-  width: 100%;
-  padding: 0.6rem;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
-button:hover {
-  background-color: #0056b3;
-}
-button[disabled] {
-  background-color: #999;
-  cursor: not-allowed;
-}
+
 .error-message {
   color: red;
   margin-bottom: 10px;

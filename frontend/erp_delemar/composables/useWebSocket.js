@@ -6,8 +6,9 @@ export function useWebSocket() {
     if (isConnected) return;
     isConnected = true;
 
-    socket = new WebSocket("ws://192.168.2.150:8080"); // استخدم IP السيرفر هنا
-
+    socket = new WebSocket("ws://172.16.7.33:8080"); // استخدم IP السيرفر هنا
+/*     socket = new WebSocket("ws://192.168.100.150:8080"); // استخدم IP السيرفر هنا
+ */
     socket.onopen = () => {
       console.log("✅ WebSocket connected", socket.readyState);
     };

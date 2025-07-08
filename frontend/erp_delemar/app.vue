@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex flex-col h-screen overflow-hidden bg-gradient-to-r via-[#E0F2FE] text-gray-900"
+    class="flex flex-col h-screen overflow-hidden bg-gradient-to-r via-[#93C5FD] text-gray-900"
     style="
       background: linear-gradient(135deg);
       clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
@@ -9,16 +9,44 @@
     <!-- ✅ الهيدر -->
 
     <header
-      class="h-[50px] grid grid-cols-3 sm:grid-cols-[auto_1fr_auto] items-center px-4 sm:px-6 md:px-8 bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] text-gray-900 shadow-xl rounded-b-[3rem] sm:rounded-b-3xl select-none overflow-visible z-10 relative"
+      class="relative overflow-hidden h-[50px] px-4 sm:px-6 md:px-8 grid grid-cols-3 sm:grid-cols-[auto_1fr_auto] items-center bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] text-gray-900 shadow-xl rounded-b-[3rem] sm:rounded-b-3xl select-none z-10"
     >
+      <!-- محتوى الهيدر -->
+
+      <!-- 
+old
       <svg
-        class="absolute top-0 left-0 w-full h-full rounded-b-[3rem] z-10 pointer-events-none "
+        class="absolute top-0 left-0 w-full h-full rounded-b-[3rem] z-10 pointer-events-none"
         viewBox="0 0 200 50"
         preserveAspectRatio="none"
       >
         <path
-          d="M0,40 C40,60 60,10 80,30 C140,60 160,0 200,50 L200,60 L0,60 Z"
+          d="M0,40 C40,60 60,10 75,30 C140,61 160,0 200,50 L200,60 L0,60 Z"
           fill="#3B82F6"
+        />
+      </svg>
+ -->
+
+      <svg
+        class="absolute top-0 left-0 h-full rounded-b-[3rem] z-10 pointer-events-none bottom-0 w-[150%] 
+        animate-wave waveFast animate-wave-fast"
+        viewBox="0 0 200 60"
+        preserveAspectRatio="none"
+      >
+        <!-- ✅ تعريف التدرج اللوني -->
+        <defs>
+          <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#3B82F6" />
+            <stop offset="50%" stop-color="#60A5FA" />
+            <stop offset="100%" stop-color="#3B82F6" />
+          </linearGradient>
+        </defs>
+
+        <!-- ✅ شكل الموجة باستخدام التدرج -->
+        <path
+          d="M0,30 C40,60 60,0 100,30 C140,60 160,0 200,30 L200,60 L0,60 Z"
+
+          fill="url(#waveGradient)"
         />
       </svg>
 
@@ -27,7 +55,7 @@
         <!-- ☰ زر فتح المنيو -->
         <button
           @click="showMenu = true"
-          class="z-20 p-1 rounded-full bg-white/20 text-white hover:bg-white/30 transition"
+          class="z-20 p-1 hover:bg-white/30 transition cursor-pointer bg-white/10 text-black border border-white/30 backdrop-blur-md rounded-full"
           aria-label="Open Menu"
         >
           <svg
@@ -127,7 +155,7 @@
               <NuxtLink
                 v-if="!isLoggedIn && !isLoading"
                 to="/auth/login"
-                class="mt-[20px] bg-white/10 text-black border border-white/30 backdrop-blur-md rounded-full transition font-semibold px-3 py-1 shadow-md text-xs sm:text-sm md:text-base hover:brightness-110 cursor-pointer"
+                class="mt-[50px] bg-white/10 text-black border border-white/30 backdrop-blur-md rounded-full transition font-semibold px-3 py-1 shadow-md text-xs sm:text-sm md:text-base hover:brightness-110 cursor-pointer"
                 @click="showMenu = false"
               >
                 <div class="flex items-center gap-2">
@@ -175,20 +203,18 @@
       </div>
 
       <!-- ✅ المنتصف: الشعار -->
-      <div
-        class="flex items-center justify-center gap-2 sm:gap-4 text-white z-10"
-      >
+      <div class="flex items-center justify-center text-white z-10">
         <img
           src="/assets/image/delemarLogo.png"
           alt="Logo"
           class="h-10 sm:h-12 w-auto object-contain"
         />
         <h1
-          class=" text-lg sm:text-xl md:text-2xl font-extrabold tracking-tight italic whitespace-nowrap bg-gradient-to-r from-[#0F172A] via-[#283c72] to-[#0F172A] bg-clip-text text-transparent"
+          class="text-lg sm:text-xl md:text-2xl font-extrabold tracking-tight italic whitespace-nowrap bg-gradient-to-r from-[#0F172A] via-[#283c72] to-[#0F172A] bg-clip-text text-transparent"
         >
           Delemar
         </h1>
-<!--         <img
+        <!--         <img
           src="/assets/image/delemarLogo.png"
           alt="Logo"
           class="h-10 sm:h-12 w-auto object-contain"
@@ -206,10 +232,9 @@
             class="relative p-1 sm:p-2 rounded-full hover:bg-white/20 transition cursor-pointer"
             aria-label="Notifications"
           >
+            <BellIcon class="w-5 h-5 sm:w-7 sm:h-7 text-black" />
 
-                <BellIcon class="w-5 h-5 sm:w-7 sm:h-7 text-black" />
-
-<!--             <svg
+            <!--             <svg
               class="w-5 h-5 sm:w-6 sm:h-6 text-white"
               fill="none"
               stroke="currentColor"
@@ -277,8 +302,6 @@
       <NuxtPage />
     </main>
 
-    =
-
     <footer
       class="h-[50px] relative flex items-center justify-center overflow-hidden w-full bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] text-gray-800 shadow-xl rounded-t-[3rem] px-4"
     >
@@ -286,7 +309,7 @@
       <div class="absolute top-0 left-0 w-full h-[60px] z-0">
         <svg
           class="w-full h-full"
-          viewBox="0 0 200 50"
+          viewBox="0 0 200 45"
           preserveAspectRatio="none"
         >
           <path
@@ -294,10 +317,6 @@
             fill="#3B82F6"
           />
         </svg>
-
-
-
-        
       </div>
 
       <!-- محتوى الفوتر -->
@@ -479,10 +498,6 @@ useHead({
   opacity: 0;
 }
 
-
-
-
-
 /* تغيير شكل الـ Scroll */
 ::-webkit-scrollbar {
   width: 10px;
@@ -495,7 +510,11 @@ useHead({
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #3b82f6, #60a5fa); /* لون الـ scroll نفسه */
+  background: linear-gradient(
+    180deg,
+    #3b82f6,
+    #60a5fa
+  ); /* لون الـ scroll نفسه */
   border-radius: 10px;
   border: 2px solid #e0f2fe; /* حواف ناعمة */
 }
@@ -504,8 +523,21 @@ useHead({
   background: linear-gradient(180deg, #2563eb, #3b82f6);
 }
 
+@keyframes gradientMove {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
 
-
+.animate-gradient {
+  animation: gradientMove 8s ease infinite;
+}
 
 /** {
   color: #000000 ;
@@ -518,4 +550,34 @@ useHead({
   -webkit-text-fill-color: transparent;
   font-weight: bold;
 } */
+
+/* 
+ @keyframes waveMove {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-25%);
+  }
+}
+.animate-wave {
+  animation: waveMove 10s linear infinite;
+} */
+
+
+
+@keyframes waveFast {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-30%);
+  }
+}
+
+
+
+.animate-wave-fast {
+  animation: waveFast 6s linear infinite;
+}
 </style>

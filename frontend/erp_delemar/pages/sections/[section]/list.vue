@@ -2,18 +2,43 @@
   <div class="p-4">
     <div class="flex flex-wrap gap-4">
       <p
-        class="w-[50%] flex-1 bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 mb-4"
+        class="w-[50%] flex-1 bg-gradient-to-r  ! font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 mb-4
+        
+
+
+
+
+        hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
+
+        
+        !text-black
+        "
       >
         {{ t("record.current_section") }}: {{ t(`sections.${section}`) }}
       </p>
 
       <p
         @click="goToAddRecord"
-        class="w-[50%] cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 mb-4"
-      >
-        <span>➕</span>
+        class="w-[50%] cursor-pointer bg-gradient-to-r  font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 mb-4
+        
+        
+        hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
 
-        {{ t("record.add_record") }}
+        
+        !text-black
+
+
+        "
+      >
+
+
+                                     <div class="flex items-center gap-2">
+                          <PlusIcon     class="w-5 h-5" />
+{{ t("record.add_record") }}                </div>
+
+<!--         <span>➕</span>
+
+        {{ t("record.add_record") }} -->
       </p>
     </div>
     <!--     <h1 class="text-xl font-bold mb-4">
@@ -34,13 +59,30 @@
           <input
             v-model="search"
             :placeholder="t('record.search_placeholder')"
-            class="!placeholder-white bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-medium px-10 py-2 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-300 transition duration-200 w-full sm:w-auto hover:opacity-90"
+            class="!placeholder-black bg-gradient-to-r  font-medium px-10 py-2 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-300 transition duration-200 w-full sm:w-auto hover:opacity-90
+            
+            
+
+            
+        hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
+
+        
+        !text-black
+
+            "
           />
 
           <span
-            class="absolute inset-y-0 ltr:left-3 rtl:right-3 flex items-center text-white text-lg pointer-events-none"
+            class="absolute inset-y-0 ltr:left-3 rtl:right-3 flex items-center text-black text-lg pointer-events-none"
           >
-            🔍
+            
+
+
+            
+                                     <div class="flex items-center gap-2">
+                          <MagnifyingGlassIcon    class="w-5 h-5" />
+                </div>
+
           </span>
         </div>
 
@@ -52,42 +94,64 @@
 
         <select
           v-model="timeFilter"
-          class="flex-1 cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-medium px-4 py-2 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-300 transition duration-200 w-[50%] sm:w-auto hover:opacity-90"
+          class="flex-1 cursor-pointer bg-gradient-to-r font-medium px-4 py-2 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-300 transition duration-200 w-[50%] sm:w-auto hover:opacity-90
+  
+        hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
+
+        
+        !text-black
+          "
         >
-          <option class="!text-white bg-[#0F172A]" value="all">
+          <option class="!text-black bg-[#E0F2FE]" value="all">
             {{ t("filters.all") }}
           </option>
-          <option class="!text-white bg-[#0F172A]" value="day">
+          <option class="!text-black bg-[#E0F2FE]" value="day">
             {{ t("filters.today") }}
           </option>
-          <option class="!text-white bg-[#0F172A]" value="week">
+          <option class="!text-black bg-[#E0F2FE]" value="week">
             {{ t("filters.week") }}
           </option>
-          <option class="!text-white bg-[#0F172A]" value="month">
+          <option class="!text-black bg-[#E0F2FE]" value="month">
             {{ t("filters.month") }}
           </option>
         </select>
         <select
           v-model="status"
-          class="cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-medium px-4 py-2 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-300 transition duration-200 w-[50%] sm:w-auto hover:opacity-90"
+          class="cursor-pointer bg-gradient-to-r  font-medium px-4 py-2 rounded-lg shadow-inner focus:outline-none focus:ring-2 focus:ring-blue-300 transition duration-200 w-[50%] sm:w-auto hover:opacity-90
+          
+      
+        hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
+
+        
+        !text-black
+          
+          "
         >
-          <option class="!text-white bg-[#0F172A]" value="">
+          <option class="!text-black bg-[#E0F2FE]" value="">
             {{ t("filters.all_statuses") }}
           </option>
-          <option class="!text-white bg-[#0F172A]" value="pending">
+          <option class="!text-black bg-[#E0F2FE]" value="pending">
             {{ t("statuses.pending") }}
           </option>
-          <option class="!text-white bg-[#0F172A]" value="completed">
+          <option class="!text-black bg-[#E0F2FE]" value="completed">
             {{ t("statuses.completed") }}
           </option>
-          <option class="!text-white bg-[#0F172A]" value="rejected">
+          <option class="!text-black bg-[#E0F2FE]" value="rejected">
             {{ t("statuses.rejected") }}
           </option>
         </select>
       </div>
 
       <p
-        class="bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90"
+        class="bg-gradient-to-r  font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90
+        
+        
+       
+        hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
+
+        
+        !text-black
+        "
       >
         {{ t("record.total") }}: {{ response?.count || 0 }}
       </p>
@@ -95,17 +159,48 @@
       <div class="flex gap-4 my-4 flex-wrap">
         <button
           @click="deleteSelected"
-          class="flex-1 cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-start items-center gap-2"
+          class="flex-1 cursor-pointer bg-gradient-to-r font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-start items-center gap-2
+          
+     
+        hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
+
+        
+        !text-black
+          
+          "
           :disabled="selectedIds.length === 0"
         >
-          🗑️ {{ t("record.delete_selected") }}
+<!--           🗑️ {{ t("record.delete_selected") }}
+ -->
+
+                            <div class="flex items-center gap-2">
+                          <TrashIcon  class="w-5 h-5" />
+                  <span> {{ t("record.delete_selected") }}
+</span>
+                </div>
         </button>
         <button
           @click="deleteAll"
-          class="flex-1 cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-start items-center gap-2"
+          class="flex-1 cursor-pointer bg-gradient-to-r font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-start items-center gap-2
+          
+          
+      
+        hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
+
+        
+        !text-black
+          
+          "
           :disabled="records.length === 0"
         >
-          🤨 {{ t("record.delete_all") }}
+<!--           🤨 {{ t("record.delete_all") }}
+ -->
+
+                                     <div class="flex items-center gap-2">
+                          <ExclamationTriangleIcon   class="w-5 h-5" />
+                  <span>{{ t("record.delete_all") }}</span>
+                </div>
+
         </button>
       </div>
 
@@ -114,14 +209,28 @@
 
       <!-- Table -->
       <div
-        class="overflow-x-auto rounded-lg shadow-md border border-gray-200 dark:border-gray-700"
+        class="overflow-x-auto rounded-lg shadow-md border border-gray-200 dark:border-gray-700
+        
+        
+        
+        "
       >
         <table
           v-if="!loading && !error && records.length"
-          class="min-w-full text-sm text-left rtl:text-right text-gray-700 dark:text-gray-200"
+          class="min-w-full text-sm text-left rtl:text-right text-gray-700 dark:text-gray-200
+          
+          
+          "
         >
           <thead
-            class="bg-gray-100 dark:bg-gray-800 text-xs uppercase text-gray-600 dark:text-gray-400"
+            class="bg-gray-100 dark:bg-gray-800 text-xs uppercase  dark:text-gray-400
+            
+            
+bg-gradient-to-r 
+from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]           
+           
+           !text-black
+            "
           >
             <tr>
               <!--      <th class="px-4 py-3">
@@ -149,7 +258,19 @@
             <tr
               v-for="(rec, index) in records"
               :key="rec.id"
-              class="cursor-pointer border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+              class="cursor-pointer border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition
+              
+
+bg-gradient-to-r 
+
+              
+              
+        hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
+
+        
+        !text-black
+              
+              "
               @click="viewRecord(rec.id)"
             >
               <td class="px-4 py-2">
@@ -237,18 +358,35 @@
               <td class="px-4 py-2 whitespace-nowrap">
                 <button
                   v-if="originalRecords[index]?.can_edit"
-                  class="text-blue-500 hover:underline font-medium me-2"
+                  class="text-blue-500 hover:underline font-medium me-2 "
                   @click.stop="editRecord(rec.id)"
                 >
-                  ✏️ {{ t("common.edit") }}
-                </button>
+
+
+                                <div class="flex items-center gap-2">
+                          <PencilSquareIcon class="w-5 h-5" />
+                  <span>{{ t("common.edit") }}</span>
+                </div>
+
+
+
+<!--                   ✏️ 
+ -->                </button>
                 <button
                   v-if="originalRecords[index]?.can_delete"
                   class="text-red-500 hover:underline font-medium"
                   @click.stop="handleDelete(section, rec.id)"
                 >
-                  🗑️ {{ t("common.delete") }}
-                </button>
+
+
+
+                                <div class="flex items-center gap-2">
+                          <TrashIcon  class="w-5 h-5" />
+                  <span>{{ t("common.delete") }}</span>
+                </div>
+
+<!--                   🗑️ {{ t("common.delete") }}
+ -->                </button>
               </td>
             </tr>
           </tbody>
@@ -265,7 +403,26 @@
       >
         <button
           @click="visibleCount = response?.records?.length"
-          class="cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90"
+          class="cursor-pointer bg-gradient-to-r   font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90
+          
+          
+          
+          
+          
+          
+          
+          
+
+        hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
+
+        
+        !text-black          
+          
+          
+          
+          
+          
+          "
         >
           {{ t("common.show_all") }}
         </button>
@@ -279,6 +436,9 @@ import { useAuth } from "@/composables/useAuth";
 import { useDeleteRecord } from "~/composables/useDeleteRecord";
 import { useI18n } from "vue-i18n";
 import { useWebSocket } from "@/composables/useWebSocket";
+
+import {  PencilSquareIcon,TrashIcon,ExclamationTriangleIcon,MagnifyingGlassIcon ,PlusIcon  } from '@heroicons/vue/24/outline'
+
 
 const { send } = useWebSocket();
 const { t, locale } = useI18n();

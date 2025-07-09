@@ -1,135 +1,171 @@
 <template>
-  <div
+  <!--   <div
     class="print-container w-[70%] mx-auto bg-white shadow rounded space-y-6 p-6"
+  >-->
+
+  <div
+    class="print-container flex items-center justify-center px-4 mx-auto rounded space-y-6 p-6"
   >
-    <!-- العنوان -->
-<!--     <h1 class="no-print text-2xl font-bold mb-4 text-center">
-      {{ t("record.details") }}
-    </h1> -->
-    <!-- زر التعديل -->
+    <div
+      class="w-full max-w-2xl bg-[#3B82F6] backdrop-blur-lg border border-white/20 rounded-3xl dark:border-white/10 shadow-xl p-8 space-y-6 dark:bg-white/5 bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]"
+    >
+      <div v-if="loading">{{ t("common.loading") }}</div>
+      <div v-else-if="error" class="text-red-600">{{ error }}</div>
 
+      <div v-else-if="record" class="space-y-4">
+        <!-- ✅ صورة الغلاف -->
 
-
-    <div v-if="loading">{{ t("common.loading") }}</div>
-    <div v-else-if="error" class="text-red-600">{{ error }}</div>
-
-    <div v-else-if="record" class="space-y-4">
-      <!-- ✅ صورة الغلاف -->
-      <!--        طباعه الصوره <div v-if="record.image_url" class="print-image overflow-hidden rounded-lg shadow">
- -->
-      <div
-        v-if="record.image_url"
-        class="no-print overflow-hidden rounded-lg shadow"
-      >
-        <a
-          :href="getDownloadUrl('images', record.image_url)"
-          target="_blank"
-          rel="noopener noreferrer"
+        <div
+          v-if="record.image_url"
+          class="no-print overflow-hidden rounded-lg shadow"
         >
-          <img
-            :src="getDownloadUrl('images', record.image_url)"
-            alt="Image"
-            class="w-full h-64 object-cover cursor-pointer transition-transform hover:scale-105"
-          />
-        </a>
+          <a
+            :href="getDownloadUrl('images', record.image_url)"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img
+              :src="getDownloadUrl('images', record.image_url)"
+              alt="Image"
+              class="w-full h-64 object-cover cursor-pointer transition-transform hover:scale-105"
+            />
+          </a>
+        </div>
+
+        <!-- ✅ روابط الملفات -->
+        <!-- ✅ روابط الملفات -->
+        <div
+          class="no-print grid grid-cols-2 sm:grid-cols-2 gap-4"
+          v-if="record.excel_url || record.pdf_url"
+        >
+          <!-- Excel -->
+          <a
+            v-if="record.excel_url"
+            :href="getDownloadUrl('excel', record.excel_url)"
+            target="_blank"
+            class="flex items-center justify-center gap-2 cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#60A5FA] hover:from-[#1D4ED8] hover:via-[#2563EB] hover:to-[#3B82F6] disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed"
+          >
+<!--             📊 
+ -->            
+              <DocumentArrowDownIcon class="w-5 h-5" />
+
+            {{ t("file.excel") }}
+          </a>
+
+          <!-- PDF -->
+          <a
+            v-if="record.pdf_url"
+            :href="getDownloadUrl('pdf', record.pdf_url)"
+            target="_blank"
+            class="flex items-center justify-center gap-2 cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#60A5FA] hover:from-[#1D4ED8] hover:via-[#2563EB] hover:to-[#3B82F6] disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed"
+          >
+<!--             📄
+ -->            
+              <DocumentTextIcon class="w-5 h-5" />
+
+            {{ t("file.pdf") }}
+          </a>
+        </div>
+
+        <!-- ✅ التفاصيل بدون الحقول المستثناة -->
+        <div
+          v-for="[key, value] in filteredEntries"
+          :key="key"
+          class="border border-gray-200 rounded-lg p-4 shadow-sm"
+        >
+          <p class="font-semibold text-gray-600 mb-2">
+            {{ t(`headers.${key}`, key) }}
+          </p>
+
+          <!-- الحالة -->
+          <template v-if="key === 'status'">
+            {{ t(`statuses.${value}`, value) }}
+          </template>
+
+          <!-- الأقسام -->
+          <template v-else-if="key === 'section' || key === 'target_section'">
+            {{ t(`sections.${value}`, value) }}
+          </template>
+
+          <!-- المستخدمون -->
+          <template v-else-if="key === 'created_by'"> 👤 {{ value }} </template>
+          <template v-else-if="key === 'updated_by'"> 🛠️ {{ value }} </template>
+
+          <!-- باقي النصوص -->
+          <template v-else>
+            {{ sanitize(value) }}
+          </template>
+        </div>
       </div>
 
-      <!-- ✅ روابط الملفات -->
-      <!-- ✅ روابط الملفات -->
-      <div
-        class="no-print grid grid-cols-2 sm:grid-cols-2 gap-4"
-        
-        v-if="record.excel_url || record.pdf_url"
-      >
-        <!-- Excel -->
-        <a
-          v-if="record.excel_url"
-          :href="getDownloadUrl('excel', record.excel_url)"
-          target="_blank"
-          class="block w-full cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:opacity-90 transition-all flex items-center justify-center gap-2"
+      <!-- ✅ الأزرار -->
+      <div class="no-print flex justify-between mt-6 pt-6 border-t gap-4">
+        <button
+          @click="goBack"
+          class="gap-2 flex-1 flex items-center justify-center cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#60A5FA] hover:from-[#1D4ED8] hover:via-[#2563EB] hover:to-[#3B82F6] disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed"
         >
-          📊 {{ t("file.excel") }}
-        </a>
+          <!-- أيقونة SVG -->
+ <!--          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15 19l-7-7 7-7"
+            />
+          </svg> -->
 
-        <!-- PDF -->
-        <a
-          v-if="record.pdf_url"
-          :href="getDownloadUrl('pdf', record.pdf_url)"
-          target="_blank"
-          class="block w-full cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:opacity-90 transition-all flex items-center justify-center gap-2"
+          <!-- 🔙 --> 
+           
+            <ArrowLeftIcon class="w-5 h-5" />
+
+          
+          {{ t("common.back") }}
+
+
+
+
+          
+        </button>
+        <button
+          @click="printPage"
+          class="flex-1 flex justify-center items-center gap-2 cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#60A5FA] hover:from-[#1D4ED8] hover:via-[#2563EB] hover:to-[#3B82F6] disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed"
         >
-          📄 {{ t("file.pdf") }}
-        </a>
-      </div>
+<!--           🖨️ 
+ -->          
+            <PrinterIcon class="w-5 h-5" />
 
-      <!-- ✅ التفاصيل بدون الحقول المستثناة -->
-      <div
-        v-for="[key, value] in filteredEntries"
-        :key="key"
-        class="border border-gray-200 rounded-lg p-4 shadow-sm"
+          {{ t("common.print") }}
+        </button>
+      </div>
+      <NuxtLink
+        :to="`/edittwo/${section}/${id}`"
+        class="gap-2 flex items-center justify-center gap-2 cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#60A5FA] hover:from-[#1D4ED8] hover:via-[#2563EB] hover:to-[#3B82F6] disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed"
       >
-        <p class="font-semibold text-gray-600 mb-2">
-          {{ t(`headers.${key}`, key) }}
-        </p>
+<!--         ✏️
+ -->        
+          <PencilSquareIcon class="w-5 h-5" />
 
-        <!-- الحالة -->
-        <template v-if="key === 'status'">
-          {{ t(`statuses.${value}`, value) }}
-        </template>
-
-        <!-- الأقسام -->
-        <template v-else-if="key === 'section' || key === 'target_section'">
-          {{ t(`sections.${value}`, value) }}
-        </template>
-
-        <!-- المستخدمون -->
-        <template v-else-if="key === 'created_by'">
-          👤 {{ value }}
-        </template>
-        <template v-else-if="key === 'updated_by'">
-          🛠️ {{ value }}
-        </template>
-
-        <!-- باقي النصوص -->
-        <template v-else>
-          {{ sanitize(value) }}
-        </template>
-      </div>
+        {{ t("common.edit") }}
+      </NuxtLink>
     </div>
-
-    <!-- ✅ الأزرار -->
-    <div class="no-print flex justify-between mt-6 pt-6 border-t gap-4">
-      <button
-        @click="goBack"
-        class="flex-1 cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-center items-center gap-2"
-      >
-   <!-- أيقونة SVG -->
-    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-    </svg>
-
-        🔙 {{ t("common.back") }}
-      </button>
-      <button
-        @click="printPage"
-        class="flex-1 cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] !text-white font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-center items-center gap-2"
-      >
-        🖨️ {{ t("common.print") }}
-      </button>
-    </div>
-    <NuxtLink
-  :to="`/edittwo/${section}/${id}`"
- class="block w-full cursor-pointer bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#0F172A] text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:opacity-90 transition-all flex items-center justify-center gap-2"
->
-  ✏️ {{ t("common.edit") }}
-</NuxtLink>
   </div>
+  <!--   </div>
+ -->
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
+
+import { ArrowLeftIcon, PencilSquareIcon, PrinterIcon, DocumentArrowDownIcon, DocumentTextIcon } from '@heroicons/vue/24/outline'
+
 
 const route = useRoute();
 const { t } = useI18n();

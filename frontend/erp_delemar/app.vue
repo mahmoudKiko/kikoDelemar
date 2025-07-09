@@ -9,7 +9,7 @@
     <!-- ✅ الهيدر -->
 
     <header
-      class="relative overflow-hidden h-[50px] px-4 sm:px-6 md:px-8 grid grid-cols-3 sm:grid-cols-[auto_1fr_auto] items-center bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] text-gray-900 shadow-xl rounded-b-[3rem] sm:rounded-b-3xl select-none z-10"
+      class="relative overflow-visible h-[50px] px-4 sm:px-6 md:px-8 grid grid-cols-3 sm:grid-cols-[auto_1fr_auto] items-center bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] text-gray-900 shadow-xl rounded-b-[3rem] sm:rounded-b-3xl select-none z-10"
     >
       <!-- محتوى الهيدر -->
 
@@ -27,6 +27,7 @@ old
       </svg>
  -->
 
+   <div class="absolute top-0 left-0 w-full h-full overflow-hidden rounded-b-[3rem] pointer-events-none z-0">
       <svg
         class="absolute top-0 left-0 h-full rounded-b-[3rem] z-10 pointer-events-none bottom-0 w-[150%] 
         animate-wave waveFast animate-wave-fast"
@@ -49,7 +50,7 @@ old
           fill="url(#waveGradient)"
         />
       </svg>
-
+</div>
       <!-- ✅ اليسار: روابط المستخدم -->
       <div class="flex items-center justify-start gap-2 sm:gap-3 md:gap-4 z-10">
         <!-- ☰ زر فتح المنيو -->
@@ -306,7 +307,7 @@ old
       class="h-[50px] relative flex items-center justify-center overflow-hidden w-full bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] text-gray-800 shadow-xl rounded-t-[3rem] px-4"
     >
       <!-- موجة SVG أعلى الفوتر -->
-      <div class="absolute top-0 left-0 w-full h-[60px] z-0">
+       <div class="absolute top-0 left-0 w-full h-[60px] z-0">
         <svg
           class="w-full h-full"
           viewBox="0 0 200 45"
@@ -317,8 +318,29 @@ old
             fill="#3B82F6"
           />
         </svg>
-      </div>
+      </div> 
 
+<!--             <svg
+        class="absolute top-0 left-0 h-full rounded-b-[3rem] z-10 pointer-events-none bottom-0 w-[150%] 
+        animate-wave waveFast animate-wave-fast"
+        viewBox="0 0 200 60"
+        preserveAspectRatio="none"
+      >
+=        <defs>
+          <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#3B82F6" />
+            <stop offset="50%" stop-color="#60A5FA" />
+            <stop offset="100%" stop-color="#3B82F6" />
+          </linearGradient>
+        </defs>
+
+        <path
+          d="M0,30 C40,60 60,0 100,30 C140,60 160,0 200,30 L200,60 L0,60 Z"
+
+          fill="url(#waveGradient)"
+        />
+      </svg>
+ -->
       <!-- محتوى الفوتر -->
       <div class="relative z-10 text-center">
         <p class="text-xs sm:text-sm text-[#0F172A]">
@@ -347,7 +369,6 @@ import {
   DocumentTextIcon,
   LockClosedIcon,
   BellIcon,
-  GlobeAltIcon,
   ArrowLeftOnRectangleIcon,
 } from "@heroicons/vue/24/outline";
 

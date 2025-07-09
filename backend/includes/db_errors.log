@@ -9,3 +9,23 @@
 [08-Jul-2025 14:22:44 Europe/Berlin] PHP Warning:  fsockopen(): Unable to connect to localhost:8080 (A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond) in D:\xammp\htdocs\delemar2\backend\includes\websocket.php on line 5
 [08-Jul-2025 14:36:53 Europe/Berlin] PHP Warning:  fsockopen(): Unable to connect to localhost:8080 (A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond) in D:\xammp\htdocs\delemar2\backend\includes\websocket.php on line 5
 [08-Jul-2025 14:37:35 Europe/Berlin] PHP Warning:  fsockopen(): Unable to connect to localhost:8080 (A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond) in D:\xammp\htdocs\delemar2\backend\includes\websocket.php on line 5
+[09-Jul-2025 12:58:54 Europe/Berlin] PHP Fatal error:  Uncaught Error: Call to undefined function getCurrentUser() in D:\xammp\htdocs\delemar2\backend\pages\get.php:20
+Stack trace:
+#0 {main}
+  thrown in D:\xammp\htdocs\delemar2\backend\pages\get.php on line 20
+[09-Jul-2025 12:59:01 Europe/Berlin] PHP Fatal error:  Uncaught Error: Call to undefined function getCurrentUser() in D:\xammp\htdocs\delemar2\backend\pages\get.php:20
+Stack trace:
+#0 {main}
+  thrown in D:\xammp\htdocs\delemar2\backend\pages\get.php on line 20
+[09-Jul-2025 12:59:04 Europe/Berlin] PHP Fatal error:  Uncaught Error: Call to undefined function getCurrentUser() in D:\xammp\htdocs\delemar2\backend\pages\get.php:20
+Stack trace:
+#0 {main}
+  thrown in D:\xammp\htdocs\delemar2\backend\pages\get.php on line 20
+[09-Jul-2025 13:01:33 Europe/Berlin] PHP Fatal error:  Uncaught Error: Call to undefined function getCurrentUser() in D:\xammp\htdocs\delemar2\backend\pages\get.php:20
+Stack trace:
+#0 {main}
+  thrown in D:\xammp\htdocs\delemar2\backend\pages\get.php on line 20
+[09-Jul-2025 13:01:37 Europe/Berlin] PHP Fatal error:  Uncaught Error: Call to undefined function getCurrentUser() in D:\xammp\htdocs\delemar2\backend\pages\get.php:20
+Stack trace:
+#0 {main}
+  thrown in D:\xammp\htdocs\delemar2\backend\pages\get.php on line 20

@@ -14,6 +14,20 @@ if (!$section || !$id) {
     exit;
 }
 
+
+/* $stmt = $pdo->prepare("
+    SELECT r.*, 
+           u_create.username AS created_by,
+           u_update.username AS updated_by
+    FROM records r
+    LEFT JOIN users u_create ON r.created_by = u_create.id
+    LEFT JOIN users u_update ON r.updated_by = u_update.id
+    WHERE r.id = ?
+      AND (r.section = ? OR r.target_section = ?)
+");
+$stmt->execute([$id, $section, $section]);
+ */
+
 try {
     // ✅ جلب السجل مع أسماء منشئه ومعدله
     $stmt = $pdo->prepare("
@@ -23,9 +37,10 @@ try {
         FROM records r
         LEFT JOIN users u_create ON r.created_by = u_create.id
         LEFT JOIN users u_update ON r.updated_by = u_update.id
-        WHERE r.id = ? AND r.section = ?
+        WHERE r.id = ? AND (r.section = ? OR r.target_section = ?)
     ");
-    $stmt->execute([$id, $section]);
+    $stmt->execute([$id, $section, $section]);
+
     $record = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$record) {

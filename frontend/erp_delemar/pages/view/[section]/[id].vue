@@ -136,7 +136,7 @@
         </div>
 
         <!-- ✅ الأزرار -->
-        <div class="no-print flex justify-between mt-6 pt-6 border-t gap-4">
+        <div class="no-print flex justify-between mt-6 pt-6  gap-4">
           <button
             @click="goBack"
             class="gap-2 flex-1 flex items-center justify-center cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r  disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed

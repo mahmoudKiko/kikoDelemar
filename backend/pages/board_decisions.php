@@ -1,7 +1,7 @@
 <?php
 // السماح للوصول من دومين الـ frontend مع السماح بالكوكيز
-/* header("Access-Control-Allow-Origin: http://192.168.100.150:3000");  // غيّر حسب دومين فرونتك
- */header("Access-Control-Allow-Origin: http://172.16.7.33:3000");  // غيّر حسب دومين فرونتك
+ header("Access-Control-Allow-Origin: http://192.168.100.150:3000");  // غيّر حسب دومين فرونتك
+// header("Access-Control-Allow-Origin: http://172.16.7.33:3000");  // غيّر حسب دومين فرونتك
 header("Access-Control-Allow-Credentials: true");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");

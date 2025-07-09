@@ -260,7 +260,8 @@ from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
             <tr
               v-for="(rec, index) in records"
               :key="rec.id"
-              class="cursor-pointer border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition
+              class="cursor-pointer border-b border-gray-200 dark:border-gray-700
+               hover:bg-gray-100 dark:hover:bg-gray-800 transition
               
 
 bg-gradient-to-r 

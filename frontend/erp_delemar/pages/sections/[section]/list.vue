@@ -7,6 +7,8 @@
 
 
 
+        
+
 
         hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
 
@@ -158,7 +160,7 @@
 
       <div class="flex gap-4 my-4 flex-wrap">
         <button
-          @click="deleteSelected"
+@click="askDelete('selected')"
           class="flex-1 cursor-pointer bg-gradient-to-r font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-start items-center gap-2
           
      
@@ -180,7 +182,7 @@
                 </div>
         </button>
         <button
-          @click="deleteAll"
+@click="askDelete('all')"
           class="flex-1 cursor-pointer bg-gradient-to-r font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 flex justify-start items-center gap-2
           
           
@@ -429,6 +431,50 @@ bg-gradient-to-r
       </div>
     </div>
   </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ✅ Modal تأكيد الحذف -->
+<transition name="fade">
+  <div v-if="showConfirm" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-md text-center">
+      <h2 class="text-lg font-bold mb-4 text-red-600">
+        {{ confirmTitle }}
+      </h2>
+      <p class="mb-6 text-gray-700">
+        {{ confirmMessage }}
+      </p>
+      <div class="flex justify-center gap-4">
+        <button
+          @click="showConfirm = false"
+          class="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
+        >
+          {{ t("common.cancel") }}
+        </button>
+        <button
+          @click="confirmDelete"
+          class="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600"
+        >
+          {{ t("common.confirm") }}
+        </button>
+      </div>
+    </div>
+  </div>
+</transition>
+
+
+
+
 </template><script setup>
 import { useRoute, useRouter } from "vue-router";
 import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
@@ -470,6 +516,42 @@ const getDownloadUrl = (type, value) =>
 const sanitize = (value) => typeof value === "string"
   ? value.replace(/</g, "&lt;").replace(/>/g, "&gt;")
   : value;
+
+
+
+
+
+
+
+  // ✅ Modal الحذف
+const showConfirm = ref(false);
+const confirmTitle = ref("");
+const confirmMessage = ref("");
+const confirmAction = ref(() => {});
+
+// ✅ استدعاء Modal مع نوع العملية
+function askDelete(type) {
+  if (type === "selected") {
+    confirmTitle.value = t("record.confirm_title");
+    confirmMessage.value = t("record.confirm_delete_selected");
+    confirmAction.value = deleteSelectedNow;
+  } else if (type === "all") {
+    confirmTitle.value = t("record.confirm_title");
+    confirmMessage.value = t("record.confirm_delete_all");
+    confirmAction.value = deleteAllNow;
+  }
+  showConfirm.value = true;
+}
+
+function confirmDelete() {
+  showConfirm.value = false;
+  confirmAction.value();
+}
+
+
+
+
+
 
 // تنسيق التاريخ حسب اللغة
 function formatDate(value) {
@@ -548,7 +630,7 @@ async function handleDelete(sectionParam, id) {
 }
 
 // حذف المحدد
-async function deleteSelected() {
+/* async function deleteSelected() {
   if (!confirm(t("record.confirm_delete_selected"))) return;
   const result = await deleteRecords(section.value, selectedIds.value);
   if (result.success) {
@@ -562,10 +644,10 @@ async function deleteSelected() {
   } else {
     alert(result.message);
   }
-}
+} */
 
 // حذف الكل حسب الفلاتر
-async function deleteAll() {
+/* async function deleteAll() {
   if (!confirm(t("record.confirm_delete_all"))) return;
   const result = await deleteAllRecords(section.value, {
     search: search.value,
@@ -581,7 +663,57 @@ async function deleteAll() {
   } else {
     alert(result.message || t("errors.delete_all_failed"));
   }
+} */
+
+
+
+// حذف المحدد
+async function deleteSelectedNow() {
+  const result = await deleteRecords(section.value, selectedIds.value);
+  if (result.success) {
+    response.value.records = response.value.records.filter(
+      (r) => !selectedIds.value.includes(r.id)
+    );
+    selectedIds.value = [];
+    selectAll.value = false;
+    sendUpdate();
+  } else {
+    alert(result.message);
+  }
 }
+
+// حذف الكل
+async function deleteAllNow() {
+  const result = await deleteAllRecords(section.value, {
+    search: search.value,
+    time_filter: timeFilter.value,
+    status: status.value,
+  });
+  if (result.success) {
+    response.value.records = [];
+    selectedIds.value = [];
+    selectAll.value = false;
+    sendUpdate();
+  } else {
+    alert(result.message || t("errors.delete_all_failed"));
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // استلام التحديث من WebSocket
 function handleWsUpdate(e) {

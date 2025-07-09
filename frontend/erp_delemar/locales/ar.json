@@ -127,7 +127,8 @@
     "confirm_delete_selected": "هل تريد حذف السجلات المحددة؟",
     "confirm_delete_all": "⚠️ هل أنت متأكد أنك تريد حذف جميع السجلات؟",
     "search_placeholder": "بحث...",
-    "add_success": "تمت إضافة السجل بنجاح."
+    "add_success": "تمت إضافة السجل بنجاح.",
+    "confirm_title": "تأكيد الحذف"
   },
   "auth": {
     "please_login": "يرجى تسجيل الدخول",
@@ -141,7 +142,9 @@
     "actions": "تحكم",
     "show_all": "عرض الكل",
     "back": "رجوع",
-    "print": "طباعة"
+    "print": "طباعة",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد"
   },
   "filters": {
     "all": "الكل",

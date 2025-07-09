@@ -128,7 +128,8 @@
     "confirm_delete_selected": "Do you want to delete the selected records?",
     "confirm_delete_all": "⚠️ Are you sure you want to delete all records?",
     "search_placeholder": "Search...",
-    "add_success": "Record added successfully."
+    "add_success": "Record added successfully.",
+    "confirm_title": "Delete Confirmation"
   },
   "auth": {
     "please_login": "Please log in",
@@ -142,7 +143,9 @@
     "actions": "Actions",
     "show_all": "Show all",
     "back": "back",
-    "print": "print"
+    "print": "print",
+    "cancel": "cancel",
+    "confirm": "confirm"
   },
   "filters": {
     "all": "All",

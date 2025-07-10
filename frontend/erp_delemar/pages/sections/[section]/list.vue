@@ -375,13 +375,28 @@ bg-gradient-to-r
 
 <!--                   ✏️ 
  -->                </button>
-                <button
+
+
+
+       <!--          <button
                   v-if="originalRecords[index]?.can_delete"
                   class="text-red-500 hover:underline font-medium"
                   @click.stop="handleDelete(section, rec.id)"
                 >
+ -->
 
 
+<button
+  v-if="originalRecords[index]?.can_delete"
+  class="text-red-500 hover:underline font-medium"
+  @click.stop="askDelete('one', rec.id)"
+>
+
+
+
+
+
+                
 
                                 <div class="flex items-center gap-2">
                           <TrashIcon  class="w-5 h-5" />
@@ -531,7 +546,7 @@ const confirmMessage = ref("");
 const confirmAction = ref(() => {});
 
 // ✅ استدعاء Modal مع نوع العملية
-function askDelete(type) {
+/* function askDelete(type) {
   if (type === "selected") {
     confirmTitle.value = t("record.confirm_title");
     confirmMessage.value = t("record.confirm_delete_selected");
@@ -542,12 +557,43 @@ function askDelete(type) {
     confirmAction.value = deleteAllNow;
   }
   showConfirm.value = true;
+} */
+
+
+
+function askDelete(type, id = null) {
+  if (type === "selected") {
+    confirmTitle.value = t("record.confirm_title");
+    confirmMessage.value = t("record.confirm_delete_selected");
+    confirmAction.value = deleteSelectedNow;
+  } else if (type === "all") {
+    confirmTitle.value = t("record.confirm_title");
+    confirmMessage.value = t("record.confirm_delete_all");
+    confirmAction.value = deleteAllNow;
+  } else if (type === "one" && id) {
+    confirmTitle.value = t("record.confirm_title");
+    confirmMessage.value = t("record.confirm_delete_one");
+    confirmAction.value = () => deleteOneNow(section.value, id);
+  }
+  showConfirm.value = true;
 }
+
+
 
 function confirmDelete() {
   showConfirm.value = false;
   confirmAction.value();
 }
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -617,7 +663,7 @@ async function fetchRecords() {
 }
 
 // حذف سجل واحد
-async function handleDelete(sectionParam, id) {
+/* async function handleDelete(sectionParam, id) {
   if (!confirm(t("record.confirm_delete_one"))) return;
   const result = await deleteRecord(sectionParam, id);
   if (result.success) {
@@ -628,7 +674,24 @@ async function handleDelete(sectionParam, id) {
   } else {
     alert(result.message);
   }
+} */
+
+
+// حذف سجل واحد
+async function deleteOneNow(sectionParam, id) {
+  const result = await deleteRecord(sectionParam, id);
+  if (result.success) {
+/*     alert(t("record.deleted_success"));
+        showSuccess(t("record.deleted_success")); */
+
+    response.value.records = response.value.records.filter((r) => r.id !== id);
+    selectedIds.value = selectedIds.value.filter((x) => x !== id);
+    sendUpdate();
+  } else {
+    alert(result.message);
+  }
 }
+
 
 // حذف المحدد
 /* async function deleteSelected() {

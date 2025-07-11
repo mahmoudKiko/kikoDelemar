@@ -1,6 +1,6 @@
 <?php
 // السماح للوصول من دومين الـ frontend مع السماح بالكوكيز
- header("Access-Control-Allow-Origin: http://192.168.2.150:3000");  // غيّر حسب دومين فرونتك
+ header("Access-Control-Allow-Origin: http://192.168.100.150:3000");  // غيّر حسب دومين فرونتك
 // header("Access-Control-Allow-Origin: http://172.16.7.33:3000");  // غيّر حسب دومين فرونتك
 header("Access-Control-Allow-Credentials: true");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
@@ -23,6 +23,10 @@ $isAdmin = isset($_SESSION['user']) && $_SESSION['user']['role'] === 'admin';
 
 if ($method === 'GET') {
     try {
+
+        // حذف الإشعارات الأقدم من يوم
+$pdo->prepare("DELETE FROM global_notifications WHERE created_at < NOW() - INTERVAL 1 DAY")->execute();
+
         $stmt = $pdo->prepare("SELECT * FROM board_decisions ORDER BY created_at DESC");
         $stmt->execute();
         $decisions = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -77,6 +81,9 @@ if ($method === 'POST') {
     }
     exit;
 }
+
+
+
 
 if ($method === 'DELETE') {
     if (!$isAdmin) {

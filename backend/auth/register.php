@@ -33,7 +33,26 @@ $currentSection = $_SESSION['user']['section'] ?? null;
 
 // ✅ استقبال البيانات
 $data = json_decode(file_get_contents("php://input"), true);
-$username = trim($data['username'] ?? '');
+
+// ✅ التحقق من اسم المستخدم الخام
+$rawUsername = trim($data['username'] ?? '');
+if (!preg_match('/^[a-zA-Z0-9_]{3,20}$/', $rawUsername)) {
+    http_response_code(400);
+    echo json_encode(['error_key' => 'invalid_username']);
+    exit;
+}
+
+// 🚫 منع استخدام @ أو . في الإدخال الخام (اختياري أمني إضافي)
+if (str_contains($rawUsername, '@') || str_contains($rawUsername, '.')) {
+    http_response_code(400);
+    echo json_encode(['error_key' => 'invalid_username_format']);
+    exit;
+}
+
+// ✅ تحويل الاسم إلى بريد بنطاق delemar.com
+$username = strtolower($rawUsername) . '@delemar.com';
+
+// ✅ الحقول الأخرى
 $password = $data['password'] ?? '';
 $role = $data['role'] ?? '';
 $section = $data['section'] ?? null;
@@ -42,13 +61,6 @@ $section = $data['section'] ?? null;
 if (empty($username) || empty($password) || empty($role)) {
     http_response_code(400);
     echo json_encode(['error_key' => 'missing_fields']);
-    exit;
-}
-
-// ✅ التحقق من اسم المستخدم
-if (!preg_match('/^[a-zA-Z0-9_]{3,20}$/', $username)) {
-    http_response_code(400);
-    echo json_encode(['error_key' => 'invalid_username']);
     exit;
 }
 

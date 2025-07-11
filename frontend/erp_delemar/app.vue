@@ -113,7 +113,7 @@ old
               <div class="flex items-center justify-center">
                 <NuxtLink
                   v-if="isLoggedIn && !isLoading"
-                  class="w-40 h-40 bg-white/10 text-black border border-white/30 backdrop-blur-md rounded-full transition font-semibold shadow-md text-xs sm:text-sm md:text-base hover:brightness-110 flex items-center justify-center text-center"
+                  class="w-60 h-60 bg-white/10 text-black border border-white/30 backdrop-blur-md rounded-full transition font-semibold shadow-md text-xs sm:text-sm md:text-base hover:brightness-110 flex items-center justify-center text-center"
                   @click="showMenu = false"
                 >
                   <div class="flex flex-col items-center gap-2 text-center">

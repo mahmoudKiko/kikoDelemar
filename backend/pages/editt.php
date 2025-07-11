@@ -49,7 +49,8 @@ foreach ($dirs as $d) {
 }
 
 // ✅ دالة رفع الملفات
-function uploadFile($input, $types, $dir) {
+function uploadFile($input, $types, $dir)
+{
     if (!isset($_FILES[$input]) || $_FILES[$input]['error'] !== UPLOAD_ERR_OK) return null;
     $ext = strtolower(pathinfo($_FILES[$input]['name'], PATHINFO_EXTENSION));
     if (!in_array($ext, $types)) return null;
@@ -140,8 +141,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         WHERE id = ?
     ");
     $success = $stmt->execute([
-        $title, $description, $status, $userId,
-        $image, $excel, $pdf, $targetSection, $comment, $id
+        $title,
+        $description,
+        $status,
+        $userId,
+        $image,
+        $excel,
+        $pdf,
+        $targetSection,
+        $comment,
+        $id
     ]);
 
     // ✅ إشعار WebSocket بعد التحديث الناجح

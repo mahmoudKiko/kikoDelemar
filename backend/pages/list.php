@@ -72,7 +72,8 @@ $stmt->execute($params);
 $records = $stmt->fetchAll();
 
 // ✅ صلاحيات التعديل
-function canEditRecord($record, $role, $section, $userId) {
+function canEditRecord($record, $role, $section, $userId)
+{
     $cleanSection = str_replace('_admin', '', $section);
     if ($role === 'admin' || substr($role, -6) === '_admin') {
         return true;
@@ -84,7 +85,8 @@ function canEditRecord($record, $role, $section, $userId) {
 }
 
 // ✅ صلاحيات الحذف
-function canDeleteRecord($role, $section) {
+function canDeleteRecord($role, $section)
+{
     return $role === 'admin' || $role === $section . '_admin';
 }
 

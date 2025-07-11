@@ -21,7 +21,7 @@ if (!checkPermission($section)) {
 
 $role = $_SESSION['user']['role'];
 $userId = $_SESSION['user']['id'];
-$canEdit = ($role === 'admin' || $role === $section.'_admin' || $role === $section);
+$canEdit = ($role === 'admin' || $role === $section . '_admin' || $role === $section);
 
 if (!$canEdit) {
     http_response_code(403);
@@ -40,7 +40,8 @@ if (!is_dir($excelDir)) mkdir($excelDir, 0777, true);
 if (!is_dir($pdfDir))   mkdir($pdfDir, 0777, true);
 
 // ✅ دالة رفع الملفات
-function uploadFile($fileInputName, $allowedTypes, $uploadDir) {
+function uploadFile($fileInputName, $allowedTypes, $uploadDir)
+{
     if (!isset($_FILES[$fileInputName]) || $_FILES[$fileInputName]['error'] !== UPLOAD_ERR_OK) return null;
 
     $fileTmp = $_FILES[$fileInputName]['tmp_name'];
@@ -65,8 +66,8 @@ $filteredRoles = array_filter($allAdminRoles, fn($r) => $r !== $role);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title         = $_POST['title'] ?? '';
     $description   = $_POST['description'] ?? '';
-    $status        = ($role === 'admin' || $role === $section.'_admin') ? ($_POST['status'] ?? 'تحت الدراسة') : 'تحت الدراسة';
-    $targetSection = ($role === 'admin' || $role === $section.'_admin') ? ($_POST['target_section'] ?? '') : '';
+    $status        = ($role === 'admin' || $role === $section . '_admin') ? ($_POST['status'] ?? 'تحت الدراسة') : 'تحت الدراسة';
+    $targetSection = ($role === 'admin' || $role === $section . '_admin') ? ($_POST['target_section'] ?? '') : '';
 
     if (empty($title)) {
         http_response_code(400);
@@ -74,8 +75,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    $imageFile = uploadFile('image', ['jpg','jpeg','png','gif'], $imageDir);
-    $excelFile = uploadFile('excel_file', ['xls','xlsx'], $excelDir);
+    $imageFile = uploadFile('image', ['jpg', 'jpeg', 'png', 'gif'], $imageDir);
+    $excelFile = uploadFile('excel_file', ['xls', 'xlsx'], $excelDir);
     $pdfFile   = uploadFile('pdf_file', ['pdf'], $pdfDir);
 
     $stmt = $pdo->prepare("INSERT INTO records (
@@ -96,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $targetSection
     ]);
 
-    
+
     // ✅ إشعار WebSocket بعد نجاح الإضافة
     require_once "../includes/websocket.php";
     notifyWebSocket([

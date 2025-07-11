@@ -285,5 +285,19 @@
   "notification": {
     "title": "Board Notification",
     "none": "No new notifications"
+  },
+
+  "page": {
+    "board_decisions": "Board Decisions",
+    "add": "Add New Record",
+    "edit": "Edit Record",
+    "details": "Record Details",
+    "dashboard": "Dashboard",
+    "home": "Home",
+    "login": "Login",
+    "register": "Register"
+  },
+  "app": {
+    "name": "Delemar System"
   }
 }

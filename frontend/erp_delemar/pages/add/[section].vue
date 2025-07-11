@@ -7,7 +7,6 @@
         class="w-full bg-[#3B82F6] backdrop-blur-lg border border-white/20 rounded-3xl dark:border-white/10 shadow-xl p-8 space-y-6 dark:bg-white/5 bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]"
       >
         <h1 class="text-3xl font-bold mb-6 text-center">
-
           {{ t("add.title") }} : {{ t(`sections.${section}`) }}
         </h1>
 
@@ -219,6 +218,11 @@ import { useRoute, useRouter } from "vue-router";
 import { useAuth } from "@/composables/useAuth";
 import { useWebSocket } from "@/composables/useWebSocket";
 import { useI18n } from "vue-i18n";
+import { useHead } from "#imports";
+import { watchEffect } from 'vue';
+
+
+
 
 const { t } = useI18n();
 const router = useRouter();
@@ -254,6 +258,12 @@ const canSelectStatus = computed(() =>
 const canSelectTargetSection = computed(() =>
   ["admin", `${section}_admin`].includes(user.value?.role)
 );
+
+watchEffect(() => {
+  useHead({
+    title: `${t('page.add')} - ${t('app.name')}`,
+  });
+});
 
 // إخفاء الرسائل تلقائيًا بعد 3 ثواني
 watch(successMessage, (val) => {

@@ -311,6 +311,8 @@ import { useAuth } from "@/composables/useAuth";
 import { useDeleteRecord } from "~/composables/useDeleteRecord";
 import { useI18n } from "vue-i18n";
 import { useWebSocket } from "@/composables/useWebSocket";
+import { useHead } from "#imports";
+import { watchEffect } from "vue";
 
 import {
   PencilSquareIcon,
@@ -376,6 +378,11 @@ function askDelete(type, id = null) {
   }
   showConfirm.value = true;
 }
+watchEffect(() => {
+  useHead({
+    title: `${t("page.home")} - ${t("app.name")}`,
+  });
+});
 
 function confirmDelete() {
   showConfirm.value = false;
@@ -405,10 +412,10 @@ function sendUpdate() {
 
 // التنقل
 function goToAddRecord() {
-  router.push(`/add2/${section.value}`);
+  router.push(`/add/${section.value}`);
 }
 function editRecord(id) {
-  router.push(`/edittwo/${section.value}/${id}`);
+  router.push(`/edit/${section.value}/${id}`);
 }
 function viewRecord(id) {
   router.push(`/view/${section.value}/${id}`);

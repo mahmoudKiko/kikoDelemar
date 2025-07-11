@@ -203,6 +203,8 @@ import { useRoute, useRouter } from "vue-router";
 import { useAuth } from "~/composables/useAuth";
 import { useI18n } from "vue-i18n";
 import { useWebSocket } from "@/composables/useWebSocket"; // ✅ مضاف
+import { useHead } from "#imports";
+import { watchEffect } from "vue";
 
 const { t } = useI18n();
 const route = useRoute();
@@ -248,6 +250,12 @@ const canSelectStatus = computed(() =>
 const canSelectTargetSection = computed(() =>
   ["admin", `${section}_admin`].includes(user.value?.role)
 );
+
+watchEffect(() => {
+  useHead({
+    title: `${t("page.edit")} - ${t("app.name")}`,
+  });
+});
 
 function getFilename(path) {
   if (!path) return "";

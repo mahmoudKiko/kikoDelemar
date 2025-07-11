@@ -118,7 +118,7 @@
           </button>
         </div>
         <NuxtLink
-          :to="`/edittwo/${section}/${id}`"
+          :to="`/edit/${section}/${id}`"
           class="gap-2 flex items-center justify-center cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]"
         >
           <PencilSquareIcon class="w-5 h-5" />
@@ -134,6 +134,8 @@
 import { ref, computed, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { useHead } from "#imports";
+import { watchEffect } from "vue";
 
 import {
   ArrowLeftIcon,
@@ -185,6 +187,12 @@ const filteredEntries = computed(() =>
     ([key]) => !excludedKeys.includes(key)
   )
 );
+
+watchEffect(() => {
+  useHead({
+    title: `${t("page.details")} - ${t("app.name")}`,
+  });
+});
 
 onMounted(async () => {
   loading.value = true;

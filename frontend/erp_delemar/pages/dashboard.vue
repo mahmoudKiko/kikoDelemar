@@ -41,6 +41,8 @@ import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "@/composables/useAuth";
 import { useI18n } from "vue-i18n";
+import { useHead } from "#imports";
+import { watchEffect } from "vue";
 
 const { t } = useI18n();
 const { user, isLoggedIn, setUser, logout } = useAuth();
@@ -49,6 +51,12 @@ const loading = ref(true);
 const router = useRouter();
 const config = useRuntimeConfig();
 const BASE_URL = `${config.public.baseURL}`;
+
+watchEffect(() => {
+  useHead({
+    title: `${t("page.dashboard")} - ${t("app.name")}`,
+  });
+});
 
 const fetchSidebar = async () => {
   try {

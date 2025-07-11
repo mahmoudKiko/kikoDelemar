@@ -108,7 +108,8 @@
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useAuth } from "~/composables/useAuth";
-
+import { useHead } from "#imports";
+import { watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 
@@ -119,6 +120,12 @@ const loading = ref(false);
 
 const router = useRouter();
 const { login, error, isLoggedIn, checkSession } = useAuth();
+
+watchEffect(() => {
+  useHead({
+    title: `${t("page.login")} - ${t("app.name")}`,
+  });
+});
 
 // إعادة التوجيه إذا كان المستخدم مسجل دخول مسبقًا
 onMounted(async () => {

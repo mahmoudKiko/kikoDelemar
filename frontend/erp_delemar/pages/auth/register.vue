@@ -84,6 +84,8 @@ import { ref, watch, computed } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { useAuth } from "@/composables/useAuth";
+import { useHead } from "#imports";
+import { watchEffect } from "vue";
 
 const { t } = useI18n(); // ✅ الترجمة
 const router = useRouter();
@@ -126,6 +128,12 @@ const sections = [
   "accounting",
   "hr",
 ];
+
+watchEffect(() => {
+  useHead({
+    title: `${t("page.register")} - ${t("app.name")}`,
+  });
+});
 
 watch(
   user,

@@ -169,6 +169,15 @@ import { useI18n } from "vue-i18n";
 import { useAuth } from "~/composables/useAuth";
 import { useWebSocket } from "@/composables/useWebSocket";
 
+import { useHead } from "#imports";
+/*
+useHead({
+  title: " قرارات مجلس الإدارة  - نظام دلمار",
+});
+ */
+
+import { watchEffect } from "vue";
+
 const { t, locale } = useI18n();
 const { checkSession } = useAuth();
 const { send } = useWebSocket();
@@ -189,6 +198,12 @@ const showPersistentNotification = useState(
 
 const showDeleteModal = ref(false);
 const idToDelete = ref(null);
+
+watchEffect(() => {
+  useHead({
+    title: `${t("page.board_decisions")} - ${t("app.name")}`,
+  });
+});
 
 function askDelete(id) {
   idToDelete.value = id;

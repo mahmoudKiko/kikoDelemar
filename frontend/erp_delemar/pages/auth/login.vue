@@ -9,13 +9,8 @@
         </h2>
       </div>
 
-<!--       <h2 class="text-center text-xl font-semibold mb-6"></h2>
- -->
       <form @submit.prevent="submitLogin" class="space-y-5">
         <div class="mb-5">
-          <!--           <label for="username" class="text-black text-sm mb-1 block">
-            {{ $t("login.username") }}
-          </label> -->
           <input
             id="username"
             v-model.trim="username"
@@ -32,9 +27,6 @@
         </div>
 
         <div class="mb-5">
-          <!--           <label for="password" class="text-black text-sm mb-1 block">
-            {{ $t("login.password") }}
-          </label> -->
           <div class="relative">
             <input
               id="password"
@@ -47,18 +39,8 @@
               "
               @input="(e) => e.target.setCustomValidity('')"
               :placeholder="$t('login.password')"
-class="w-full px-4 py-2 bg-white/10 text-black placeholder-black 
-       rounded-lg border border-white/20 
-       focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
-
+              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
             />
-            <!--             <button
-              type="button"
-              class="absolute top-2 right-3 text-blue-600 text-xs font-medium hover:underline"
-              @click="togglePassword"
-            >
-              {{ showPassword ? $t("login.hide") : $t("login.show") }}
-            </button> -->
 
             <button
               type="button"

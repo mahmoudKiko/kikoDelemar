@@ -6,11 +6,9 @@
       <div
         class="w-full bg-[#3B82F6] backdrop-blur-lg border border-white/20 rounded-3xl dark:border-white/10 shadow-xl p-8 space-y-6 dark:bg-white/5 bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]"
       >
-        <h1 class="text-2xl font-bold mb-4">
-<!--           {{ t("add.title") }} - {{ section }}
- -->
-                   {{ t("add.title") }} : {{ t(`sections.${section}`) }}
+        <h1 class="text-3xl font-bold mb-6 text-center">
 
+          {{ t("add.title") }} : {{ t(`sections.${section}`) }}
         </h1>
 
         <form
@@ -24,8 +22,7 @@
               v-model="form.title"
               type="text"
               :placeholder="t('add.fields.title')"
-              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border
-               border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
+              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
               required
               @invalid="
                 (e) => e.target.setCustomValidity(t('add.fields.required'))
@@ -110,12 +107,11 @@
               />
             </div>
           </div>
-          
-<label class="block mb-2 font-medium text-sm text-gray-700 dark:text-gray-200 border-b border-gray-300 dark:border-gray-600 pb-1">
-</label>
 
-
-
+          <label
+            class="block mb-2 font-medium text-sm text-gray-700 dark:text-gray-200 border-b border-gray-300 dark:border-gray-600 pb-1"
+          >
+          </label>
 
           <!-- Excel Input -->
           <div>
@@ -129,12 +125,10 @@
             />
           </div>
 
-          
-<label class="block mb-2 font-medium text-sm text-gray-700 dark:text-gray-200 border-b border-gray-300 dark:border-gray-600 pb-1">
-</label>
-
-
-
+          <label
+            class="block mb-2 font-medium text-sm text-gray-700 dark:text-gray-200 border-b border-gray-300 dark:border-gray-600 pb-1"
+          >
+          </label>
 
           <!-- PDF Input -->
           <div>
@@ -148,35 +142,17 @@
             />
           </div>
 
-          
-
-          <!-- Submit -->
-    <!--       <button type="submit" class="btn-primary" :disabled="loading">
-            <span v-if="loading">{{ t("add.sending") }}</span>
-            <span v-else>{{ t("add.submit") }}</span>
-          </button> -->
-
           <!-- Submit Centered -->
-<div class="flex justify-center ">
-  <button type="submit" class="w-[50%] cursor-pointer bg-gradient-to-r font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] !text-black" :disabled="loading">
-    <span v-if="loading">{{ t("add.sending") }}</span>
-    <span v-else>{{ t("add.submit") }}</span>
-  </button>
-</div>
-
-
-   <!--        <button
-            @click="visibleCount = response?.records?.length"
-            class="
-            flex items-center justify-center
-            cursor-pointer bg-gradient-to-r font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] !text-black"
-          >
-            {{ t("common.show_all") }}
-          </button> -->
-
-          <!--     <p v-if="successMessage" class="text-green-600 mt-2">{{ successMessage }}</p>
-          <p v-if="errorMessage" class="text-red-600 mt-2">{{ errorMessage }}</p>
- -->
+          <div class="flex justify-center">
+            <button
+              type="submit"
+              class="w-[50%] cursor-pointer bg-gradient-to-r font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] !text-black"
+              :disabled="loading"
+            >
+              <span v-if="loading">{{ t("add.sending") }}</span>
+              <span v-else>{{ t("add.submit") }}</span>
+            </button>
+          </div>
 
           <!-- ✅ Success Toast - في منتصف الشاشة -->
           <transition name="fade">

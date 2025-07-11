@@ -11,8 +11,6 @@
           {{ user?.section || $t("dashboard.section_undefined") }}
         </p>
 
-        <!--  from-[#FDE68A] via-[#FCA5A5] to-[#A5B4FC] -->
-        <!--  from-[#FFDEE9] via-[#B5FFFC] to-[#C3B1E1] -->
         <nav>
           <ul class="space-y-2">
             <li v-for="(link, i) in links" :key="i">

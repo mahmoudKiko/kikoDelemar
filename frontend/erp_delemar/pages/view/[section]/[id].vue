@@ -1,22 +1,10 @@
 <template>
-  <!--   <div
-    class="print-container w-[70%] mx-auto bg-white shadow rounded space-y-6 p-6"
-  >-->
-
   <div class="flex flex-wrap gap-4">
-
-
-<!--     <div
-      class="print-container flex items-center justify-center px-4 mx-auto rounded space-y-6 p-6"
-    > -->
-
-
     <div
-
-            class=" print-container  flex-1  items-center justify-center px-4 mx-auto rounded space-y-6 p-6"
->
+      class="print-container flex-1 items-center justify-center px-4 mx-auto rounded space-y-6 p-6"
+    >
       <div
-        class="w-full  bg-[#3B82F6] backdrop-blur-lg border border-white/20 rounded-3xl dark:border-white/10 shadow-xl p-8 space-y-6 dark:bg-white/5 bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]"
+        class="w-full bg-[#3B82F6] backdrop-blur-lg border border-white/20 rounded-3xl dark:border-white/10 shadow-xl p-8 space-y-6 dark:bg-white/5 bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]"
       >
         <div v-if="loading">{{ t("common.loading") }}</div>
         <div v-else-if="error" class="text-red-600">{{ error }}</div>
@@ -42,7 +30,6 @@
           </div>
 
           <!-- ✅ روابط الملفات -->
-          <!-- ✅ روابط الملفات -->
           <div
             class="no-print grid grid-cols-2 sm:grid-cols-2 gap-4"
             v-if="record.excel_url || record.pdf_url"
@@ -52,19 +39,7 @@
               v-if="record.excel_url"
               :href="getDownloadUrl('excel', record.excel_url)"
               target="_blank"
-              class="flex items-center justify-center gap-2 cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300
-              
-              
-              !text-black shadow-md bg-gradient-to-r  disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed
-              
-              
-              
-              
-        hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
-
-        
-              
-              "
+              class="flex items-center justify-center gap-2 cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]"
             >
               <!--             📊 
  -->
@@ -78,20 +53,8 @@
               v-if="record.pdf_url"
               :href="getDownloadUrl('pdf', record.pdf_url)"
               target="_blank"
-              class="flex items-center justify-center gap-2 cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r
-               disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed
-              
-
-
-                      hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
-
-              
-              "
-           
-           
-           
-           
-              >
+              class="flex items-center justify-center gap-2 cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]"
+            >
               <!--             📄
  -->
               <DocumentTextIcon class="w-5 h-5" />
@@ -136,49 +99,19 @@
         </div>
 
         <!-- ✅ الأزرار -->
-        <div class="no-print flex justify-between mt-6 pt-6  gap-4">
+        <div class="no-print flex justify-between mt-6 pt-6 gap-4">
           <button
             @click="goBack"
-            class="gap-2 flex-1 flex items-center justify-center cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r  disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed
-            
-            
-                                  hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
-
-            "
+            class="gap-2 flex-1 flex items-center justify-center cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]"
           >
-            <!-- أيقونة SVG -->
-            <!--          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="w-5 h-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M15 19l-7-7 7-7"
-            />
-          </svg> -->
-
-            <!-- 🔙 -->
-
             <ArrowLeftIcon class="w-5 h-5" />
 
             {{ t("common.back") }}
           </button>
           <button
             @click="printPage"
-            class="flex-1 flex justify-center items-center gap-2 cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r  disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed
-            
-            
-                                  hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
-
-            "
+            class="flex-1 flex justify-center items-center gap-2 cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]"
           >
-            <!--           🖨️ 
- -->
             <PrinterIcon class="w-5 h-5" />
 
             {{ t("common.print") }}
@@ -186,15 +119,8 @@
         </div>
         <NuxtLink
           :to="`/edittwo/${section}/${id}`"
-          class="gap-2 flex items-center justify-center cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r
-         disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed
-          
-                                hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]
-
-          "
+          class="gap-2 flex items-center justify-center cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]"
         >
-          <!--         ✏️
- -->
           <PencilSquareIcon class="w-5 h-5" />
 
           {{ t("common.edit") }}
@@ -202,8 +128,6 @@
       </div>
     </div>
   </div>
-  <!--   </div>
- -->
 </template>
 
 <script setup>

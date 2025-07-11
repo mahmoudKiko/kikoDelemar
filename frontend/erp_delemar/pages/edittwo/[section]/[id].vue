@@ -1,5 +1,4 @@
 <template>
-
   <div class="flex flex-wrap gap-4">
     <div
       class="print-container flex-1 items-center justify-center px-4 mx-auto rounded space-y-6 p-6"
@@ -7,258 +6,198 @@
       <div
         class="w-full bg-[#3B82F6] backdrop-blur-lg border border-white/20 rounded-3xl dark:border-white/10 shadow-xl p-8 space-y-6 dark:bg-white/5 bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]"
       >
+        <h1 class="text-xl font-bold">
+          {{ t("edit_record") }} : {{ t(`sections.${section}`) }}
+        </h1>
 
+        <div v-if="error" class="text-red-600">{{ error }}</div>
+        <div v-if="success" class="text-green-600">{{ success }}</div>
+        <div v-if="loading" class="text-gray-500">{{ t("loading") }}</div>
 
-<!--   <div class="p-4 max-w-2xl mx-auto space-y-4">
- -->    <h1 class="text-xl font-bold">
-<!--       {{ t("edit_record") }} {{ section }} #{{ id }}
- -->
-
-                         {{ t("edit_record") }} : {{ t(`sections.${section}`) }}
-
-    </h1>
-
-    <div v-if="error" class="text-red-600">{{ error }}</div>
-    <div v-if="success" class="text-green-600">{{ success }}</div>
-    <div v-if="loading" class="text-gray-500">{{ t("loading") }}</div>
-
-    <form
-      @submit.prevent="submitForm"
-      v-if="!loading && !error"
-      class="space-y-4"
-    >
-      <div>
-         <label class="block mb-1">{{ t("title") }}:</label>
-        <input
-          v-model="form.title"
-          type="text"
-
-
-
-              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border
-               border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
-
-          required
-          @invalid="(e) => e.target.setCustomValidity(t('add.fields.required'))"
-          @input="(e) => e.target.setCustomValidity('')"
-        />
-      </div>
-
-      <div>
-        <label class="block mb-1">{{ t("description") }}:</label>
-        <textarea
-          v-model="form.description"
-          required
-
-
-
-              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border
-               border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
-
-          @invalid="(e) => e.target.setCustomValidity(t('add.fields.required'))"
-          @input="(e) => e.target.setCustomValidity('')"
-        ></textarea>
-      </div>
-
-      <div v-if="canSelectStatus">
-        <label class="block mb-1">{{ t("status") }}:</label>
-        <select v-model="form.status"   
-              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border
-               border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]">
-          <option value="pending" class="!text-black bg-[#E0F2FE]">{{ t("Status.pending") }}</option>
-          <option value="completed" class="!text-black bg-[#E0F2FE]">{{ t("Status.completed") }}</option>
-          <option value="rejected" class="!text-black bg-[#E0F2FE]">{{ t("Status.rejected") }}</option>
-        </select>
-      </div>
-
-      <div>
-        <label class="block mb-1"   >{{ t("comment") }}:</label>
-        <textarea
-          v-model="form.comment"
-          
-              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border
-               border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
-        ></textarea>
-      </div>
-
-      <div v-if="canSelectTargetSection">
-        <label class="block mb-1">{{ t("target_section") }}:</label>
-        <select v-model="form.target_section" 
-        
-        
-              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border
-               border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
+        <form
+          @submit.prevent="submitForm"
+          v-if="!loading && !error"
+          class="space-y-4"
         >
-          <option value="" class="!text-black bg-[#E0F2FE]">{{ t("choose_section") }}</option>
-          <option class="!text-black bg-[#E0F2FE]" v-for="role in targetSections" :key="role" :value="role">
-            {{ t(`sections.${role}`) }}
-          </option>
-        </select>
-      </div>
+          <div>
+            <label class="block mb-1">{{ t("title") }}:</label>
+            <input
+              v-model="form.title"
+              type="text"
+              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
+              required
+              @invalid="
+                (e) => e.target.setCustomValidity(t('add.fields.required'))
+              "
+              @input="(e) => e.target.setCustomValidity('')"
+            />
+          </div>
 
-      <!-- صورة -->
-      <!-- <div>
-        <label class="block mb-1">{{ t("current_image") }}:</label>
-        <div v-if="form.imageUrl" class="mb-2">
-          <img
-            :src="getSecureUrl('images', form.imageUrl)"
-            alt="صورة"
-            class="max-w-[200px]"
-          />
-          <button
-            type="button"
-            @click="removeFile('image')"
-            class="text-red-600 underline"
-          >
-            {{ t("remove_image") }}
-          </button>
-        </div>
-        <input
-          type="file"
-          @change="(e) => handleFileChange(e, 'image')"
-          accept="image/*"
-        />
-      </div> -->
+          <div>
+            <label class="block mb-1">{{ t("description") }}:</label>
+            <textarea
+              v-model="form.description"
+              required
+              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
+              @invalid="
+                (e) => e.target.setCustomValidity(t('add.fields.required'))
+              "
+              @input="(e) => e.target.setCustomValidity('')"
+            ></textarea>
+          </div>
 
+          <div v-if="canSelectStatus">
+            <label class="block mb-1">{{ t("status") }}:</label>
+            <select
+              v-model="form.status"
+              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
+            >
+              <option value="pending" class="!text-black bg-[#E0F2FE]">
+                {{ t("Status.pending") }}
+              </option>
+              <option value="completed" class="!text-black bg-[#E0F2FE]">
+                {{ t("Status.completed") }}
+              </option>
+              <option value="rejected" class="!text-black bg-[#E0F2FE]">
+                {{ t("Status.rejected") }}
+              </option>
+            </select>
+          </div>
 
+          <div>
+            <label class="block mb-1">{{ t("comment") }}:</label>
+            <textarea
+              v-model="form.comment"
+              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
+            ></textarea>
+          </div>
 
+          <div v-if="canSelectTargetSection">
+            <label class="block mb-1">{{ t("target_section") }}:</label>
+            <select
+              v-model="form.target_section"
+              class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
+            >
+              <option value="" class="!text-black bg-[#E0F2FE]">
+                {{ t("choose_section") }}
+              </option>
+              <option
+                class="!text-black bg-[#E0F2FE]"
+                v-for="role in targetSections"
+                :key="role"
+                :value="role"
+              >
+                {{ t(`sections.${role}`) }}
+              </option>
+            </select>
+          </div>
 
+          <div class="mb-4">
+            <label
+              class="block mb-2 font-medium text-sm text-gray-700 dark:text-gray-200"
+            >
+              {{ t("current_image") }}:
+            </label>
 
-
-
-
-<div class="mb-4">
-  <label class="block mb-2 font-medium text-sm text-gray-700 dark:text-gray-200">
-    {{ t("current_image") }}:
-  </label>
-
-  <div v-if="form.imageUrl" class="mb-3 flex items-center gap-x-6">
-    <img
-      :src="getSecureUrl('images', form.imageUrl)"
-      alt="صورة"
+            <div v-if="form.imageUrl" class="mb-3 flex items-center gap-x-6">
+              <img
+                :src="getSecureUrl('images', form.imageUrl)"
+                alt="صورة"
                 class="max-w-xs rounded-lg shadow-md border"
+              />
+              <button
+                type="button"
+                @click="removeFile('image')"
+                class="text-red-600 hover:text-red-800 text-sm underline cursor-pointer"
+              >
+                {{ t("remove_image") }}
+              </button>
+            </div>
 
-    />
-    <button
-      type="button"
-      @click="removeFile('image')"
-      class="text-red-600 hover:text-red-800 text-sm underline cursor-pointer"
-    >
-      {{ t("remove_image") }}
-    </button>
-  </div>
-
-  <input
-    type="file"
-    @change="(e) => handleFileChange(e, 'image')"
-    accept="image/*"
-     class="block w-full text-sm text-gray-700 file:mr-4 
-     file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200 transition file:cursor-pointer"
+            <input
+              type="file"
+              @change="(e) => handleFileChange(e, 'image')"
+              accept="image/*"
+              class="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200 transition file:cursor-pointer"
             />
-</div>
+          </div>
 
-
-
-
-<label class="block mb-2 font-medium text-sm text-gray-700 dark:text-gray-200 border-b border-gray-300 dark:border-gray-600 pb-1">
-</label>
-
-
-
-
-
-
-
-
-
-
-      <!-- ملف Excel -->
-      <div>
-        <label class="block mb-1">{{ t("excel_file") }}:</label>
-        <div v-if="form.excelUrl" class="mb-3 flex items-center gap-x-6">
-          <a
-            :href="getSecureUrl('excel', form.excelUrl)"
-            target="_blank"
-            class="text-blue-600"
-            >{{ t("view_file") }}</a
+          <label
+            class="block mb-2 font-medium text-sm text-gray-700 dark:text-gray-200 border-b border-gray-300 dark:border-gray-600 pb-1"
           >
-          <button
-            type="button"
-            @click="removeFile('excel')"
-            class="text-red-600 underline ml-4  cursor-pointer "
-          >
-            {{ t("remove_file") }}
-          </button>
-        </div>
-        <input
-          type="file"
-          @change="(e) => handleFileChange(e, 'excel_file')"
-          accept=".xls,.xlsx"
+          </label>
 
-                   class="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-green-100 file:text-green-700 hover:file:bg-green-200 transition file:cursor-pointer"
-            
-        />
-      </div>
-
-
-      
-
-
-<label class="block mb-2 font-medium text-sm text-gray-700 dark:text-gray-200 border-b border-gray-300 dark:border-gray-600 pb-1">
-</label>
-
-
-
-
-      <!-- ملف PDF -->
-      <div>
-        <label class="block mb-1">{{ t("pdf_file") }}:</label>
-        <div v-if="form.pdfUrl" class="mb-3 flex items-center gap-x-6">
-          <a
-            :href="getSecureUrl('pdf', form.pdfUrl)"
-            target="_blank"
-            class="text-blue-600"
-            >{{ t("view_file") }}</a
-          >
-          <button
-            type="button"
-            @click="removeFile('pdf')"
-            class="text-red-600 underline ml-4 cursor-pointer"
-          >
-            {{ t("remove_file") }}
-          </button>
-        </div>
-        <input
-          type="file"
-          @change="(e) => handleFileChange(e, 'pdf_file')"
-          accept="application/pdf"
-                  class="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-red-100 file:text-red-700 hover:file:bg-red-200 transition file:cursor-pointer"
+          <!-- ملف Excel -->
+          <div>
+            <label class="block mb-1">{{ t("excel_file") }}:</label>
+            <div v-if="form.excelUrl" class="mb-3 flex items-center gap-x-6">
+              <a
+                :href="getSecureUrl('excel', form.excelUrl)"
+                target="_blank"
+                class="text-blue-600"
+                >{{ t("view_file") }}</a
+              >
+              <button
+                type="button"
+                @click="removeFile('excel')"
+                class="text-red-600 underline ml-4 cursor-pointer"
+              >
+                {{ t("remove_file") }}
+              </button>
+            </div>
+            <input
+              type="file"
+              @change="(e) => handleFileChange(e, 'excel_file')"
+              accept=".xls,.xlsx"
+              class="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-green-100 file:text-green-700 hover:file:bg-green-200 transition file:cursor-pointer"
             />
+          </div>
+
+          <label
+            class="block mb-2 font-medium text-sm text-gray-700 dark:text-gray-200 border-b border-gray-300 dark:border-gray-600 pb-1"
+          >
+          </label>
+
+          <!-- ملف PDF -->
+          <div>
+            <label class="block mb-1">{{ t("pdf_file") }}:</label>
+            <div v-if="form.pdfUrl" class="mb-3 flex items-center gap-x-6">
+              <a
+                :href="getSecureUrl('pdf', form.pdfUrl)"
+                target="_blank"
+                class="text-blue-600"
+                >{{ t("view_file") }}</a
+              >
+              <button
+                type="button"
+                @click="removeFile('pdf')"
+                class="text-red-600 underline ml-4 cursor-pointer"
+              >
+                {{ t("remove_file") }}
+              </button>
+            </div>
+            <input
+              type="file"
+              @change="(e) => handleFileChange(e, 'pdf_file')"
+              accept="application/pdf"
+              class="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-red-100 file:text-red-700 hover:file:bg-red-200 transition file:cursor-pointer"
+            />
+          </div>
+
+          <div class="flex justify-center">
+            <button
+              type="submit"
+              class="w-[50%] cursor-pointer bg-gradient-to-r font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] !text-black"
+            >
+              {{ t("save_changes") }}
+            </button>
+          </div>
+        </form>
       </div>
-
-
-
-
-<div class="flex justify-center ">
-
-
-      <button type="submit" class="w-[50%] cursor-pointer bg-gradient-to-r font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] !text-black">
-        {{ t("save_changes") }}
-      </button>
-
-</div>
-
-
-<!--   <button type="submit" class="w-[50%] cursor-pointer bg-gradient-to-r font-semibold px-4 py-2 rounded-lg shadow hover:opacity-90 hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] !text-black" :disabled="loading">
-    <span v-if="loading">{{ t("add.sending") }}</span>
-    <span v-else>{{ t("add.submit") }}</span>
-  </button> -->
-
-    </form>
+    </div>
   </div>
-  </div>
-  </div>
-</template><script setup>
+</template>
+<script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuth } from "~/composables/useAuth";
@@ -317,9 +256,7 @@ function getFilename(path) {
 
 function getSecureUrl(type, path) {
   const file = getFilename(path);
-  return file
-    ? `${BASE_URL}/pages/download.php?type=${type}&file=${file}`
-    : "";
+  return file ? `${BASE_URL}/pages/download.php?type=${type}&file=${file}` : "";
 }
 
 function removeFile(type) {

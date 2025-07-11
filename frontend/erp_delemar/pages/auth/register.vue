@@ -10,8 +10,6 @@
       </div>
 
       <div class="create-user-form">
-        <!--     <h1>{{ $t("create_user.title") }}</h1>
- -->
         <div v-if="error" class="error-message">{{ error }}</div>
         <div v-if="successMessage" class="success-message">
           {{ successMessage }}
@@ -19,8 +17,6 @@
 
         <form @submit.prevent="createUser">
           <label>
-            <!--         {{ $t("create_user.username") }}:
- -->
             <input
               v-model.trim="username"
               type="text"
@@ -30,8 +26,6 @@
           </label>
 
           <label>
-            <!--         {{ $t("create_user.password") }}:
- -->
             <input
               v-model.trim="password"
               type="password"
@@ -41,24 +35,22 @@
           </label>
 
           <label>
-<!--             {{ $t("create_user.role") }}:
- -->            <select
+            <select
               v-model="role"
               class="w-full px-4 py-2 bg-white/10 text-black placeholder-black rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-[#60a5fa]"
             >
-              <option value="" disabled   class="!text-black bg-[#E0F2FE]">
+              <option value="" disabled class="!text-black bg-[#E0F2FE]">
                 {{ $t("create_user.select_role") }}
               </option>
-              <!--  <option v-for="r in filteredRoles" :key="r" :value="r">{{ r }}</option>
--->
 
-              <option v-for="r in filteredRoles" :key="r" :value="r" class="!text-black bg-[#E0F2FE]">
-<!--                 {{ $t("create_user.role") }}:
-                {{ $t(`roles.${r}`) }} -->
-
-
-                 {{ role === r ? $t("create_user.role") + ': ' : '' }}
-      {{ $t(`roles.${r}`) !== `roles.${r}` ? $t(`roles.${r}`) : r }}
+              <option
+                v-for="r in filteredRoles"
+                :key="r"
+                :value="r"
+                class="!text-black bg-[#E0F2FE]"
+              >
+                {{ role === r ? $t("create_user.role") + ": " : "" }}
+                {{ $t(`roles.${r}`) !== `roles.${r}` ? $t(`roles.${r}`) : r }}
               </option>
             </select>
           </label>
@@ -70,28 +62,12 @@
             {{ $t("create_user.section") }}:
 
             {{ $t(`roles.${role}`) }}
-            <!-- 
-            {{
-              loading
-                ? $t("create_user.submitting")
-                : role
-                ? $t(`roles.${role}`) !== `roles.${role}`
-                  ? $t(`roles.${role}`)
-                  : role
-                : $t("create_user.submit")
-            }} -->
-            <!--             <input
-              type="text"
-              :value="section"
-              disabled
-              class="w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#60A5FA] hover:from-[#1D4ED8] hover:via-[#2563EB] hover:to-[#3B82F6] disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed"
-            /> -->
           </label>
 
           <button
             type="submit"
             :disabled="loading"
-            class="cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 shadow-md bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#60A5FA] hover:from-[#1D4ED8] hover:via-[#2563EB] hover:to-[#3B82F6] !text-black  disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed"
+            class="cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 shadow-md bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#60A5FA] hover:from-[#1D4ED8] hover:via-[#2563EB] hover:to-[#3B82F6] !text-black disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed"
           >
             {{
               loading ? $t("create_user.submitting") : $t("create_user.submit")

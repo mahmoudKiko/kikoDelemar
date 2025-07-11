@@ -13,44 +13,30 @@
     >
       <!-- محتوى الهيدر -->
 
-      <!-- 
-old
-      <svg
-        class="absolute top-0 left-0 w-full h-full rounded-b-[3rem] z-10 pointer-events-none"
-        viewBox="0 0 200 50"
-        preserveAspectRatio="none"
+      <div
+        class="absolute top-0 left-0 w-full h-full overflow-hidden rounded-b-[3rem] pointer-events-none z-0"
       >
-        <path
-          d="M0,40 C40,60 60,10 75,30 C140,61 160,0 200,50 L200,60 L0,60 Z"
-          fill="#3B82F6"
-        />
-      </svg>
- -->
+        <svg
+          class="absolute top-0 left-0 h-full rounded-b-[3rem] z-10 pointer-events-none bottom-0 w-[150%] animate-wave waveFast animate-wave-fast"
+          viewBox="0 0 200 60"
+          preserveAspectRatio="none"
+        >
+          <!-- ✅ تعريف التدرج اللوني -->
+          <defs>
+            <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3B82F6" />
+              <stop offset="50%" stop-color="#60A5FA" />
+              <stop offset="100%" stop-color="#3B82F6" />
+            </linearGradient>
+          </defs>
 
-   <div class="absolute top-0 left-0 w-full h-full overflow-hidden rounded-b-[3rem] pointer-events-none z-0">
-      <svg
-        class="absolute top-0 left-0 h-full rounded-b-[3rem] z-10 pointer-events-none bottom-0 w-[150%] 
-        animate-wave waveFast animate-wave-fast"
-        viewBox="0 0 200 60"
-        preserveAspectRatio="none"
-      >
-        <!-- ✅ تعريف التدرج اللوني -->
-        <defs>
-          <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#3B82F6" />
-            <stop offset="50%" stop-color="#60A5FA" />
-            <stop offset="100%" stop-color="#3B82F6" />
-          </linearGradient>
-        </defs>
-
-        <!-- ✅ شكل الموجة باستخدام التدرج -->
-        <path
-          d="M0,30 C40,60 60,0 100,30 C140,60 160,0 200,30 L200,60 L0,60 Z"
-
-          fill="url(#waveGradient)"
-        />
-      </svg>
-</div>
+          <!-- ✅ شكل الموجة باستخدام التدرج -->
+          <path
+            d="M0,30 C40,60 60,0 100,30 C140,60 160,0 200,30 L200,60 L0,60 Z"
+            fill="url(#waveGradient)"
+          />
+        </svg>
+      </div>
       <!-- ✅ اليسار: روابط المستخدم -->
       <div class="flex items-center justify-start gap-2 sm:gap-3 md:gap-4 z-10">
         <!-- ☰ زر فتح المنيو -->
@@ -81,11 +67,6 @@ old
             class="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm flex"
             @click.self="showMenu = false"
           >
-            <!--     <div
-      class="w-[40%] z-500 sm:w-[300px] h-full bg-white dark:bg-[#1e293b] text-black dark:text-white p-6 flex flex-col gap-4 shadow-xl"
-      :class="locale === 'ar' ? 'ml-auto rounded-l-2xl' : 'mr-auto rounded-r-2xl'"
-    > -->
-
             <div
               class="z-auto w-[40%] h-full p-6 flex flex-col gap-2 shadow-xl bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] text-gray-900"
               :class="
@@ -107,7 +88,6 @@ old
                   >
                 </button>
               </div>
-
               <!-- روابط -->
 
               <div class="flex items-center justify-center">
@@ -183,24 +163,6 @@ old
             </div>
           </div>
         </transition>
-
-        <!-- 
-
-        <NuxtLink
-          v-if="isLoggedIn && !isLoading"
-          to="/dashboard"
-          class="bg-white/10 text-black border border-white/30 backdrop-blur-md rounded-full transition font-semibold px-3 py-1 shadow-md text-xs sm:text-sm md:text-base hover:brightness-110"
-        >
-          {{ t("dashboard.title") }}
-        </NuxtLink>
-
-        <NuxtLink
-          v-if="isLoggedIn && !isLoading"
-          to="/auth/register"
-          class="bg-white/10 text-black border border-white/30 backdrop-blur-md rounded-full transition font-semibold px-3 py-1 shadow-md text-xs sm:text-sm md:text-base hover:brightness-110"
-        >
-          {{ user?.username }}
-        </NuxtLink> -->
       </div>
 
       <!-- ✅ المنتصف: الشعار -->
@@ -215,11 +177,6 @@ old
         >
           Delemar
         </h1>
-        <!--         <img
-          src="/assets/image/delemarLogo.png"
-          alt="Logo"
-          class="h-10 sm:h-12 w-auto object-contain"
-        /> -->
       </div>
 
       <!-- ✅ اليمين: الإشعارات + الدخول/الخروج + اللغة -->
@@ -235,19 +192,6 @@ old
           >
             <BellIcon class="w-5 h-5 sm:w-7 sm:h-7 text-black" />
 
-            <!--             <svg
-              class="w-5 h-5 sm:w-6 sm:h-6 text-white"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 00-4 0v.341C8.67 6.165 8 7.388 8 8.75v5.408c0 .538-.214 1.055-.595 1.437L6 17h5m4 0v1a3 3 0 11-6 0v-1m6 0H9"
-              />
-            </svg> -->
             <span
               v-if="hasNewNotification"
               class="absolute top-0.5 right-0.5 h-2 w-2 rounded-full bg-red-500 animate-ping"
@@ -275,23 +219,6 @@ old
           </transition>
         </div>
 
-        <!-- 🔐 الدخول / الخروج -->
-        <!--         <NuxtLink
-          v-if="!isLoggedIn && !isLoading"
-          to="/auth/login"
-          class="bg-white/10 text-black border border-white/30 backdrop-blur-md rounded-full transition font-semibold px-3 py-1 shadow-md text-xs sm:text-sm md:text-base hover:brightness-110 cursor-pointer"
-        >
-          {{ $t("auth.login") }}
-        </NuxtLink>
-
-        <NuxtLink
-          v-else-if="!isLoading"
-          @click="logout"
-          class="bg-white/10 text-black border border-white/30 backdrop-blur-md rounded-full transition font-semibold px-3 py-1 shadow-md text-xs sm:text-sm md:text-base hover:brightness-110 cursor-pointer"
-        >
-          {{ $t("dashboard.logout") }}
-        </NuxtLink> -->
-
         <!-- 🌐 اللغة -->
         <LanguageSwitcher />
       </div>
@@ -307,7 +234,7 @@ old
       class="h-[50px] relative flex items-center justify-center overflow-hidden w-full bg-gradient-to-r from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD] text-gray-800 shadow-xl rounded-t-[3rem] px-4"
     >
       <!-- موجة SVG أعلى الفوتر -->
-       <div class="absolute top-0 left-0 w-full h-[60px] z-0">
+      <div class="absolute top-0 left-0 w-full h-[60px] z-0">
         <svg
           class="w-full h-full"
           viewBox="0 0 200 45"
@@ -318,37 +245,13 @@ old
             fill="#3B82F6"
           />
         </svg>
-      </div> 
+      </div>
 
-<!--             <svg
-        class="absolute top-0 left-0 h-full rounded-b-[3rem] z-10 pointer-events-none bottom-0 w-[150%] 
-        animate-wave waveFast animate-wave-fast"
-        viewBox="0 0 200 60"
-        preserveAspectRatio="none"
-      >
-=        <defs>
-          <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#3B82F6" />
-            <stop offset="50%" stop-color="#60A5FA" />
-            <stop offset="100%" stop-color="#3B82F6" />
-          </linearGradient>
-        </defs>
-
-        <path
-          d="M0,30 C40,60 60,0 100,30 C140,60 160,0 200,30 L200,60 L0,60 Z"
-
-          fill="url(#waveGradient)"
-        />
-      </svg>
- -->
       <!-- محتوى الفوتر -->
       <div class="relative z-10 text-center">
         <p class="text-xs sm:text-sm text-[#0F172A]">
           &copy; 2025 Delemar ERP — {{ $t("footer.rights") }}
         </p>
-        <!--         <p class="text-[10px] sm:text-xs opacity-70 ">
-          {{ $t("footer.powered") }}
-        </p>  -->
       </div>
     </footer>
   </div>
@@ -465,11 +368,7 @@ function handleNotificationUpdate() {
 function closeMenu() {
   showMenu.value = false;
 }
-/* 
-function handleNotificationUpdate() {
-  fetchNotification();
-}
- */
+
 onMounted(async () => {
   window.addEventListener("ws-update", handleWsUpdate);
   window.addEventListener("notification-update", handleNotificationUpdate);
@@ -560,33 +459,6 @@ useHead({
   animation: gradientMove 8s ease infinite;
 }
 
-/** {
-  color: #000000 ;
-} 
-
-
- .shiny-gold {
-  background: linear-gradient(90deg, #FFD700, #FFEA00, #FFD700);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  font-weight: bold;
-} */
-
-/* 
- @keyframes waveMove {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-25%);
-  }
-}
-.animate-wave {
-  animation: waveMove 10s linear infinite;
-} */
-
-
-
 @keyframes waveFast {
   0% {
     transform: translateX(0);
@@ -595,8 +467,6 @@ useHead({
     transform: translateX(-30%);
   }
 }
-
-
 
 .animate-wave-fast {
   animation: waveFast 6s linear infinite;

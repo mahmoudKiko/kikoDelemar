@@ -356,10 +356,33 @@ async function submitForm() {
 
     if (res.ok) {
       successMessage.value = t(data.message_key || "add.Success");
-      send({ type: "add", section });
-      window.dispatchEvent(
-        new CustomEvent("ws-update", { detail: { section } })
-      );
+/*       send({ type: "add", section });
+ */ 
+
+
+
+
+
+send({
+  type: "update",
+  table: "records",
+  section: section,
+  target_section: form.value.target_section || ""
+});
+
+window.dispatchEvent(
+  new CustomEvent("ws-update", {
+    detail: {
+      section: section,
+      target_section: form.value.target_section || ""
+    }
+  })
+);
+
+
+
+
+
 
       // ✅ Reset form & previews & file inputs
       form.value = {

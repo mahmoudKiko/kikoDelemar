@@ -1,37 +1,55 @@
 let socket = null;
 let isConnected = false;
 
-export function useWebSocket() {
+export function useWebSocket(onMessageCallback = null) {
   function connect() {
     if (isConnected) return;
     isConnected = true;
 
-//    socket = new WebSocket("ws://172.16.7.33:8080"); // استخدم IP السيرفر هنا
-     socket = new WebSocket("ws://192.168.2.150:8080"); // استخدم IP السيرفر هنا
+    // ✅ غيّر هذا الـ IP حسب سيرفرك الحقيقي
+    socket = new WebSocket("ws://192.168.2.150:8080");
 
     socket.onopen = () => {
-      console.log("✅ WebSocket connected", socket.readyState);
+      console.log("✅ WebSocket connected");
     };
 
-    socket.onmessage = async (message) => {
+    socket.onmessage = async (event) => {
       try {
-        let data = message.data;
-        if (data instanceof Blob) data = await data.text();
+        let data = event.data;
+        if (data instanceof Blob) {
+          data = await data.text(); // دعم الرسائل على شكل Blob
+        }
+
         const parsed = JSON.parse(data);
 
-        const eventName =
-          parsed.type === "notification" ? "notification-update" : "ws-update";
+        // أنواع الرسائل المسموح بها
+        const allowedTypes = ["update", "add", "delete", "edit"];
+        const eventName = allowedTypes.includes(parsed.type)
+          ? "ws-update"
+          : parsed.type === "notification"
+          ? "notification-update"
+          : null;
 
-        window.dispatchEvent(new CustomEvent(eventName, { detail: parsed }));
+        // ✅ تنفيذ الكول باك إن وُجد
+        if (typeof onMessageCallback === "function") {
+          onMessageCallback(parsed);
+        }
+
+        // ✅ إطلاق حدث عام للاستماع في أي مكان
+        if (eventName) {
+          window.dispatchEvent(new CustomEvent(eventName, { detail: parsed }));
+        } else {
+          console.warn("⚠️ Unknown WebSocket type:", parsed.type);
+        }
       } catch (error) {
-        console.warn("⚠️ Failed to parse message:", error);
+        console.warn("⚠️ Failed to parse WebSocket message:", error);
       }
     };
 
     socket.onclose = (e) => {
       console.log("🔌 WebSocket closed", e.code, e.reason);
       isConnected = false;
-      setTimeout(connect, 3000);
+      setTimeout(connect, 3000); // إعادة الاتصال بعد 3 ثوانٍ
     };
 
     socket.onerror = (e) => {
@@ -39,6 +57,7 @@ export function useWebSocket() {
     };
   }
 
+  // لإرسال رسائل من الكلاينت للسيرفر (نادر الاستخدام)
   function send(message) {
     if (socket && socket.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify(message));
@@ -47,7 +66,7 @@ export function useWebSocket() {
     }
   }
 
-  connect();
+  connect(); // يبدأ الاتصال مباشرة
 
   return { connect, send };
 }

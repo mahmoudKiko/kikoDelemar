@@ -497,8 +497,40 @@ async function deleteAllNow() {
   }
 }
 
-// استلام التحديث من WebSocket
+
+
+
+
+
+
+// ✅ الاستماع للرسالة المرسلة من السيرفر عند أي تعديل أو حذف أو إضافة
 function handleWsUpdate(e) {
+  const { section: from, target_section: to } = e.detail || {};
+
+  // ✅ إذا كان القسم الحالي مساوي للـ from أو to → أعد تحميل السجلات
+  if (section.value === from || section.value === to) {
+    fetchRecords();
+  }
+}
+
+onMounted(async () => {
+  window.addEventListener("ws-update", handleWsUpdate);
+
+  await checkSession();
+  if (isLoggedIn.value) fetchRecords();
+
+  // ✅ الاتصال بـ WebSocket مباشرة
+  connect();
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("ws-update", handleWsUpdate);
+});
+
+
+
+// استلام التحديث من WebSocket
+/* function handleWsUpdate(e) {
   const { section: updatedSection } = e.detail || {};
   if (updatedSection === section.value) {
     fetchRecords(); // تحديث البيانات تلقائيًا
@@ -515,7 +547,7 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   window.removeEventListener("ws-update", handleWsUpdate);
 });
-
+ */
 // تحديث عند تغيير البحث أو الفلاتر
 watch([search, timeFilter, status], () => {
   if (isLoggedIn.value) fetchRecords();

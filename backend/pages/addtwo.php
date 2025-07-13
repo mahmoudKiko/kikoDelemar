@@ -99,11 +99,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
     // ✅ إشعار WebSocket بعد نجاح الإضافة
-    require_once "../includes/websocket.php";
+     require_once "../includes/websocket.php";
     notifyWebSocket([
         "type" => "update",
         "section" => $section
-    ]);
+    ]); 
+
+
+
+/*     require_once "../includes/notify.php";
+
+$section = $_POST['section'] ?? ''; // القسم المنشئ
+$targetSection = $_POST['target_section'] ?? ''; // القسم المستهدف
+
+notifyWebSocket([
+  "type" => "update",
+  "table" => "records",
+  "section" => $section,
+  "target_section" => $targetSection
+]);
+ */
 
     http_response_code(201);
     echo json_encode(["message_key" => "record.add_success"]);

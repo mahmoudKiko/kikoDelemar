@@ -1,41 +1,79 @@
-// ws-server.js
 const WebSocket = require('ws');
-const wss = new WebSocket.Server({ port: 8080 });
+const express = require('express');
+const bodyParser = require('body-parser');
 
+const app = express();
+app.use(bodyParser.json());
+
+// ✅ WebSocket Server
+const wss = new WebSocket.Server({ port: 8080 });
 console.log('✅ WebSocket Server running on ws://localhost:8080');
 
-// عند اتصال عميل جديد
 wss.on('connection', function connection(ws) {
   console.log("🔌 Client connected");
 
-  // عند استقبال رسالة من عميل
   ws.on('message', function incoming(message) {
     try {
       let data = message;
-
-      // 🧠 إن كانت Buffer (مثل Blob)، حوّلها
       if (Buffer.isBuffer(message)) {
         data = message.toString();
       }
-
       const parsed = JSON.parse(data);
 
-      console.log("📩 Received:", parsed);
-
-      // 🔁 إرسال الرسالة إلى باقي العملاء
-      wss.clients.forEach(function each(client) {
-        if (client.readyState === WebSocket.OPEN) {
-          // ⚠️ يمكن تخصيص الإرسال للكل أو استثناء المرسل
-          client.send(JSON.stringify(parsed));
+      // ✅ ضمان وجود الحقول
+      if (parsed.type && parsed.record) {
+        if (!parsed.origin_section && parsed.record.origin_section) {
+          parsed.origin_section = parsed.record.origin_section;
         }
-      });
+        if (!parsed.target_section && parsed.record.target_section) {
+          parsed.target_section = parsed.record.target_section;
+        }
+      }
+
+      console.log("📩 Received from client:", parsed);
+
+      // ✅ بث الرسالة لكل العملاء
+      broadcast(parsed);
     } catch (err) {
       console.error("❌ Failed to parse message:", err.message);
     }
   });
 
-  // عند قطع الاتصال
   ws.on('close', () => {
     console.log("❎ Client disconnected");
   });
+});
+
+// ✅ API Endpoint للبث من PHP
+app.post('/broadcast', (req, res) => {
+  const parsed = req.body;
+
+  // ✅ ضمان الحقول لو جاي من PHP
+  if (parsed.type && parsed.record) {
+    if (!parsed.origin_section && parsed.record.origin_section) {
+      parsed.origin_section = parsed.record.origin_section;
+    }
+    if (!parsed.target_section && parsed.record.target_section) {
+      parsed.target_section = parsed.record.target_section;
+    }
+  }
+
+  console.log("📢 Broadcast from PHP:", parsed);
+
+  broadcast(parsed);
+
+  res.json({ status: 'ok' });
+});
+
+function broadcast(data) {
+  const message = JSON.stringify(data);
+  wss.clients.forEach((client) => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(message);
+    }
+  });
+}
+
+app.listen(3000, () => {
+  console.log('✅ HTTP API running on http://localhost:3000');
 });

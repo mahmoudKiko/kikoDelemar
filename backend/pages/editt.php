@@ -59,8 +59,8 @@ function uploadFile($input, $types, $dir)
 }
 
 // ✅ عرض البيانات (GET)
-if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    echo json_encode([
+ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+/*     echo json_encode([
         'id' => $old['id'],
         'title' => $old['title'],
         'description' => $old['description'],
@@ -70,9 +70,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         'excel_file' => $old['excel_file'] ? "/uploads/excel/{$old['excel_file']}" : null,
         'pdf_file' => $old['pdf_file'] ? "/uploads/pdf/{$old['pdf_file']}" : null,
         'target_section' => $old['target_section'],
-    ]);
+    ]); */
+
+
+    echo json_encode([
+    'id' => $old['id'],
+    'title' => $old['title'],
+    'description' => $old['description'],
+    'status' => $old['status'],
+    'comment' => $old['comment'],
+    'image' => $old['image'] ? "/uploads/images/{$old['image']}" : null,
+    'excel_file' => $old['excel_file'] ? "/uploads/excel/{$old['excel_file']}" : null,
+    'pdf_file' => $old['pdf_file'] ? "/uploads/pdf/{$old['pdf_file']}" : null,
+    'target_section' => $old['target_section'],
+    'origin_section' => $old['section'], // ✅ القسم الأصلي للسجل
+]);
+
+
     exit;
-}
+} 
+
+
 
 // ✅ تعديل البيانات (POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -156,17 +174,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // ✅ إشعار WebSocket بعد التحديث الناجح
     if ($success) {
         require_once "../includes/websocket.php";
-        notifyWebSocket([
+   /*      notifyWebSocket([
             "type" => "update",
             "section" => $section
-        ]);
+        ]); */
+
+
+        notifyWebSocket([
+    "type" => "update",
+    "section" => $section,
+    "origin_section" => $old['section'], // القسم الأصلي للسجل
+    "target_section" => $targetSection, // القسم المستهدف
+    "record" => [
+        'id' => $id,
+        'title' => $title,
+        'description' => $description,
+        'status' => $status,
+        'comment' => $comment,
+        'image' => $image ? "/uploads/images/$image" : null,
+        'excel_file' => $excel ? "/uploads/excel/$excel" : null,
+        'pdf_file' => $pdf ? "/uploads/pdf/$pdf" : null,
+        'target_section' => $targetSection,
+        'updated_at' => date('Y-m-d H:i:s')
+    ]
+]);
+
     }
 
-    echo json_encode([
+/*     echo json_encode([
         'success' => $success,
         'message' => $success ? 'success.record_updated' : 'errors.update_failed',
         'redirect' => $success ? "/sections/$section/list" : null
-    ]);
+    ]); */
+
+
+    echo json_encode([
+    'success' => $success,
+    'message' => $success ? 'success.record_updated' : 'errors.update_failed',
+    'record' => $success ? [
+        'id' => $id,
+        'title' => $title,
+        'description' => $description,
+        'status' => $status,
+        'comment' => $comment,
+        'image' => $image ? "/uploads/images/$image" : null,
+        'excel_file' => $excel ? "/uploads/excel/$excel" : null,
+        'pdf_file' => $pdf ? "/uploads/pdf/$pdf" : null,
+        'target_section' => $targetSection,
+        'updated_at' => date('Y-m-d H:i:s')
+    ] : null ,
+     'redirect' => $success ? "/sections/$section/list" : null
+]);
+
     exit;
 }
 

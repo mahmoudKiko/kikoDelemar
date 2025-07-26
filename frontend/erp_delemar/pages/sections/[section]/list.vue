@@ -303,16 +303,14 @@
       </div>
     </div>
   </transition>
-</template>
-<script setup>
+</template><script setup>
 import { useRoute, useRouter } from "vue-router";
-import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
+import { ref, computed, onMounted, onUnmounted, watch, watchEffect } from "vue";
 import { useAuth } from "@/composables/useAuth";
 import { useDeleteRecord } from "~/composables/useDeleteRecord";
 import { useI18n } from "vue-i18n";
 import { useWebSocket } from "@/composables/useWebSocket";
 import { useHead } from "#imports";
-import { watchEffect } from "vue";
 
 import {
   PencilSquareIcon,
@@ -322,7 +320,9 @@ import {
   PlusIcon,
 } from "@heroicons/vue/24/outline";
 
-const { send } = useWebSocket();
+// ✅ WebSocket
+const { send, connect } = useWebSocket();
+
 const { t, locale } = useI18n();
 const { deleteRecord, deleteRecords, deleteAllRecords } = useDeleteRecord();
 const { isLoggedIn, checkSession } = useAuth();
@@ -331,15 +331,19 @@ const route = useRoute();
 const router = useRouter();
 const section = computed(() => route.params.section || "");
 
+// الفلاتر
 const search = ref("");
 const timeFilter = ref("all");
 const status = ref("");
+
+// البيانات
 const response = ref(null);
 const loading = ref(false);
 const error = ref(null);
 const selectedIds = ref([]);
 const selectAll = ref(false);
 const visibleCount = ref(10);
+
 const config = useRuntimeConfig();
 const BASE_URL = config.public.baseURL;
 
@@ -421,7 +425,7 @@ function viewRecord(id) {
   router.push(`/view/${section.value}/${id}`);
 }
 
-// تحميل السجلات
+// ✅ تحميل السجلات
 async function fetchRecords() {
   loading.value = true;
   error.value = null;
@@ -453,7 +457,7 @@ async function fetchRecords() {
   }
 }
 
-// حذف سجل واحد
+// ✅ حذف سجل واحد
 async function deleteOneNow(sectionParam, id) {
   const result = await deleteRecord(sectionParam, id);
   if (result.success) {
@@ -465,7 +469,7 @@ async function deleteOneNow(sectionParam, id) {
   }
 }
 
-// حذف المحدد
+// ✅ حذف المحدد
 async function deleteSelectedNow() {
   const result = await deleteRecords(section.value, selectedIds.value);
   if (result.success) {
@@ -480,7 +484,7 @@ async function deleteSelectedNow() {
   }
 }
 
-// حذف الكل
+// ✅ حذف الكل
 async function deleteAllNow() {
   const result = await deleteAllRecords(section.value, {
     search: search.value,
@@ -497,71 +501,110 @@ async function deleteAllNow() {
   }
 }
 
-
-
-
-
-
-
-// ✅ الاستماع للرسالة المرسلة من السيرفر عند أي تعديل أو حذف أو إضافة
-function handleWsUpdate(e) {
-  const { section: from, target_section: to } = e.detail || {};
-
-  // ✅ إذا كان القسم الحالي مساوي للـ from أو to → أعد تحميل السجلات
-  if (section.value === from || section.value === to) {
-    fetchRecords();
-  }
-}
-
-onMounted(async () => {
-  window.addEventListener("ws-update", handleWsUpdate);
-
-  await checkSession();
-  if (isLoggedIn.value) fetchRecords();
-
-  // ✅ الاتصال بـ WebSocket مباشرة
-  connect();
-});
-
-onBeforeUnmount(() => {
-  window.removeEventListener("ws-update", handleWsUpdate);
-});
-
-
-
-// استلام التحديث من WebSocket
+// ✅ WebSocket تحديث مباشر
 /* function handleWsUpdate(e) {
-  const { section: updatedSection } = e.detail || {};
-  if (updatedSection === section.value) {
-    fetchRecords(); // تحديث البيانات تلقائيًا
+  const { type, record, origin_section, target_section } = e.detail;
+
+  // ✅ التحديث إذا كان القسم الحالي مساوي للأصل أو المستهدف
+  if (section.value === origin_section || section.value === target_section) {
+    if (type === "edit") {
+      const index = response.value.records.findIndex(r => r.id == record.id);
+      if (index !== -1) {
+        response.value.records[index] = record;
+      }
+    } else if (type === "add") {
+      response.value.records.unshift(record);
+    } else if (type === "delete") {
+      response.value.records = response.value.records.filter(r => r.id != record.id);
+    }
+  }
+} */
+
+
+
+/*
+
+function cleanSection(name) {
+  return name ? name.replace('_admin', '') : '';
+}
+
+ function handleWsUpdate(e) {
+  const { type, record, origin_section, target_section } = e.detail;
+  
+  const current = cleanSection(section.value);
+  const origin = cleanSection(origin_section);
+  const target = cleanSection(target_section);
+
+  if (current === origin || current === target) {
+    if (type === "edit") {
+      const index = response.value.records.findIndex(r => r.id == record.id);
+      if (index !== -1) {
+        response.value.records[index] = record;
+      }
+    } else if (type === "add") {
+      response.value.records.unshift(record);
+    } else if (type === "delete") {
+      response.value.records = response.value.records.filter(r => r.id != record.id);
+    }
+  }
+}
+ */
+
+
+
+ function cleanSection(name) {
+  return name ? name.replace('_admin', '') : '';
+}
+
+function handleWsUpdate(e) {
+  const { type, record, origin_section, target_section } = e.detail;
+
+  const current = cleanSection(section.value);
+  const origin = origin_section ? cleanSection(origin_section) : null;
+  const target = target_section ? cleanSection(target_section) : null;
+
+  if (current === origin || current === target) {
+    if (type === "edit") {
+      const index = response.value.records.findIndex(r => r.id == record.id);
+      if (index !== -1) {
+        response.value.records[index] = record; // تحديث الصف
+      } else {
+        response.value.records.unshift(record); // لو مش موجود نضيفه
+      }
+    } else if (type === "add") {
+      response.value.records.unshift(record);
+    } else if (type === "delete") {
+      response.value.records = response.value.records.filter(r => r.id != record.id);
+    }
   }
 }
 
-// بدء التشغيل
+
 onMounted(async () => {
+  connect();
   window.addEventListener("ws-update", handleWsUpdate);
+
   await checkSession();
   if (isLoggedIn.value) fetchRecords();
 });
 
-onBeforeUnmount(() => {
+onUnmounted(() => {
   window.removeEventListener("ws-update", handleWsUpdate);
 });
- */
-// تحديث عند تغيير البحث أو الفلاتر
+
+// ✅ تحديث عند تغيير البحث أو الفلاتر
 watch([search, timeFilter, status], () => {
   if (isLoggedIn.value) fetchRecords();
 });
 
-// السجلات المعروضة
-const records = computed(
-  () =>
-    response.value?.records
-      ?.map(({ can_edit, can_delete, ...rest }) => rest)
-      ?.slice(0, visibleCount.value) || []
+// ✅ السجلات المعروضة
+const records = computed(() =>
+  response.value?.records
+    ?.map(({ can_edit, can_delete, ...rest }) => rest)
+    ?.slice(0, visibleCount.value) || []
 );
 
-// رؤوس الجدول
+// ✅ رؤوس الجدول
 const headers = computed(() =>
   response.value?.records?.length
     ? Object.keys(response.value.records[0]).filter(
@@ -573,12 +616,6 @@ const headers = computed(() =>
 // النسخة الأصلية (للتعديل / الحذف حسب الصلاحية)
 const originalRecords = computed(() => response.value?.records || []);
 </script>
-
-<style scoped>
-* {
-  color: #0c0c0c;
-}
-</style>
 
 <style scoped>
 * {

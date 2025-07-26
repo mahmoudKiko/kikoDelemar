@@ -1,16 +1,17 @@
 let socket = null;
 let isConnected = false;
 
-export function useWebSocket(onMessageCallback = null) {
+export function useWebSocket(onMessageCallback = null, section = '') {
   function connect() {
     if (isConnected) return;
     isConnected = true;
 
-    // ✅ غيّر هذا الـ IP حسب سيرفرك الحقيقي
-    socket = new WebSocket("ws://192.168.2.150:8080");
+    // ✅ تمرير القسم في رابط WebSocket
+    const wsUrl = `ws://192.168.2.150:8080?section=${encodeURIComponent(section)}`;
+    socket = new WebSocket(wsUrl);
 
     socket.onopen = () => {
-      console.log("✅ WebSocket connected");
+      console.log(`✅ WebSocket connected [Section: ${section}]`);
     };
 
     socket.onmessage = async (event) => {
@@ -22,7 +23,7 @@ export function useWebSocket(onMessageCallback = null) {
 
         const parsed = JSON.parse(data);
 
-        // أنواع الرسائل المسموح بها
+        // ✅ أنواع الرسائل المسموح بها
         const allowedTypes = ["update", "add", "delete", "edit"];
         const eventName = allowedTypes.includes(parsed.type)
           ? "ws-update"
@@ -57,12 +58,13 @@ export function useWebSocket(onMessageCallback = null) {
     };
   }
 
-  // لإرسال رسائل من الكلاينت للسيرفر (نادر الاستخدام)
+  // ✅ لإرسال رسائل من العميل للسيرفر
   function send(message) {
     if (socket && socket.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify(message));
     } else {
-      console.warn("📡 WebSocket not open. Message not sent.");
+      console.warn("📡 WebSocket not open. Message queued.");
+      setTimeout(() => send(message), 2000); // إعادة المحاولة بعد ثانيتين
     }
   }
 

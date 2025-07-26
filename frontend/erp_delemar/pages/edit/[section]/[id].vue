@@ -196,13 +196,12 @@
       </div>
     </div>
   </div>
-</template>
-<script setup>
+</template><script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuth } from "~/composables/useAuth";
 import { useI18n } from "vue-i18n";
-import { useWebSocket } from "@/composables/useWebSocket"; // ✅ مضاف
+import { useWebSocket } from "@/composables/useWebSocket";
 import { useHead } from "#imports";
 import { watchEffect } from "vue";
 
@@ -210,7 +209,7 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const { user, checkPermission, checkSession } = useAuth();
-const { send } = useWebSocket(); // ✅ مضاف
+const { send } = useWebSocket();
 
 const config = useRuntimeConfig();
 const BASE_URL = `${config.public.baseURL}`;
@@ -230,6 +229,7 @@ const form = ref({
   status: "",
   comment: "",
   target_section: "",
+  origin_section: "", // ✅ القسم الأصلي
   image: null,
   excel_file: null,
   pdf_file: null,
@@ -238,11 +238,7 @@ const form = ref({
   pdfUrl: "",
 });
 
-const removedFiles = ref({
-  image: false,
-  excel: false,
-  pdf: false,
-});
+const removedFiles = ref({ image: false, excel: false, pdf: false });
 
 const canSelectStatus = computed(() =>
   ["admin", `${section}_admin`].includes(user.value?.role)
@@ -268,19 +264,9 @@ function getSecureUrl(type, path) {
 }
 
 function removeFile(type) {
-  if (type === "image") {
-    form.value.imageUrl = "";
-    form.value.image = null;
-    removedFiles.value.image = true;
-  } else if (type === "excel") {
-    form.value.excelUrl = "";
-    form.value.excel_file = null;
-    removedFiles.value.excel = true;
-  } else if (type === "pdf") {
-    form.value.pdfUrl = "";
-    form.value.pdf_file = null;
-    removedFiles.value.pdf = true;
-  }
+  form.value[`${type}Url`] = "";
+  form.value[type === "excel" ? "excel_file" : type] = null;
+  removedFiles.value[type] = true;
 }
 
 function handleFileChange(e, field) {
@@ -299,7 +285,6 @@ onMounted(async () => {
 
   loading.value = true;
 
-  // 🔄 تحميل الأقسام المستهدفة
   try {
     const roleForm = new FormData();
     roleForm.append("role", user.value?.role || "");
@@ -311,22 +296,16 @@ onMounted(async () => {
     });
 
     const data = await res.json();
-    targetSections.value = (data.roles || []).map((r) =>
-      r.replace("_admin", "")
-    );
+    targetSections.value = (data.roles || []).map((r) => r.replace("_admin", ""));
   } catch (e) {
     console.error("⚠️ خطأ في تحميل الأقسام المستهدفة", e);
   }
 
-  // 📦 تحميل بيانات السجل
   try {
-    const res = await fetch(
-      `${BASE_URL}/pages/editt.php?section=${section}&id=${id}`,
-      {
-        method: "GET",
-        credentials: "include",
-      }
-    );
+    const res = await fetch(`${BASE_URL}/pages/editt.php?section=${section}&id=${id}`, {
+      method: "GET",
+      credentials: "include",
+    });
 
     const data = await res.json();
 
@@ -341,6 +320,7 @@ onMounted(async () => {
       status: data.status || "",
       comment: data.comment || "",
       target_section: (data.target_section || "").replace("_admin", ""),
+      origin_section: (data.origin_section || section).replace("_admin", ""), // ✅ إضافة الأصل
       imageUrl: data.image || "",
       excelUrl: data.excel_file || "",
       pdfUrl: data.pdf_file || "",
@@ -363,33 +343,22 @@ async function submitForm() {
     formData.append("description", form.value.description.trim());
     formData.append("comment", form.value.comment.trim());
 
-    if (canSelectStatus.value) {
-      formData.append("status", form.value.status);
-    }
+    if (canSelectStatus.value) formData.append("status", form.value.status);
+    if (canSelectTargetSection.value) formData.append("target_section", form.value.target_section);
 
-    if (canSelectTargetSection.value) {
-      formData.append("target_section", form.value.target_section);
-    }
-
-    if (form.value.image instanceof File)
-      formData.append("image", form.value.image);
-    if (form.value.excel_file instanceof File)
-      formData.append("excel_file", form.value.excel_file);
-    if (form.value.pdf_file instanceof File)
-      formData.append("pdf_file", form.value.pdf_file);
+    if (form.value.image instanceof File) formData.append("image", form.value.image);
+    if (form.value.excel_file instanceof File) formData.append("excel_file", form.value.excel_file);
+    if (form.value.pdf_file instanceof File) formData.append("pdf_file", form.value.pdf_file);
 
     if (removedFiles.value.image) formData.append("remove_image", "1");
     if (removedFiles.value.excel) formData.append("remove_excel", "1");
     if (removedFiles.value.pdf) formData.append("remove_pdf", "1");
 
-    const res = await fetch(
-      `${BASE_URL}/pages/editt.php?section=${section}&id=${id}`,
-      {
-        method: "POST",
-        credentials: "include",
-        body: formData,
-      }
-    );
+    const res = await fetch(`${BASE_URL}/pages/editt.php?section=${section}&id=${id}`, {
+      method: "POST",
+      credentials: "include",
+      body: formData,
+    });
 
     const data = await res.json();
 
@@ -398,8 +367,27 @@ async function submitForm() {
     } else {
       success.value = t(data.message || "success.record_updated");
 
-      // ✅ إرسال إشعار WebSocket لتحديث الصفحات الأخرى
-      send({ type: "update", section });
+      // ✅ إرسال بيانات التحديث عبر WebSocket مع القسم الأصلي
+      const payload = {
+        type: "edit",
+        origin_section: form.value.origin_section || section, // ✅ الأصل من البيانات أو section
+        target_section: form.value.target_section || null,
+        record: {
+          id,
+          title: form.value.title,
+          description: form.value.description,
+          status: form.value.status,
+          target_section: form.value.target_section,
+          comment: form.value.comment,
+          image_url: form.value.imageUrl,
+          excel_url: form.value.excelUrl,
+          pdf_url: form.value.pdfUrl,
+          updated_at: new Date().toISOString(),
+        },
+      };
+
+      console.log("✅ تم إرسال التحديث عبر WebSocket:", payload);
+      send(payload);
 
       if (data.redirect) {
         setTimeout(() => {

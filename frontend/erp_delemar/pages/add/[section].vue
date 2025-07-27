@@ -359,9 +359,14 @@ async function submitForm() {
 /*       send({ type: "add", section });
  */ 
 
+  send({
+    type: "add",
+    record: data.record, // السجل الجديد القادم من السيرفر
+    origin_section: section,
+    target_section: form.value.target_section || ""
+  });
 
-
-
+/* 
 
 send({
   type: "update",
@@ -369,7 +374,7 @@ send({
   section: section,
   target_section: form.value.target_section || ""
 });
-
+ */
 window.dispatchEvent(
   new CustomEvent("ws-update", {
     detail: {

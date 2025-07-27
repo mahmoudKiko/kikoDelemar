@@ -1,7 +1,6 @@
 <?php
 require_once "../includes/auth.php";
 requireLogin();
-
 require_once "../includes/db.php";
 
 header("Content-Type: application/json");
@@ -21,6 +20,7 @@ if (!checkPermission($section)) {
 
 $role = $_SESSION['user']['role'];
 $userId = $_SESSION['user']['id'];
+$username = $_SESSION['user']['username'] ?? 'unknown';
 $canEdit = ($role === 'admin' || $role === $section . '_admin' || $role === $section);
 
 if (!$canEdit) {
@@ -56,12 +56,6 @@ function uploadFile($fileInputName, $allowedTypes, $uploadDir)
     return move_uploaded_file($fileTmp, $dest) ? $newFileName : null;
 }
 
-// ✅ قراءة كل الصلاحيات الإدارية عدا صاحب الجلسة
-$stmtRoles = $pdo->prepare("SELECT DISTINCT role FROM users WHERE role LIKE '%admin%'");
-$stmtRoles->execute();
-$allAdminRoles = $stmtRoles->fetchAll(PDO::FETCH_COLUMN);
-$filteredRoles = array_filter($allAdminRoles, fn($r) => $r !== $role);
-
 // ✅ إضافة السجل
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title         = $_POST['title'] ?? '';
@@ -79,11 +73,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $excelFile = uploadFile('excel_file', ['xls', 'xlsx'], $excelDir);
     $pdfFile   = uploadFile('pdf_file', ['pdf'], $pdfDir);
 
+    // ✅ إدخال السجل
     $stmt = $pdo->prepare("INSERT INTO records (
         section, title, description, status, created_by, updated_by, 
         created_at, updated_at, image, excel_file, pdf_file, target_section
     ) VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW(), ?, ?, ?, ?)");
-
     $stmt->execute([
         $cleanSection,
         $title,
@@ -97,31 +91,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $targetSection
     ]);
 
+    $lastId = $pdo->lastInsertId();
 
-    // ✅ إشعار WebSocket بعد نجاح الإضافة
-     require_once "../includes/websocket.php";
+    // ✅ جلب بيانات السجل الجديد
+    $stmt = $pdo->prepare("SELECT * FROM records WHERE id = ?");
+    $stmt->execute([$lastId]);
+    $newRecord = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$newRecord) {
+        http_response_code(500);
+        echo json_encode(["error_key" => "error.fetch_new_record_failed"]);
+        exit;
+    }
+
+    // ✅ نفس تنسيق list.php
+    $imageUrl = $newRecord['image'] ? "uploads/images/" . $newRecord['image'] : null;
+    $excelUrl = $newRecord['excel_file'] ? "uploads/excel/" . $newRecord['excel_file'] : null;
+    $pdfUrl   = $newRecord['pdf_file'] ? "uploads/pdf/" . $newRecord['pdf_file'] : null;
+
+    $formattedRecord = [
+        "id" => $newRecord['id'],
+        "title" => $newRecord['title'],
+        "description" => $newRecord['description'],
+        "comment" => $newRecord['comment'] ?? '',
+        "status" => $newRecord['status'],
+        "section" => $newRecord['section'],
+        "target_section" => $newRecord['target_section'],
+        "created_by" => $username,
+        "updated_by" => $username,
+        "created_at" => $newRecord['created_at'],
+        "updated_at" => $newRecord['updated_at'],
+        "image_url" => $imageUrl,
+        "excel_url" => $excelUrl,
+        "pdf_url" => $pdfUrl,
+        "can_edit" => true,
+        "can_delete" => true
+    ];
+
+    // ✅ إشعار WebSocket مع السجل الجديد
+    require_once "../includes/websocket.php";
     notifyWebSocket([
-        "type" => "update",
-        "section" => $section
-    ]); 
-
-
-
-/*     require_once "../includes/notify.php";
-
-$section = $_POST['section'] ?? ''; // القسم المنشئ
-$targetSection = $_POST['target_section'] ?? ''; // القسم المستهدف
-
-notifyWebSocket([
-  "type" => "update",
-  "table" => "records",
-  "section" => $section,
-  "target_section" => $targetSection
-]);
- */
+        "type" => "add",
+        "record" => $formattedRecord,
+        "origin_section" => $section,
+        "target_section" => $targetSection
+    ]);
 
     http_response_code(201);
-    echo json_encode(["message_key" => "record.add_success"]);
+    echo json_encode([
+        "message_key" => "record.add_success",
+        "record" => $formattedRecord
+    ], JSON_UNESCAPED_UNICODE);
     exit;
 }
 

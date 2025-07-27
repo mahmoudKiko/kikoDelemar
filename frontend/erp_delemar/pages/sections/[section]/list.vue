@@ -577,7 +577,36 @@ function handleWsUpdate(e) {
       response.value.records = response.value.records.filter(r => r.id != record.id);
     }
   }
+} 
+
+/* 
+function handleWsUpdate(e) {
+  const { type, record, origin_section, target_section } = e.detail;
+
+  const current = cleanSection(section.value);
+  const origin = origin_section ? cleanSection(origin_section) : null;
+  const target = target_section ? cleanSection(target_section) : null;
+
+  if (current === origin || current === target) {
+    if (type === "edit") {
+      const index = response.value.records.findIndex(r => r.id == record.id);
+      if (index !== -1) {
+        response.value.records[index] = record; // ✅ تحديث الصف إذا كان موجود
+      }
+    } 
+    else if (type === "add") {
+      const exists = response.value.records.some(r => r.id == record.id);
+      if (!exists) {
+        response.value.records.unshift(record); // ✅ إضافة فقط إذا غير موجود
+      }
+    } 
+    else if (type === "delete") {
+      response.value.records = response.value.records.filter(r => r.id != record.id);
+    }
+  }
 }
+ */
+
 
 
 onMounted(async () => {

@@ -72,6 +72,8 @@ function uploadFile($input, $types, $dir)
         'target_section' => $old['target_section'],
     ]); */
 
+        $now = time();
+
 
     echo json_encode([
     'id' => $old['id'],
@@ -79,9 +81,15 @@ function uploadFile($input, $types, $dir)
     'description' => $old['description'],
     'status' => $old['status'],
     'comment' => $old['comment'],
-    'image' => $old['image'] ? "/uploads/images/{$old['image']}" : null,
+/*     'image' => $old['image'] ? "/uploads/images/{$old['image']}" : null,
     'excel_file' => $old['excel_file'] ? "/uploads/excel/{$old['excel_file']}" : null,
-    'pdf_file' => $old['pdf_file'] ? "/uploads/pdf/{$old['pdf_file']}" : null,
+    'pdf_file' => $old['pdf_file'] ? "/uploads/pdf/{$old['pdf_file']}" : null, */
+
+'image' => $old['image'] ? "/uploads/images/{$old['image']}?t=$now" : null,
+'excel_file' => $old['excel_file'] ? "/uploads/excel/{$old['excel_file']}?t=$now" : null,
+'pdf_file' => $old['pdf_file'] ? "/uploads/pdf/{$old['pdf_file']}?t=$now" : null,
+
+
     'target_section' => $old['target_section'],
     'origin_section' => $old['section'], // ✅ القسم الأصلي للسجل
             'created_at' => $old['created_at']
@@ -181,6 +189,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             "section" => $section
         ]); */
 
+    $now = time();
 
         notifyWebSocket([
     "type" => "update",
@@ -210,9 +219,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     'section' => $old['section'],
     'origin_section' => $old['section'],
     'target_section' => $targetSection,
-    'image_url' => $image ? "/uploads/images/$image" : null,
+/*     'image_url' => $image ? "/uploads/images/$image" : null,
     'excel_url' => $excel ? "/uploads/excel/$excel" : null,
-    'pdf_url' => $pdf ? "/uploads/pdf/$pdf" : null,
+    'pdf_url' => $pdf ? "/uploads/pdf/$pdf" : null, */
+
+
+'image_url' => $image ? "/uploads/images/$image?t=$now" : null,
+'excel_url' => $excel ? "/uploads/excel/$excel?t=$now" : null,
+'pdf_url' => $pdf ? "/uploads/pdf/$pdf?t=$now" : null,
+
         'created_at' => $old['created_at'], 
 
     'updated_at' => date('Y-m-d H:i:s'),

@@ -372,25 +372,16 @@ async function submitForm() {
     } else {
       success.value = t(data.message || "success.record_updated");
 
-      // ✅ إرسال بيانات التحديث عبر WebSocket مع القسم الأصلي
-/*       const payload = {
-        type: "edit",
-        origin_section: form.value.origin_section || section, // ✅ الأصل من البيانات أو section
-        target_section: form.value.target_section || null,
-        record: {
-          id,
-          title: form.value.title,
-          description: form.value.description,
-          status: form.value.status,
-          target_section: form.value.target_section,
-          comment: form.value.comment,
-          image_url: form.value.imageUrl,
-          excel_url: form.value.excelUrl,
-          pdf_url: form.value.pdfUrl,
-          updated_at: new Date().toISOString(),
-        },
-      }; */
 
+
+// ✅ تحديث روابط الملفات فوراً بعد حفظ التعديل
+if (data.record?.image_url) form.value.imageUrl = data.record.image_url;
+if (data.record?.excel_url) form.value.excelUrl = data.record.excel_url;
+if (data.record?.pdf_url) form.value.pdfUrl = data.record.pdf_url;
+
+
+
+const timestamp = Date.now();
 
       const payload = {
   type: "edit",
@@ -413,10 +404,13 @@ async function submitForm() {
       created_at: form.value.created_at, // ✅ أضف هذا السطر هنا
 
     updated_at: new Date().toISOString(),
-    image_url: form.value.imageUrl,
+/*     image_url: form.value.imageUrl,
     excel_url: form.value.excelUrl,
-    pdf_url: form.value.pdfUrl,
-    
+    pdf_url: form.value.pdfUrl, */
+       image_url: form.value.imageUrl ? `${form.value.imageUrl}?t=${timestamp}` : "",
+    excel_url: form.value.excelUrl ? `${form.value.excelUrl}?t=${timestamp}` : "",
+    pdf_url: form.value.pdfUrl ? `${form.value.pdfUrl}?t=${timestamp}` : "",
+
     can_edit: true,
     can_delete: true,
   },

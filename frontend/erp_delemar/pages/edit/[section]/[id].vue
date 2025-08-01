@@ -236,6 +236,8 @@ const form = ref({
   imageUrl: "",
   excelUrl: "",
   pdfUrl: "",
+    created_at: "", 
+
 });
 
 const removedFiles = ref({ image: false, excel: false, pdf: false });
@@ -324,6 +326,8 @@ onMounted(async () => {
       imageUrl: data.image || "",
       excelUrl: data.excel_file || "",
       pdfUrl: data.pdf_file || "",
+      created_at: data.created_at || "", // ✅ أضف هذا السطر بعد باقي البيانات
+
     });
   } catch (e) {
     error.value = t("errors.connection_failed");
@@ -341,6 +345,7 @@ async function submitForm() {
     const formData = new FormData();
     formData.append("title", form.value.title.trim());
     formData.append("description", form.value.description.trim());
+    formData.append("comment", form.value.comment.trim());
     formData.append("comment", form.value.comment.trim());
 
     if (canSelectStatus.value) formData.append("status", form.value.status);
@@ -368,7 +373,7 @@ async function submitForm() {
       success.value = t(data.message || "success.record_updated");
 
       // ✅ إرسال بيانات التحديث عبر WebSocket مع القسم الأصلي
-      const payload = {
+/*       const payload = {
         type: "edit",
         origin_section: form.value.origin_section || section, // ✅ الأصل من البيانات أو section
         target_section: form.value.target_section || null,
@@ -384,7 +389,39 @@ async function submitForm() {
           pdf_url: form.value.pdfUrl,
           updated_at: new Date().toISOString(),
         },
-      };
+      }; */
+
+
+      const payload = {
+  type: "edit",
+  origin_section: form.value.origin_section || section,
+  target_section: form.value.target_section || null,
+  record: {
+    id,
+    title: form.value.title,
+    description: form.value.description,
+        comment: form.value.comment,
+
+    status: form.value.status,
+    section: form.value.origin_section || section,
+    target_section: form.value.target_section,
+
+
+
+    created_by: user.value?.username || "", // اختياري لو عندك
+    updated_by: user.value?.username || "", // اختياري لو عندك
+      created_at: form.value.created_at, // ✅ أضف هذا السطر هنا
+
+    updated_at: new Date().toISOString(),
+    image_url: form.value.imageUrl,
+    excel_url: form.value.excelUrl,
+    pdf_url: form.value.pdfUrl,
+    
+    can_edit: true,
+    can_delete: true,
+  },
+};
+
 
       console.log("✅ تم إرسال التحديث عبر WebSocket:", payload);
       send(payload);

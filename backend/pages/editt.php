@@ -84,6 +84,8 @@ function uploadFile($input, $types, $dir)
     'pdf_file' => $old['pdf_file'] ? "/uploads/pdf/{$old['pdf_file']}" : null,
     'target_section' => $old['target_section'],
     'origin_section' => $old['section'], // ✅ القسم الأصلي للسجل
+            'created_at' => $old['created_at']
+
 ]);
 
 
@@ -185,7 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     "section" => $section,
     "origin_section" => $old['section'], // القسم الأصلي للسجل
     "target_section" => $targetSection, // القسم المستهدف
-    "record" => [
+/*     "record" => [
         'id' => $id,
         'title' => $title,
         'description' => $description,
@@ -196,7 +198,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'pdf_file' => $pdf ? "/uploads/pdf/$pdf" : null,
         'target_section' => $targetSection,
         'updated_at' => date('Y-m-d H:i:s')
-    ]
+    ] */
+
+
+    "record" => [
+    'id' => $id,
+    'title' => $title,
+    'description' => $description,
+    'status' => $status,
+    'comment' => $comment,
+    'section' => $old['section'],
+    'origin_section' => $old['section'],
+    'target_section' => $targetSection,
+    'image_url' => $image ? "/uploads/images/$image" : null,
+    'excel_url' => $excel ? "/uploads/excel/$excel" : null,
+    'pdf_url' => $pdf ? "/uploads/pdf/$pdf" : null,
+        'created_at' => $old['created_at'], 
+
+    'updated_at' => date('Y-m-d H:i:s'),
+    'can_edit' => true,
+    'can_delete' => true
+]
+
 ]);
 
     }
@@ -211,7 +234,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     echo json_encode([
     'success' => $success,
     'message' => $success ? 'success.record_updated' : 'errors.update_failed',
-    'record' => $success ? [
+/*     'record' => $success ? [
         'id' => $id,
         'title' => $title,
         'description' => $description,
@@ -222,7 +245,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'pdf_file' => $pdf ? "/uploads/pdf/$pdf" : null,
         'target_section' => $targetSection,
         'updated_at' => date('Y-m-d H:i:s')
-    ] : null ,
+    ] : null , */
+
+
+    'record' => $success ? [
+    'id' => $id,
+    'title' => $title,
+    'description' => $description,
+    'status' => $status,
+    'comment' => $comment,
+    'section' => $old['section'],           // ✅ القسم الأصلي
+    'origin_section' => $old['section'],    // ✅ لمطابقة WebSocket
+    'target_section' => $targetSection,
+    'image_url' => $image ? "/uploads/images/$image" : null,
+    'excel_url' => $excel ? "/uploads/excel/$excel" : null,
+    'pdf_url' => $pdf ? "/uploads/pdf/$pdf" : null,
+        'created_at' => $old['created_at'], // ✅ أضف هذا
+
+    'updated_at' => date('Y-m-d H:i:s'),
+    'can_edit' => true,
+    'can_delete' => true
+] : null,
+
      'redirect' => $success ? "/sections/$section/list" : null
 ]);
 

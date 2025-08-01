@@ -7,7 +7,7 @@ export function useWebSocket(onMessageCallback = null, section = '') {
     isConnected = true;
 
     // ✅ تمرير القسم في رابط WebSocket
-    const wsUrl = `ws://192.168.2.150:8080?section=${encodeURIComponent(section)}`;
+    const wsUrl = `ws://192.168.100.150:8080?section=${encodeURIComponent(section)}`;
     socket = new WebSocket(wsUrl);
 
     socket.onopen = () => {

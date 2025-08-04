@@ -420,6 +420,20 @@ const timestamp = Date.now();
       console.log("✅ تم إرسال التحديث عبر WebSocket:", payload);
       send(payload);
 
+// إذا تم تغيير القسم المستهدف، نرسل حذف للقسم السابق
+if (form.value.origin_section && form.value.origin_section !== form.value.target_section) {
+  const deletePayload = {
+    type: "delete",
+    section: form.value.origin_section,
+    record: {
+      id,
+    },
+  };
+  send(deletePayload);
+}
+
+
+
       if (data.redirect) {
         setTimeout(() => {
           router.replace(data.redirect);

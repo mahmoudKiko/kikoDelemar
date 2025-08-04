@@ -556,6 +556,7 @@ function cleanSection(name) {
   return name ? name.replace('_admin', '') : '';
 }
 
+
 function handleWsUpdate(e) {
   const { type, record, origin_section, target_section } = e.detail;
 
@@ -563,21 +564,46 @@ function handleWsUpdate(e) {
   const origin = origin_section ? cleanSection(origin_section) : null;
   const target = target_section ? cleanSection(target_section) : null;
 
-  if (current === origin || current === target) {
-    if (type === "edit") {
-      const index = response.value.records.findIndex(r => r.id == record.id);
+  const index = response.value.records.findIndex(r => r.id == record.id);
+
+  if (type === "edit") {
+    // 🗑️ إذا كنت في القسم المستهدف السابق: احذف فقط
+    if (current !== origin && current !== target && index !== -1) {
+      response.value.records.splice(index, 1);
+      return;
+    }
+
+    // 🔄 إذا كنت في القسم القديم (origin): حدّث أو أضف
+    if (current === origin) {
       if (index !== -1) {
-        response.value.records[index] = record; // تحديث الصف
+        response.value.records[index] = record;
       } else {
-        response.value.records.unshift(record); // لو مش موجود نضيفه
+        response.value.records.unshift(record);
       }
-    } else if (type === "add") {
-      response.value.records.unshift(record);
-    } else if (type === "delete") {
-      response.value.records = response.value.records.filter(r => r.id != record.id);
+    }
+
+    // ✏️ إذا كنت في القسم الجديد (target): حدّث أو أضف
+    else if (current === target) {
+      if (index !== -1) {
+        response.value.records[index] = record;
+      } else {
+        response.value.records.unshift(record);
+      }
     }
   }
-} 
+
+  // ✅ في حالة الإضافة
+  else if (type === "add" && (current === origin || current === target)) {
+    response.value.records.unshift(record);
+  }
+
+  // ✅ في حالة الحذف
+  else if (type === "delete" && (current === origin || current === target)) {
+    response.value.records = response.value.records.filter(r => r.id != record.id);
+  }
+}
+
+
 
 /* 
 function handleWsUpdate(e) {

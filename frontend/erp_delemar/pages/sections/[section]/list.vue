@@ -598,9 +598,18 @@ function handleWsUpdate(e) {
   }
 
   // ✅ في حالة الحذف
-  else if (type === "delete" && (current === origin || current === target)) {
+/*   else if (type === "delete" && (current === origin || current === target)) {
     response.value.records = response.value.records.filter(r => r.id != record.id);
+  } */
+
+
+  else if (type === "delete") {
+  const index = response.value.records.findIndex(r => r.id == record.id);
+  if (index !== -1) {
+    // ✅ حذف مباشر
+    response.value.records.splice(index, 1);
   }
+}
 }
 
 

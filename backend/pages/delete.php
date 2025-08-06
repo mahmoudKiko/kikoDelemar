@@ -74,16 +74,30 @@ try {
         }
 
         $where = implode(" AND ", $whereClauses);
+
+        // 🆕 اجلب السجلات التي سيتم حذفها
+        $stmt = $pdo->prepare("SELECT id, target_section FROM records WHERE $where");
+        $stmt->execute($params);
+        $records = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // 🧹 نفّذ الحذف
         $stmt = $pdo->prepare("DELETE FROM records WHERE $where");
         $stmt->execute($params);
 
-        // ✅ إشعار WebSocket بعد النجاح
-        notifyWebSocket([
-            "type" => "update",
-            "section" => $section
-        ]);
+        // ✅ جهّز قائمة المحذوفين
+        $deleted = array_map(function ($r) {
+            return [
+                'id' => (int)$r['id'],
+                'target_section' => $r['target_section'] ?? null,
+            ];
+        }, $records);
 
-        echo json_encode(["success" => true, "message" => "success.records_deleted_with_filters"]);
+        // ✅ أعد الرد
+        echo json_encode([
+            "success" => true,
+            "message" => "success.records_deleted_with_filters",
+            "deleted" => $deleted
+        ]);
         exit();
     }
 
@@ -93,16 +107,29 @@ try {
             throw new Exception("errors.invalid_ids_for_deletion");
         }
 
+        // 🆕 اجلب البيانات قبل الحذف (id + target_section)
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $stmt = $pdo->prepare("SELECT id, target_section FROM records WHERE id IN ($placeholders)");
+        $stmt->execute($ids);
+        $records = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // 🧹 نفّذ الحذف
         $stmt = $pdo->prepare("DELETE FROM records WHERE id IN ($placeholders) AND (section = ? OR target_section = ?)");
         $stmt->execute([...$ids, $cleanSection, $cleanSection]);
 
-        notifyWebSocket([
-            "type" => "update",
-            "section" => $section
-        ]);
+        // ✅ أرسل قائمة المحذوفين إلى الـ frontend
+        $deleted = array_map(function ($r) {
+            return [
+                'id' => (int)$r['id'],
+                'target_section' => $r['target_section'] ?? null,
+            ];
+        }, $records);
 
-        echo json_encode(["success" => true, "message" => "success.selected_records_deleted"]);
+        echo json_encode([
+            "success" => true,
+            "message" => "success.selected_records_deleted",
+            "deleted" => $deleted
+        ]);
         exit();
     }
 

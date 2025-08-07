@@ -11,7 +11,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-       baseURL: process.env.NUXT_PUBLIC_BASE_URL || 'http://192.168.2.150/delemar2/backend'
+       baseURL: process.env.NUXT_PUBLIC_BASE_URL || 'http://192.168.100.150/delemar2/backend'
       // baseURL: process.env.NUXT_PUBLIC_BASE_URL || 'http://172.16.7.33/delemar2/backend'
     }
   }

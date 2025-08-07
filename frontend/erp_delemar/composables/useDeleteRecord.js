@@ -1,12 +1,14 @@
 import { useAuth } from "./useAuth";
 import { useI18n } from "vue-i18n";
-import { useRuntimeConfig } from "#imports"; // Nuxt auto-import (أو import مباشرةً لو خارج `setup`)
+import { useRuntimeConfig } from "#imports";
+import { useWebSocket } from "~/composables/useWebSocket";
 
 export function useDeleteRecord() {
   const { checkPermission } = useAuth();
   const { t } = useI18n();
-  const config = useRuntimeConfig(); // ✅ الحصول على BASE_URL من nuxt.config
+  const config = useRuntimeConfig();
   const BASE_URL = `${config.public.baseURL}/pages/delete.php`;
+  const { send } = useWebSocket();
 
   const allowedSections = [
     "production",
@@ -22,9 +24,10 @@ export function useDeleteRecord() {
   }
 
   async function deleteRecord(section, id) {
-    const cleanSection = sanitizeInput(
-      typeof section === "object" && section.value ? section.value : section
-    );
+    const cleanSection =
+      typeof section === "object" && section.value
+        ? sanitizeInput(section.value)
+        : sanitizeInput(section);
 
     const recordId = Number(id);
     if (
@@ -57,6 +60,14 @@ export function useDeleteRecord() {
         throw new Error(t(data.message) || t("error.record_delete_failed"));
       }
 
+      // ✅ إرسال WebSocket للتحديث الفوري
+      send({
+        type: "delete",
+        origin_section: cleanSection,
+        target_section: data.target_section || null,
+        record: { id: recordId },
+      });
+
       return { success: true };
     } catch (error) {
       console.error("❌ Delete error:", error);
@@ -68,9 +79,10 @@ export function useDeleteRecord() {
   }
 
   async function deleteRecords(section, ids = []) {
-    const cleanSection = sanitizeInput(
-      typeof section === "object" && section.value ? section.value : section
-    );
+    const cleanSection =
+      typeof section === "object" && section.value
+        ? sanitizeInput(section.value)
+        : sanitizeInput(section);
 
     if (
       !allowedSections.includes(cleanSection) ||
@@ -104,6 +116,18 @@ export function useDeleteRecord() {
         throw new Error(t(data.message) || t("error.records_delete_failed"));
       }
 
+      // ✅ إرسال WebSocket لكل سجل
+      if (Array.isArray(data.deleted)) {
+        for (const r of data.deleted) {
+          send({
+            type: "delete",
+            origin_section: cleanSection,
+            target_section: r.target_section || null,
+            record: { id: r.id },
+          });
+        }
+      }
+
       return { success: true };
     } catch (error) {
       console.error("❌ Delete error:", error);
@@ -115,9 +139,10 @@ export function useDeleteRecord() {
   }
 
   async function deleteAllRecords(section, filters = {}) {
-    const cleanSection = sanitizeInput(
-      typeof section === "object" && section.value ? section.value : section
-    );
+    const cleanSection =
+      typeof section === "object" && section.value
+        ? sanitizeInput(section.value)
+        : sanitizeInput(section);
 
     if (!allowedSections.includes(cleanSection)) {
       return { success: false, message: t("error.invalid_data") };
@@ -153,6 +178,18 @@ export function useDeleteRecord() {
 
       if (!res.ok || !data.success) {
         throw new Error(t(data.message) || t("error.records_delete_failed"));
+      }
+
+      // ✅ إرسال WebSocket لكل سجل
+      if (Array.isArray(data.deleted)) {
+        for (const r of data.deleted) {
+          send({
+            type: "delete",
+            origin_section: cleanSection,
+            target_section: r.target_section || null,
+            record: { id: r.id },
+          });
+        }
       }
 
       return { success: true };

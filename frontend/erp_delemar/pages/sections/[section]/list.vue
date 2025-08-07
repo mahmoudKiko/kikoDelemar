@@ -303,7 +303,8 @@
       </div>
     </div>
   </transition>
-</template><script setup>
+</template>
+<script setup>
 import { useRoute, useRouter } from "vue-router";
 import { ref, computed, onMounted, onUnmounted, watch, watchEffect } from "vue";
 import { useAuth } from "@/composables/useAuth";
@@ -456,14 +457,41 @@ async function fetchRecords() {
     loading.value = false;
   }
 }
+ 
+function sendDelete(record) {
+  send({
+    type: "delete",
+    record,
+    origin_section: section.value,
+  });
+}
+ 
+
+/* function sendDelete(records) {
+  send({
+    type: "delete",
+    records: Array.isArray(records) ? records : [records],
+    origin_section: section.value,
+  });
+} */
+
 
 // ✅ حذف سجل واحد
 async function deleteOneNow(sectionParam, id) {
   const result = await deleteRecord(sectionParam, id);
-  if (result.success) {
+  /*   if (result.success) {
     response.value.records = response.value.records.filter((r) => r.id !== id);
     selectedIds.value = selectedIds.value.filter((x) => x !== id);
     sendUpdate();
+  } else {
+    alert(result.message);
+  } */
+
+  if (result.success) {
+    const deleted = response.value.records.find((r) => r.id === id);
+    response.value.records = response.value.records.filter((r) => r.id !== id);
+    selectedIds.value = selectedIds.value.filter((x) => x !== id);
+    sendDelete(deleted); // ✅ استخدم هنا
   } else {
     alert(result.message);
   }
@@ -472,13 +500,26 @@ async function deleteOneNow(sectionParam, id) {
 // ✅ حذف المحدد
 async function deleteSelectedNow() {
   const result = await deleteRecords(section.value, selectedIds.value);
-  if (result.success) {
+  /*  if (result.success) {
     response.value.records = response.value.records.filter(
       (r) => !selectedIds.value.includes(r.id)
     );
     selectedIds.value = [];
     selectAll.value = false;
     sendUpdate();
+  } */
+
+  if (result.success) {
+    const deleted = response.value.records.filter((r) =>
+      selectedIds.value.includes(r.id)
+    );
+    response.value.records = response.value.records.filter(
+      (r) => !selectedIds.value.includes(r.id)
+    );
+    selectedIds.value = [];
+    selectAll.value = false;
+    //deleted.forEach((record) => sendDelete(record)); // ✅ لكل سجل
+    sendDelete(deleted);
   } else {
     alert(result.message);
   }
@@ -491,80 +532,40 @@ async function deleteAllNow() {
     time_filter: timeFilter.value,
     status: status.value,
   });
-  if (result.success) {
+  /*   if (result.success) {
     response.value.records = [];
     selectedIds.value = [];
     selectAll.value = false;
     sendUpdate();
+  }  */
+
+  if (result.success) {
+    const deleted = [...response.value.records];
+    response.value.records = [];
+    selectedIds.value = [];
+    selectAll.value = false;
+   // deleted.forEach((record) => sendDelete(record)); // ✅ أرسل لكل سجل
+   sendDelete(deleted);
   } else {
     alert(result.message || t("errors.delete_all_failed"));
   }
 }
 
-// ✅ WebSocket تحديث مباشر
-/* function handleWsUpdate(e) {
-  const { type, record, origin_section, target_section } = e.detail;
-
-  // ✅ التحديث إذا كان القسم الحالي مساوي للأصل أو المستهدف
-  if (section.value === origin_section || section.value === target_section) {
-    if (type === "edit") {
-      const index = response.value.records.findIndex(r => r.id == record.id);
-      if (index !== -1) {
-        response.value.records[index] = record;
-      }
-    } else if (type === "add") {
-      response.value.records.unshift(record);
-    } else if (type === "delete") {
-      response.value.records = response.value.records.filter(r => r.id != record.id);
-    }
-  }
-} */
-
-
-
-/*
-
 function cleanSection(name) {
-  return name ? name.replace('_admin', '') : '';
+  return name ? name.replace("_admin", "") : "";
 }
-
- function handleWsUpdate(e) {
-  const { type, record, origin_section, target_section } = e.detail;
-  
-  const current = cleanSection(section.value);
-  const origin = cleanSection(origin_section);
-  const target = cleanSection(target_section);
-
-  if (current === origin || current === target) {
-    if (type === "edit") {
-      const index = response.value.records.findIndex(r => r.id == record.id);
-      if (index !== -1) {
-        response.value.records[index] = record;
-      }
-    } else if (type === "add") {
-      response.value.records.unshift(record);
-    } else if (type === "delete") {
-      response.value.records = response.value.records.filter(r => r.id != record.id);
-    }
-  }
-}
- */
-
-
-
- function cleanSection(name) {
-  return name ? name.replace('_admin', '') : '';
-}
-
 
 function handleWsUpdate(e) {
   const { type, record, origin_section, target_section } = e.detail;
+
+  //const { type, record, records, origin_section, target_section } = e.detail;
+
 
   const current = cleanSection(section.value);
   const origin = origin_section ? cleanSection(origin_section) : null;
   const target = target_section ? cleanSection(target_section) : null;
 
-  const index = response.value.records.findIndex(r => r.id == record.id);
+  const index = response.value.records.findIndex((r) => r.id == record.id);
 
   if (type === "edit") {
     // 🗑️ إذا كنت في القسم المستهدف السابق: احذف فقط
@@ -598,40 +599,33 @@ function handleWsUpdate(e) {
   }
 
   // ✅ في حالة الحذف
-  else if (type === "delete" && (current === origin || current === target)) {
-    response.value.records = response.value.records.filter(r => r.id != record.id);
-  }
-}
+   else if (type === "delete" && (current === origin || current === target)) {
+    response.value.records = response.value.records.filter(
+      (r) => r.id != record.id
+    );
+  } 
 
-
-
-/* 
-function handleWsUpdate(e) {
-  const { type, record, origin_section, target_section } = e.detail;
-
-  const current = cleanSection(section.value);
-  const origin = origin_section ? cleanSection(origin_section) : null;
-  const target = target_section ? cleanSection(target_section) : null;
-
-  if (current === origin || current === target) {
-    if (type === "edit") {
-      const index = response.value.records.findIndex(r => r.id == record.id);
-      if (index !== -1) {
-        response.value.records[index] = record; // ✅ تحديث الصف إذا كان موجود
-      }
-    } 
-    else if (type === "add") {
-      const exists = response.value.records.some(r => r.id == record.id);
-      if (!exists) {
-        response.value.records.unshift(record); // ✅ إضافة فقط إذا غير موجود
-      }
-    } 
-    else if (type === "delete") {
-      response.value.records = response.value.records.filter(r => r.id != record.id);
-    }
-  }
-}
+/*    else if (type === "delete" && (current === origin || current === target)) {
+   const deleted = records || (record ? [record] : []);
+   const deletedIds = deleted.map((r) => r.id);
+   response.value.records = response.value.records.filter(
+     (r) => !deletedIds.includes(r.id)
+   );
+ }
  */
+
+}
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -653,10 +647,11 @@ watch([search, timeFilter, status], () => {
 });
 
 // ✅ السجلات المعروضة
-const records = computed(() =>
-  response.value?.records
-    ?.map(({ can_edit, can_delete, ...rest }) => rest)
-    ?.slice(0, visibleCount.value) || []
+const records = computed(
+  () =>
+    response.value?.records
+      ?.map(({ can_edit, can_delete, ...rest }) => rest)
+      ?.slice(0, visibleCount.value) || []
 );
 
 // ✅ رؤوس الجدول

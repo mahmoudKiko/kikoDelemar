@@ -457,7 +457,7 @@ async function fetchRecords() {
     loading.value = false;
   }
 }
- 
+
 /* function sendDelete(record) {
   send({
     type: "delete",
@@ -466,7 +466,6 @@ async function fetchRecords() {
   });
 }
   */
-
 
 // استبدل الدالة الحالية بالدالة دي
 function sendDelete(payload) {
@@ -479,10 +478,9 @@ function sendDelete(payload) {
     type: "delete",
     records, // نبعت المصفوفة عشان نقدر نحذف متعدد
     origin_section: records[0]?.origin_section || section.value,
-    target_section: records[0]?.target_section || null
+    target_section: records[0]?.target_section || null,
   });
 }
-
 
 /* function sendDelete(records) {
   send({
@@ -492,34 +490,29 @@ function sendDelete(payload) {
   });
 } */
 
-
 // ✅ حذف سجل واحد
 async function deleteOneNow(sectionParam, id) {
   const result = await deleteRecord(sectionParam, id);
 
+  if (result.success) {
+    let deleted = response.value.records.find((r) => r.id === id);
 
+    // نضيف معلومات الأقسام
+    deleted = {
+      ...deleted,
+      origin_section: section.value,
+      target_section: deleted?.target || null,
+    };
 
+    response.value.records = response.value.records.filter((r) => r.id !== id);
+    response.value.count = response.value.records.length; // تحديث العدد
+    selectedIds.value = selectedIds.value.filter((x) => x !== id);
 
-if (result.success) {
-  let deleted = response.value.records.find((r) => r.id === id);
-
-  // نضيف معلومات الأقسام
-  deleted = {
-    ...deleted,
-    origin_section: section.value,
-    target_section: deleted?.target || null
-  };
-
-  response.value.records = response.value.records.filter((r) => r.id !== id);
-  selectedIds.value = selectedIds.value.filter((x) => x !== id);
-
-  sendDelete(deleted); // الآن فيه origin_section و target_section
-} else {
-  alert(result.message);
+    sendDelete(deleted); // الآن فيه origin_section و target_section
+  } else {
+    alert(result.message);
+  }
 }
-}
-
-
 
 // ✅ حذف المحدد
 async function deleteSelectedNow() {
@@ -533,29 +526,30 @@ async function deleteSelectedNow() {
     sendUpdate();
   } */
 
-if (result.success) {
-  let deleted = response.value.records.filter((r) =>
-    selectedIds.value.includes(r.id)
-  );
+  if (result.success) {
+    let deleted = response.value.records.filter((r) =>
+      selectedIds.value.includes(r.id)
+    );
 
-  // نضيف معلومات الأقسام لكل سجل
-  deleted = deleted.map(r => ({
-    ...r,
-    origin_section: section.value,
-    target_section: r?.target || null
-  }));
+    // نضيف معلومات الأقسام لكل سجل
+    deleted = deleted.map((r) => ({
+      ...r,
+      origin_section: section.value,
+      target_section: r?.target || null,
+    }));
 
-  response.value.records = response.value.records.filter(
-    (r) => !selectedIds.value.includes(r.id)
-  );
-  selectedIds.value = [];
-  selectAll.value = false;
+    response.value.records = response.value.records.filter(
+      (r) => !selectedIds.value.includes(r.id)
+    );
+    response.value.count = response.value.records.length; // تحديث العدد
 
-  sendDelete(deleted);
-} else {
-  alert(result.message);
-}
+    selectedIds.value = [];
+    selectAll.value = false;
 
+    sendDelete(deleted);
+  } else {
+    alert(result.message);
+  }
 }
 
 // ✅ حذف الكل
@@ -566,33 +560,31 @@ async function deleteAllNow() {
     status: status.value,
   });
 
-
   if (result.success) {
-  let deleted = [...response.value.records];
+    let deleted = [...response.value.records];
 
-  // نضيف معلومات الأقسام لكل سجل
-  deleted = deleted.map(r => ({
-    ...r,
-    origin_section: section.value,
-    target_section: r?.target || null
-  }));
+    // نضيف معلومات الأقسام لكل سجل
+    deleted = deleted.map((r) => ({
+      ...r,
+      origin_section: section.value,
+      target_section: r?.target || null,
+    }));
 
-  response.value.records = [];
-  selectedIds.value = [];
-  selectAll.value = false;
+    response.value.records = [];
+    selectedIds.value = [];
+    response.value.count = 0; // تحديث العدد
 
-  sendDelete(deleted);
-} else {
-  alert(result.message || t("errors.delete_all_failed"));
-}
+    selectAll.value = false;
 
+    sendDelete(deleted);
+  } else {
+    alert(result.message || t("errors.delete_all_failed"));
+  }
 }
 
 function cleanSection(name) {
   return name ? name.replace("_admin", "") : "";
 }
-
-
 
 function handleWsUpdate(e) {
   try {
@@ -621,6 +613,7 @@ function handleWsUpdate(e) {
       // إذا كنت في قسم مستهدف سابق: احذف فقط
       if (current !== origin && current !== target && index !== -1) {
         response.value.records.splice(index, 1);
+
         return;
       }
 
@@ -628,12 +621,20 @@ function handleWsUpdate(e) {
         if (index !== -1) response.value.records[index] = record;
         else response.value.records.unshift(record);
       }
+      response.value.count = response.value.records.length; // ← تحديث العدد
+
       return;
     }
 
     // === ADD ==================================================
-    if (type === "add" && record && (current === origin || current === target)) {
+    if (
+      type === "add" &&
+      record &&
+      (current === origin || current === target)
+    ) {
       response.value.records.unshift(record);
+      response.value.count = response.value.records.length; // ← تحديث العدد
+
       return;
     }
 
@@ -646,6 +647,8 @@ function handleWsUpdate(e) {
         response.value.records = response.value.records.filter(
           (r) => !deletedIds.includes(r.id)
         );
+        response.value.count = response.value.records.length; // ← تحديث العدد
+
         return;
       }
 
@@ -656,8 +659,11 @@ function handleWsUpdate(e) {
           response.value.records = response.value.records.filter(
             (r) => r.id != record.id
           );
+          response.value.count = response.value.records.length; // تحديث العدد
         } else {
-          console.log("Current page is neither origin nor target — ignoring delete.");
+          console.log(
+            "Current page is neither origin nor target — ignoring delete."
+          );
         }
         return;
       }
@@ -673,12 +679,6 @@ function handleWsUpdate(e) {
     console.error("handleWsUpdate error:", err);
   }
 }
-
-
-
-
-
-
 
 onMounted(async () => {
   connect();

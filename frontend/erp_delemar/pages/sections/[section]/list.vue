@@ -458,14 +458,31 @@ async function fetchRecords() {
   }
 }
  
-function sendDelete(record) {
+/* function sendDelete(record) {
   send({
     type: "delete",
     record,
     origin_section: section.value,
   });
 }
- 
+  */
+
+
+// استبدل الدالة الحالية بالدالة دي
+function sendDelete(payload) {
+  const records = Array.isArray(payload) ? payload : [payload];
+
+  // Optional: لو بتحب تشوف البايلوود في الكونسول للديباگ
+  // console.log("WS send delete payload:", { records });
+
+  send({
+    type: "delete",
+    records, // نبعت المصفوفة عشان نقدر نحذف متعدد
+    origin_section: records[0]?.origin_section || section.value,
+    target_section: records[0]?.target_section || null
+  });
+}
+
 
 /* function sendDelete(records) {
   send({
@@ -479,23 +496,30 @@ function sendDelete(record) {
 // ✅ حذف سجل واحد
 async function deleteOneNow(sectionParam, id) {
   const result = await deleteRecord(sectionParam, id);
-  /*   if (result.success) {
-    response.value.records = response.value.records.filter((r) => r.id !== id);
-    selectedIds.value = selectedIds.value.filter((x) => x !== id);
-    sendUpdate();
-  } else {
-    alert(result.message);
-  } */
 
-  if (result.success) {
-    const deleted = response.value.records.find((r) => r.id === id);
-    response.value.records = response.value.records.filter((r) => r.id !== id);
-    selectedIds.value = selectedIds.value.filter((x) => x !== id);
-    sendDelete(deleted); // ✅ استخدم هنا
-  } else {
-    alert(result.message);
-  }
+
+
+
+if (result.success) {
+  let deleted = response.value.records.find((r) => r.id === id);
+
+  // نضيف معلومات الأقسام
+  deleted = {
+    ...deleted,
+    origin_section: section.value,
+    target_section: deleted?.target || null
+  };
+
+  response.value.records = response.value.records.filter((r) => r.id !== id);
+  selectedIds.value = selectedIds.value.filter((x) => x !== id);
+
+  sendDelete(deleted); // الآن فيه origin_section و target_section
+} else {
+  alert(result.message);
 }
+}
+
+
 
 // ✅ حذف المحدد
 async function deleteSelectedNow() {
@@ -509,20 +533,29 @@ async function deleteSelectedNow() {
     sendUpdate();
   } */
 
-  if (result.success) {
-    const deleted = response.value.records.filter((r) =>
-      selectedIds.value.includes(r.id)
-    );
-    response.value.records = response.value.records.filter(
-      (r) => !selectedIds.value.includes(r.id)
-    );
-    selectedIds.value = [];
-    selectAll.value = false;
-    //deleted.forEach((record) => sendDelete(record)); // ✅ لكل سجل
-    sendDelete(deleted);
-  } else {
-    alert(result.message);
-  }
+if (result.success) {
+  let deleted = response.value.records.filter((r) =>
+    selectedIds.value.includes(r.id)
+  );
+
+  // نضيف معلومات الأقسام لكل سجل
+  deleted = deleted.map(r => ({
+    ...r,
+    origin_section: section.value,
+    target_section: r?.target || null
+  }));
+
+  response.value.records = response.value.records.filter(
+    (r) => !selectedIds.value.includes(r.id)
+  );
+  selectedIds.value = [];
+  selectAll.value = false;
+
+  sendDelete(deleted);
+} else {
+  alert(result.message);
+}
+
 }
 
 // ✅ حذف الكل
@@ -532,96 +565,114 @@ async function deleteAllNow() {
     time_filter: timeFilter.value,
     status: status.value,
   });
-  /*   if (result.success) {
-    response.value.records = [];
-    selectedIds.value = [];
-    selectAll.value = false;
-    sendUpdate();
-  }  */
+
 
   if (result.success) {
-    const deleted = [...response.value.records];
-    response.value.records = [];
-    selectedIds.value = [];
-    selectAll.value = false;
-   // deleted.forEach((record) => sendDelete(record)); // ✅ أرسل لكل سجل
-   sendDelete(deleted);
-  } else {
-    alert(result.message || t("errors.delete_all_failed"));
-  }
+  let deleted = [...response.value.records];
+
+  // نضيف معلومات الأقسام لكل سجل
+  deleted = deleted.map(r => ({
+    ...r,
+    origin_section: section.value,
+    target_section: r?.target || null
+  }));
+
+  response.value.records = [];
+  selectedIds.value = [];
+  selectAll.value = false;
+
+  sendDelete(deleted);
+} else {
+  alert(result.message || t("errors.delete_all_failed"));
+}
+
 }
 
 function cleanSection(name) {
   return name ? name.replace("_admin", "") : "";
 }
 
+
+
 function handleWsUpdate(e) {
-  const { type, record, origin_section, target_section } = e.detail;
+  try {
+    const detail = e?.detail || {};
+    console.log("ws-update received:", detail);
 
-  //const { type, record, records, origin_section, target_section } = e.detail;
+    const { type, record, records, origin_section, target_section } = detail;
 
-
-  const current = cleanSection(section.value);
-  const origin = origin_section ? cleanSection(origin_section) : null;
-  const target = target_section ? cleanSection(target_section) : null;
-
-  const index = response.value.records.findIndex((r) => r.id == record.id);
-
-  if (type === "edit") {
-    // 🗑️ إذا كنت في القسم المستهدف السابق: احذف فقط
-    if (current !== origin && current !== target && index !== -1) {
-      response.value.records.splice(index, 1);
+    // حماية من عدم وجود response أو records
+    if (!response.value || !Array.isArray(response.value.records)) {
+      console.warn("No local records to update yet.");
       return;
     }
 
-    // 🔄 إذا كنت في القسم القديم (origin): حدّث أو أضف
-    if (current === origin) {
-      if (index !== -1) {
-        response.value.records[index] = record;
-      } else {
-        response.value.records.unshift(record);
+    const current = cleanSection(section.value);
+    const origin = origin_section ? cleanSection(origin_section) : null;
+    const target = target_section ? cleanSection(target_section) : null;
+
+    // DEBUG: رؤية الأقسام والصفحة الحالية
+    console.log({ current, origin, target });
+
+    // === EDIT =================================================
+    if (type === "edit" && record) {
+      const index = response.value.records.findIndex((r) => r.id == record.id);
+
+      // إذا كنت في قسم مستهدف سابق: احذف فقط
+      if (current !== origin && current !== target && index !== -1) {
+        response.value.records.splice(index, 1);
+        return;
       }
+
+      if (current === origin || current === target) {
+        if (index !== -1) response.value.records[index] = record;
+        else response.value.records.unshift(record);
+      }
+      return;
     }
 
-    // ✏️ إذا كنت في القسم الجديد (target): حدّث أو أضف
-    else if (current === target) {
-      if (index !== -1) {
-        response.value.records[index] = record;
-      } else {
-        response.value.records.unshift(record);
-      }
+    // === ADD ==================================================
+    if (type === "add" && record && (current === origin || current === target)) {
+      response.value.records.unshift(record);
+      return;
     }
+
+    // === DELETE ===============================================
+    if (type === "delete") {
+      // حالة: مصفوفة سجلات (حذف متعدد)
+      if (Array.isArray(records) && records.length) {
+        const deletedIds = records.map((r) => r.id);
+        console.log("Deleting IDs:", deletedIds);
+        response.value.records = response.value.records.filter(
+          (r) => !deletedIds.includes(r.id)
+        );
+        return;
+      }
+
+      // حالة: سجل واحد
+      if (record) {
+        console.log("Deleting single record id:", record.id);
+        if (current === origin || current === target) {
+          response.value.records = response.value.records.filter(
+            (r) => r.id != record.id
+          );
+        } else {
+          console.log("Current page is neither origin nor target — ignoring delete.");
+        }
+        return;
+      }
+
+      // لو ما فيش record ولا records
+      console.warn("Received delete message without record(s).", detail);
+      return;
+    }
+
+    // أي أنواع أخرى
+    console.log("Unhandled ws-update type:", type);
+  } catch (err) {
+    console.error("handleWsUpdate error:", err);
   }
-
-  // ✅ في حالة الإضافة
-  else if (type === "add" && (current === origin || current === target)) {
-    response.value.records.unshift(record);
-  }
-
-  // ✅ في حالة الحذف
-   else if (type === "delete" && (current === origin || current === target)) {
-    response.value.records = response.value.records.filter(
-      (r) => r.id != record.id
-    );
-  } 
-
-/*    else if (type === "delete" && (current === origin || current === target)) {
-   const deleted = records || (record ? [record] : []);
-   const deletedIds = deleted.map((r) => r.id);
-   response.value.records = response.value.records.filter(
-     (r) => !deletedIds.includes(r.id)
-   );
- }
- */
-
 }
-
-
-
-
-
-
-
 
 
 

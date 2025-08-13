@@ -118,6 +118,7 @@
           </button>
         </div>
         <NuxtLink
+          v-if="record?.can_edit"
           :to="`/edit/${section}/${id}`"
           class="gap-2 flex items-center justify-center cursor-pointer w-full py-2 px-4 rounded-xl font-semibold transition-all duration-300 !text-black shadow-md bg-gradient-to-r disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed hover:from-[#E0F2FE] hover:to-[#E0F2FE] from-[#93C5FD] via-[#E0F2FE] to-[#93C5FD]"
         >

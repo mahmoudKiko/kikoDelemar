@@ -14,8 +14,25 @@ if (!$section || !$id) {
     exit;
 }
 
+// ✅ معلومات الجلسة
+$role = $_SESSION['user']['role'];
+$userId = $_SESSION['user']['id'];
+
+// ✅ دالة الصلاحيات مثل صفحة الـ list
+function canEditRecord($record, $role, $section, $userId)
+{
+    $cleanSection = str_replace('_admin', '', $section);
+    if ($role === 'admin' || substr($role, -6) === '_admin') {
+        return true;
+    }
+    if ($role === $cleanSection) {
+        return $record['section'] === $cleanSection && $record['created_by'] == $userId;
+    }
+    return false;
+}
+
+
 try {
-    // ✅ جلب السجل مع أسماء منشئه ومعدله
     $stmt = $pdo->prepare("
         SELECT r.*, 
                u_create.username AS created_by,
@@ -35,7 +52,7 @@ try {
         exit;
     }
 
-    // ✅ توليد روابط الملفات
+    // ✅ روابط الملفات
     $imageDir = "uploads/images/";
     $excelDir = "uploads/excel/";
     $pdfDir   = "uploads/pdf/";
@@ -44,10 +61,14 @@ try {
     $record['excel_url'] = !empty($record['excel_file']) ? $excelDir . $record['excel_file'] : null;
     $record['pdf_url']   = !empty($record['pdf_file']) ? $pdfDir . $record['pdf_file'] : null;
 
-    // ✅ حذف الحقول الأصلية لتفادي التكرار
     unset($record['image'], $record['excel_file'], $record['pdf_file']);
 
-    // ✅ إرجاع النتيجة
+    // ✅ إضافة الصلاحيات
+    $record['can_edit'] = canEditRecord($record, $role, $section, $userId);
+    //$canEdit = canEditRecord($record, $role, $section, $userId);
+
+
+    // ✅ إخراج النتيجة
     echo json_encode(['record' => $record], JSON_UNESCAPED_UNICODE);
 } catch (Exception $e) {
     http_response_code(500);

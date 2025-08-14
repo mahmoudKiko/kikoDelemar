@@ -610,6 +610,16 @@ function handleWsUpdate(e) {
     if (type === "edit" && record) {
       const index = response.value.records.findIndex((r) => r.id == record.id);
 
+  // 🔹 دمج الصلاحيات من السجل القديم إذا كانت موجودة
+  if (index !== -1) {
+    const oldRecord = response.value.records[index];
+    if (oldRecord) {
+      record.can_edit = oldRecord.can_edit ?? record.can_edit;
+      record.can_delete = oldRecord.can_delete ?? record.can_delete;
+    }
+  }
+
+
       // إذا كنت في قسم مستهدف سابق: احذف فقط
       if (current !== origin && current !== target && index !== -1) {
         response.value.records.splice(index, 1);
@@ -625,6 +635,18 @@ function handleWsUpdate(e) {
 
       return;
     }
+
+
+
+
+
+
+
+
+
+
+
+
 
     // === ADD ==================================================
     if (

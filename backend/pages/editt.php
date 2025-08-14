@@ -41,6 +41,41 @@ if (!$old) {
     exit;
 }
 
+
+
+// ✅ التحقق من الصلاحيات قبل التعديل
+$role   = $_SESSION['user']['role'];
+$userId = $_SESSION['user']['id'];
+
+// دالة داخلية للتحقق
+function canEditCurrentRecord($record, $role, $userId) {
+    $cleanSection = str_replace('_admin', '', $record['section']);
+
+    // المشرف العام أو مشرف أي قسم
+    if ($role === 'admin' || substr($role, -6) === '_admin') {
+        return true;
+    }
+
+    // المستخدم العادي لكنه صاحب السجل
+    if ($role === $cleanSection && $record['created_by'] == $userId) {
+        return true;
+    }
+
+    return false;
+}
+
+// التحقق الفعلي
+if (!canEditCurrentRecord($old, $role, $userId)) {
+    http_response_code(403);
+    echo json_encode(['error' => 'errors.no_access_permission']);
+    exit;
+}
+
+
+
+
+
+
 // ✅ تجهيز مجلدات الرفع
 $uploadBase = realpath(__DIR__ . "/uploads") ?: __DIR__ . "/uploads";
 $dirs = ['images', 'excel', 'pdf'];

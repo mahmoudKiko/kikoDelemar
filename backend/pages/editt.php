@@ -59,8 +59,8 @@ function uploadFile($input, $types, $dir)
 }
 
 // ✅ عرض البيانات (GET)
- if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-/*     echo json_encode([
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    /*     echo json_encode([
         'id' => $old['id'],
         'title' => $old['title'],
         'description' => $old['description'],
@@ -72,33 +72,33 @@ function uploadFile($input, $types, $dir)
         'target_section' => $old['target_section'],
     ]); */
 
-        $now = time();
+    $now = time();
 
 
     echo json_encode([
-    'id' => $old['id'],
-    'title' => $old['title'],
-    'description' => $old['description'],
-    'status' => $old['status'],
-    'comment' => $old['comment'],
-/*     'image' => $old['image'] ? "/uploads/images/{$old['image']}" : null,
+        'id' => $old['id'],
+        'title' => $old['title'],
+        'description' => $old['description'],
+        'status' => $old['status'],
+        'comment' => $old['comment'],
+        /*     'image' => $old['image'] ? "/uploads/images/{$old['image']}" : null,
     'excel_file' => $old['excel_file'] ? "/uploads/excel/{$old['excel_file']}" : null,
     'pdf_file' => $old['pdf_file'] ? "/uploads/pdf/{$old['pdf_file']}" : null, */
 
-'image' => $old['image'] ? "/uploads/images/{$old['image']}?t=$now" : null,
-'excel_file' => $old['excel_file'] ? "/uploads/excel/{$old['excel_file']}?t=$now" : null,
-'pdf_file' => $old['pdf_file'] ? "/uploads/pdf/{$old['pdf_file']}?t=$now" : null,
+        'image' => $old['image'] ? "/uploads/images/{$old['image']}?t=$now" : null,
+        'excel_file' => $old['excel_file'] ? "/uploads/excel/{$old['excel_file']}?t=$now" : null,
+        'pdf_file' => $old['pdf_file'] ? "/uploads/pdf/{$old['pdf_file']}?t=$now" : null,
 
 
-    'target_section' => $old['target_section'],
-    'origin_section' => $old['section'], // ✅ القسم الأصلي للسجل
-            'created_at' => $old['created_at']
+        'target_section' => $old['target_section'],
+        'origin_section' => $old['section'], // ✅ القسم الأصلي للسجل
+        'created_at' => $old['created_at']
 
-]);
+    ]);
 
 
     exit;
-} 
+}
 
 
 
@@ -184,62 +184,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // ✅ إشعار WebSocket بعد التحديث الناجح
     if ($success) {
         require_once "../includes/websocket.php";
-   /*      notifyWebSocket([
+        /*      notifyWebSocket([
             "type" => "update",
             "section" => $section
         ]); */
 
-    $now = time();
+        $now = time();
+
+        // جلب اسم المستخدم اللي أنشأ السجل
+$stmtCreator = $pdo->prepare("SELECT username FROM users WHERE id = ?");
+$stmtCreator->execute([$old['created_by']]);
+$createdByName = $stmtCreator->fetchColumn() ?: 'unknown';
+
+// جلب اسم المستخدم اللي عدل السجل (من السيشن)
+$updatedByName = $_SESSION['user']['username'] ?? 'unknown';
+
 
         notifyWebSocket([
-    "type" => "update",
-    "section" => $section,
-    "origin_section" => $old['section'], // القسم الأصلي للسجل
-    "target_section" => $targetSection, // القسم المستهدف
-/*     "record" => [
-        'id' => $id,
-        'title' => $title,
-        'description' => $description,
-        'status' => $status,
-        'comment' => $comment,
-        'image' => $image ? "/uploads/images/$image" : null,
-        'excel_file' => $excel ? "/uploads/excel/$excel" : null,
-        'pdf_file' => $pdf ? "/uploads/pdf/$pdf" : null,
-        'target_section' => $targetSection,
-        'updated_at' => date('Y-m-d H:i:s')
-    ] */
+            "type" => "update",
+            "section" => $section,
+            "origin_section" => $old['section'], // القسم الأصلي للسجل
+            "target_section" => $targetSection, // القسم المستهدف
 
 
-    "record" => [
-    'id' => $id,
-    'title' => $title,
-    'description' => $description,
-    'status' => $status,
-    'comment' => $comment,
-    'section' => $old['section'],
-    'origin_section' => $old['section'],
-    'target_section' => $targetSection,
-/*     'image_url' => $image ? "/uploads/images/$image" : null,
-    'excel_url' => $excel ? "/uploads/excel/$excel" : null,
-    'pdf_url' => $pdf ? "/uploads/pdf/$pdf" : null, */
+            "record" => [
+                'id' => $id,
+                'title' => $title,
+                'description' => $description,
+                'status' => $status,
+                'comment' => $comment,
+                'section' => $old['section'],
+                'origin_section' => $old['section'],
+                'target_section' => $targetSection,
+                'image_url' => $image ? "/uploads/images/$image?t=$now" : null,
+                'excel_url' => $excel ? "/uploads/excel/$excel?t=$now" : null,
+                'pdf_url' => $pdf ? "/uploads/pdf/$pdf?t=$now" : null,
+                'created_at' => $old['created_at'],
+                    ///'created_by' => $old['created_by'],   // ✅ ثابت
+'created_by' => $createdByName,
+
+                'updated_at' => date('Y-m-d H:i:s'),
+                    'updated_by' => $_SESSION['user']['name'], // ✅ اسم المحدث
+
+                'can_edit' => true,
+                'can_delete' => true
+            ]
 
 
-'image_url' => $image ? "/uploads/images/$image?t=$now" : null,
-'excel_url' => $excel ? "/uploads/excel/$excel?t=$now" : null,
-'pdf_url' => $pdf ? "/uploads/pdf/$pdf?t=$now" : null,
 
-        'created_at' => $old['created_at'], 
 
-    'updated_at' => date('Y-m-d H:i:s'),
-    'can_edit' => true,
-    'can_delete' => true
-]
 
-]);
-
+        ]);
     }
 
-/*     echo json_encode([
+    /*     echo json_encode([
         'success' => $success,
         'message' => $success ? 'success.record_updated' : 'errors.update_failed',
         'redirect' => $success ? "/sections/$section/list" : null
@@ -247,43 +245,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
     echo json_encode([
-    'success' => $success,
-    'message' => $success ? 'success.record_updated' : 'errors.update_failed',
-/*     'record' => $success ? [
-        'id' => $id,
-        'title' => $title,
-        'description' => $description,
-        'status' => $status,
-        'comment' => $comment,
-        'image' => $image ? "/uploads/images/$image" : null,
-        'excel_file' => $excel ? "/uploads/excel/$excel" : null,
-        'pdf_file' => $pdf ? "/uploads/pdf/$pdf" : null,
-        'target_section' => $targetSection,
-        'updated_at' => date('Y-m-d H:i:s')
-    ] : null , */
+        'success' => $success,
+        'message' => $success ? 'success.record_updated' : 'errors.update_failed',
+
+        'record' => $success ? [
+            'id' => $id,
+            'title' => $title,
+            'description' => $description,
+            'status' => $status,
+            'comment' => $comment,
+            'section' => $old['section'],           // ✅ القسم الأصلي
+            'origin_section' => $old['section'],    // ✅ لمطابقة WebSocket
+            'target_section' => $targetSection,
+            'image_url' => $image ? "/uploads/images/$image" : null,
+            'excel_url' => $excel ? "/uploads/excel/$excel" : null,
+            'pdf_url' => $pdf ? "/uploads/pdf/$pdf" : null,
+            'created_at' => $old['created_at'], // ✅ أضف هذا
+               // 'created_by' => $old['created_by'],       // ✅ ثابت
+    'created_by' => $createdByName,
+
+            'updated_at' => date('Y-m-d H:i:s'),
+                'updated_by' => $_SESSION['user']['name'], // ✅ اسم المحدث
+
+            'can_edit' => true,
+            'can_delete' => true
+        ] : null,
 
 
-    'record' => $success ? [
-    'id' => $id,
-    'title' => $title,
-    'description' => $description,
-    'status' => $status,
-    'comment' => $comment,
-    'section' => $old['section'],           // ✅ القسم الأصلي
-    'origin_section' => $old['section'],    // ✅ لمطابقة WebSocket
-    'target_section' => $targetSection,
-    'image_url' => $image ? "/uploads/images/$image" : null,
-    'excel_url' => $excel ? "/uploads/excel/$excel" : null,
-    'pdf_url' => $pdf ? "/uploads/pdf/$pdf" : null,
-        'created_at' => $old['created_at'], // ✅ أضف هذا
-
-    'updated_at' => date('Y-m-d H:i:s'),
-    'can_edit' => true,
-    'can_delete' => true
-] : null,
-
-     'redirect' => $success ? "/sections/$section/list" : null
-]);
+        'redirect' => $success ? "/sections/$section/list" : null
+    ]);
 
     exit;
 }

@@ -327,6 +327,8 @@ onMounted(async () => {
       excelUrl: data.excel_file || "",
       pdfUrl: data.pdf_file || "",
       created_at: data.created_at || "", // ✅ أضف هذا السطر بعد باقي البيانات
+        created_by: data.created_by || "", // ✅ حفظ اسم المنشئ الأصلي
+
 
     });
   } catch (e) {
@@ -381,9 +383,16 @@ if (data.record?.pdf_url) form.value.pdfUrl = data.record.pdf_url;
 
 
 
+if (data.record) {
+  form.value.created_by = data.record.created_by || form.value.created_by; // ✅ تحديث اسم المنشئ
+}
+
+
+
+
 const timestamp = Date.now();
 
-      const payload = {
+/*       const payload = {
   type: "edit",
   origin_section: form.value.origin_section || section,
   target_section: form.value.target_section || null,
@@ -392,21 +401,14 @@ const timestamp = Date.now();
     title: form.value.title,
     description: form.value.description,
         comment: form.value.comment,
-
     status: form.value.status,
     section: form.value.origin_section || section,
     target_section: form.value.target_section,
-
-
-
+created_by: form.value.created_by, // ✅ اسم المنشئ الأصلي
     created_by: user.value?.username || "", // اختياري لو عندك
     updated_by: user.value?.username || "", // اختياري لو عندك
       created_at: form.value.created_at, // ✅ أضف هذا السطر هنا
-
     updated_at: new Date().toISOString(),
-/*     image_url: form.value.imageUrl,
-    excel_url: form.value.excelUrl,
-    pdf_url: form.value.pdfUrl, */
        image_url: form.value.imageUrl ? `${form.value.imageUrl}?t=${timestamp}` : "",
     excel_url: form.value.excelUrl ? `${form.value.excelUrl}?t=${timestamp}` : "",
     pdf_url: form.value.pdfUrl ? `${form.value.pdfUrl}?t=${timestamp}` : "",
@@ -414,7 +416,34 @@ const timestamp = Date.now();
     can_edit: true,
     can_delete: true,
   },
+}; */
+
+
+const payload = {
+  type: "edit",
+  origin_section: form.value.origin_section || section,
+  target_section: form.value.target_section || null,
+  record: {
+    id,
+    title: form.value.title,
+    description: form.value.description,
+    comment: form.value.comment,
+    status: form.value.status,
+    section: form.value.origin_section || section,
+    target_section: form.value.target_section,
+    created_by: form.value.created_by, // ✅ الآن سيبقى اسم المنشئ
+    updated_by: user.value?.username || "",
+    created_at: form.value.created_at,
+    updated_at: new Date().toISOString(),
+    image_url: form.value.imageUrl ? `${form.value.imageUrl}?t=${Date.now()}` : "",
+    excel_url: form.value.excelUrl ? `${form.value.excelUrl}?t=${Date.now()}` : "",
+    pdf_url: form.value.pdfUrl ? `${form.value.pdfUrl}?t=${Date.now()}` : "",
+    can_edit: true,
+    can_delete: true,
+  },
 };
+
+
 
 
       console.log("✅ تم إرسال التحديث عبر WebSocket:", payload);

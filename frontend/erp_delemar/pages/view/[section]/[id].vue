@@ -181,6 +181,7 @@ const excludedKeys = [
   "excel_url",
   "pdf_file",
   "pdf_url",
+  "can_edit",
 ];
 
 const filteredEntries = computed(() =>

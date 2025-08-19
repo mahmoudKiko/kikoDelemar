@@ -22,12 +22,17 @@ $userId = $_SESSION['user']['id'];
 function canEditRecord($record, $role, $section, $userId)
 {
     $cleanSection = str_replace('_admin', '', $section);
+
+    // 🔹 الـ admin العام أو أي مشرف قسم
     if ($role === 'admin' || substr($role, -6) === '_admin') {
         return true;
     }
+
+    // 🔹 الموظف العادي
     if ($role === $cleanSection) {
-        return $record['section'] === $cleanSection && $record['created_by'] == $userId;
+        return $record['section'] === $cleanSection && $record['created_by_id'] == $userId;
     }
+
     return false;
 }
 
@@ -35,6 +40,7 @@ function canEditRecord($record, $role, $section, $userId)
 try {
     $stmt = $pdo->prepare("
         SELECT r.*, 
+               u_create.id AS created_by_id,
                u_create.username AS created_by,
                u_update.username AS updated_by
         FROM records r
@@ -42,6 +48,7 @@ try {
         LEFT JOIN users u_update ON r.updated_by = u_update.id
         WHERE r.id = ? AND (r.section = ? OR r.target_section = ?)
     ");
+
     $stmt->execute([$id, $section, $section]);
 
     $record = $stmt->fetch(PDO::FETCH_ASSOC);

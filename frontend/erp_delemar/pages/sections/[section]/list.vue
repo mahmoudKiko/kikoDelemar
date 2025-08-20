@@ -324,6 +324,10 @@ import {
 // ✅ WebSocket
 const { send, connect } = useWebSocket();
 
+const { user } = useAuth(); // لو composable عنده بيانات المستخدم
+const userRole = computed(() => user.value?.role || "");
+const userId = computed(() => user.value?.id || null);
+
 const { t, locale } = useI18n();
 const { deleteRecord, deleteRecords, deleteAllRecords } = useDeleteRecord();
 const { isLoggedIn, checkSession } = useAuth();
@@ -581,6 +585,42 @@ async function deleteAllNow() {
     alert(result.message || t("errors.delete_all_failed"));
   }
 }
+/* 
+function canEditRecordFrontend(record, role, section, userId) {
+  const cleanSection = section.replace('_admin', '');
+
+  // admin أو أي مشرف قسم
+  if (role === 'admin' || role.endsWith('_admin')) return true;
+
+  // موظف عادي
+  if (role === cleanSection) {
+    return record.section === cleanSection && record.created_by_id === userId;
+  }
+
+  return false;
+} */
+
+
+
+
+
+
+
+
+
+function canEditRecordFrontend(record, role, section, userId) {
+  const cleanSec = section.replace("_admin", "");
+
+  if (role === "admin" || role.endsWith("_admin")) return true;
+  if (role === cleanSec) {
+    return record.section === cleanSec && record.created_by_id === userId;
+  }
+  return false;
+}
+
+
+
+
 
 function cleanSection(name) {
   return name ? name.replace("_admin", "") : "";
@@ -603,8 +643,60 @@ function handleWsUpdate(e) {
     const origin = origin_section ? cleanSection(origin_section) : null;
     const target = target_section ? cleanSection(target_section) : null;
 
+
+    
+
     // DEBUG: رؤية الأقسام والصفحة الحالية
     console.log({ current, origin, target });
+
+
+
+
+
+/* if (type === "add" && record) {
+  // حساب الصلاحيات أولًا
+  record.can_edit = canEditRecordFrontend(record, userRole.value, section.value, userId.value);
+  record.can_delete = record.can_edit;
+
+  // إضافة السجل فقط لو ينتمي للقسم الحالي أو للـ target
+  if (current === origin || current === target) {
+    response.value.records.unshift(record);
+    response.value.count = response.value.records.length;
+  } else {
+    console.log("السجل الجديد لا ينتمي للقسم الحالي — لن يظهر.");
+  }
+
+  return;
+} */
+
+
+
+
+    // === ADD ==================================================
+
+
+if (type === "add" && record) {
+  record.can_edit = canEditRecordFrontend(record, userRole.value, section.value, userId.value);
+  record.can_delete = record.can_edit;
+
+  const current = cleanSection(section.value);
+  const origin = origin_section ? cleanSection(origin_section) : null;
+  const target = target_section ? cleanSection(target_section) : null;
+
+  // ✅ إضافة السجل دائمًا إذا ينتمي للقسم الحالي أو إذا هو موجه إلينا
+  if (current === origin || current === target || !origin && !target) {
+    response.value.records.unshift(record);
+    response.value.count = response.value.records.length;
+  } else {
+    console.log("السجل الجديد لا ينتمي للقسم الحالي — لن يظهر.");
+  }
+
+  return;
+}
+
+
+
+
 
     // === EDIT =================================================
     if (type === "edit" && record) {
@@ -649,7 +741,7 @@ function handleWsUpdate(e) {
 
 
     // === ADD ==================================================
-    if (
+  /*   if (
       type === "add" &&
       record &&
       (current === origin || current === target)
@@ -658,7 +750,7 @@ function handleWsUpdate(e) {
       response.value.count = response.value.records.length; // ← تحديث العدد
 
       return;
-    }
+    } */
 
     // === DELETE ===============================================
     if (type === "delete") {

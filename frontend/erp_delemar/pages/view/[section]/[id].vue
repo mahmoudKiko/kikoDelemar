@@ -182,6 +182,7 @@ const excludedKeys = [
   "pdf_file",
   "pdf_url",
   "can_edit",
+  "created_by_id"
 ];
 
 const filteredEntries = computed(() =>

@@ -622,6 +622,9 @@ function canEditRecordFrontend(record, role, section, userId) {
 
 
 
+
+
+
 function cleanSection(name) {
   return name ? name.replace("_admin", "") : "";
 }
@@ -703,13 +706,21 @@ if (type === "add" && record) {
       const index = response.value.records.findIndex((r) => r.id == record.id);
 
   // 🔹 دمج الصلاحيات من السجل القديم إذا كانت موجودة
-  if (index !== -1) {
+/*   if (index !== -1) {
     const oldRecord = response.value.records[index];
     if (oldRecord) {
       record.can_edit = oldRecord.can_edit ?? record.can_edit;
       record.can_delete = oldRecord.can_delete ?? record.can_delete;
     }
-  }
+  } */
+
+const current = cleanSection(section.value);
+  const origin = origin_section ? cleanSection(origin_section) : null;
+  const target = target_section ? cleanSection(target_section) : null;
+
+  // 🔹 إعادة حساب الصلاحيات حسب الدور والقسم الحالي
+  record.can_edit = canEditRecordFrontend(record, userRole.value, section.value, userId.value);
+  record.can_delete = record.can_edit;
 
 
       // إذا كنت في قسم مستهدف سابق: احذف فقط

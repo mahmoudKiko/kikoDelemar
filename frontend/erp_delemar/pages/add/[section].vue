@@ -236,12 +236,14 @@ const BASE_URL = `${config.public.baseURL}`;
 const form = ref({
   title: "",
   description: "",
-  status: "pending",
+  status: (""),
   target_section: "",
   image: null,
   excel_file: null,
   pdf_file: null,
 });
+
+
 
 const imagePreview = ref(null);
 const imageInput = ref(null);
@@ -258,7 +260,10 @@ const canSelectStatus = computed(() =>
 const canSelectTargetSection = computed(() =>
   ["admin", `${section}_admin`].includes(user.value?.role)
 );
+const statusTranslated = computed(() => t("Status.pending"));
 
+// أول ما يتغير الترجمة نخليها في الفورم
+form.value.status = "pending";
 watchEffect(() => {
   useHead({
     title: `${t('page.add')} - ${t('app.name')}`,
